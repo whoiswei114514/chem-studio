@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('Debug','Release')][string]$Configuration = 'Release',
     [string]$BuildDirectory,
     [string]$ToolchainDirectory = $env:MSYS2_UCRT64,
@@ -25,3 +25,4 @@ if ($LASTEXITCODE -ne 0) { throw 'CMake configuration failed' }
 & "$toolchainDirectory\bin\cmake.exe" --build $buildDirectory -j $Jobs
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 Write-Output "Built: $buildDirectory\ChemStudio.exe"
+Write-Output "Built: $buildDirectory\chem-studio-mcp.exe"

@@ -14,9 +14,11 @@
 #include <QLineEdit>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPageSize>
 #include <QPaintEngine>
 #include <QPainterPath>
 #include <QPainterPathStroker>
+#include <QPdfWriter>
 #include <QSvgGenerator>
 #include <QUuid>
 #include <QWheelEvent>
@@ -2634,13 +2636,16 @@ void DrawingView::restore(const QJsonArray& a) {
     emit changed();
 }
 void DrawingView::commit(const QJsonArray& before, const QString& title, const QStringList& selection) {
-    if (activeDrag == DragMode::Port) return;
+    if (activeDrag == DragMode::Port || commitsSuppressed) return;
     auto after = state();
     if (before != after) {
         undoStack.push(new SnapshotCommand(this, before, after, title,
                                            selection.isEmpty() ? selectedIds(scene()) : selection));
         emit changed();
     }
+}
+void DrawingView::commitSnapshot(const QJsonArray& before, const QString& title, const QStringList& selection) {
+    commit(before, title, selection);
 }
 void DrawingView::addApparatus(const QString& kind) {
     const auto definitions = apparatusDefinitions();
@@ -3668,6 +3673,231 @@ void DrawingView::disconnectSelection() {
     updateConnections();
     commit(before, QStringLiteral("断开连接"));
 }
+DrawingItem* DrawingView::findItem(const QString& id) const {
+    return scene() ? shapeById(scene(), id) : nullptr;
+}
+QJsonObject DrawingView::inspectScene(bool includePorts, bool includeArtwork) const {
+    QJsonArray itemsArray;
+    QJsonArray connectionsArray;
+    if (!scene()) {
+        return {
+            {"bounds", QJsonObject{{"x", 0}, {"y", 0}, {"width", 0}, {"height", 0}}},
+            {"itemCount", 0},
+            {"connectionCount", 0},
+            {"items", itemsArray},
+            {"connections", connectionsArray},
+        };
+    }
+    const auto allItems = scene()->items(Qt::AscendingOrder);
+    const QRectF bounds = allItems.isEmpty() ? QRectF(0, 0, 0, 0) : contentRect();
+    for (auto* object : allItems) {
+        if (auto* item = dynamic_cast<DrawingItem*>(object)) {
+            const QRectF sceneRect = item->mapRectToScene(item->visualRect());
+            QJsonObject overridesJson;
+            for (auto it = item->textOverrides.cbegin(); it != item->textOverrides.cend(); ++it)
+                overridesJson[it.key()] = it.value();
+            QJsonArray neckCounts;
+            for (const int n : item->availableNeckCounts()) neckCounts.append(n);
+            QJsonArray holeCounts;
+            for (const int h : item->availableHoleCounts()) holeCounts.append(h);
+            QJsonArray textFields;
+            for (const auto& f : item->availableTextFields()) textFields.append(f);
+            const auto* art = findArtwork(item->kind);
+            QJsonObject entry{
+                {"id", item->id},
+                {"kind", item->kind},
+                {"name", art ? art->name : item->kind},
+                {"label", item->label},
+                {"x", item->pos().x()},
+                {"y", item->pos().y()},
+                {"w", item->size.width()},
+                {"h", item->size.height()},
+                {"sceneBounds", QJsonObject{{"x", sceneRect.x()},
+                                            {"y", sceneRect.y()},
+                                            {"width", sceneRect.width()},
+                                            {"height", sceneRect.height()}}},
+                {"rotation", item->rotation()},
+                {"scale", item->scale()},
+                {"stretchX", item->stretchX},
+                {"stretchY", item->stretchY},
+                {"z", item->zValue()},
+                {"flipX", item->flipX},
+                {"flipY", item->flipY},
+                {"ink", item->ink.name()},
+                {"colorCustomized", item->colorCustomized},
+                {"neckCount", item->neckCount},
+                {"boreCount", item->boreCount},
+                {"holeCount", item->holeCount},
+                {"steamEnabled", item->steamEnabled},
+                {"liquidLevel", item->liquidLevel},
+                {"liquidColor", item->liquidColor.isValid() ? item->liquidColor.name() : QString()},
+                {"liquidPhase2Color", item->liquidPhase2Color.isValid() ? item->liquidPhase2Color.name() : QString()},
+                {"textOverrides", overridesJson},
+                {"supportsLiquid", item->supportsLiquid()},
+                {"supportsSteam", item->supportsSteam()},
+                {"availableNeckCounts", neckCounts},
+                {"availableHoleCounts", holeCounts},
+                {"availableTextFields", textFields},
+            };
+            if (item->kind == QLatin1String("physics:oscilloscope-probe"))
+                entry["probeAttenuation"] = item->probeAttenuation;
+            if (includeArtwork)
+                entry["artwork"] = QString::fromUtf8(item->artwork);
+            if (includePorts) {
+                QJsonObject portsJson;
+                for (auto it = item->ports.cbegin(); it != item->ports.cend(); ++it) {
+                    const QString& portName = it.key();
+                    const QPointF sp = item->portPosition(portName);
+                    const QPointF sd = item->portDirection(portName);
+                    portsJson[portName] = QJsonObject{
+                        {"sceneX", sp.x()},
+                        {"sceneY", sp.y()},
+                        {"dirX", sd.x()},
+                        {"dirY", sd.y()},
+                        {"type", portType(item, portName)},
+                        {"diameter", item->portDiameter(portName)},
+                        {"depth", item->portDepth(portName)},
+                        {"flexible", item->isFlexiblePort(portName)},
+                        {"occupied", portOccupied(item, portName)},
+                    };
+                }
+                entry["ports"] = portsJson;
+            }
+            itemsArray.append(entry);
+        } else if (auto* link = dynamic_cast<DrawingConnection*>(object)) {
+            connectionsArray.append(QJsonObject{
+                {"id", link->id},
+                {"from", link->from},
+                {"fromPort", link->fromPort},
+                {"to", link->to},
+                {"toPort", link->toPort},
+                {"mode", link->mode},
+                {"depth", link->depth},
+                {"ink", link->ink.name()},
+                {"z", link->zValue()},
+            });
+        }
+    }
+    return {
+        {"bounds", QJsonObject{{"x", bounds.x()},
+                               {"y", bounds.y()},
+                               {"width", bounds.width()},
+                               {"height", bounds.height()}}},
+        {"itemCount", itemsArray.size()},
+        {"connectionCount", connectionsArray.size()},
+        {"items", itemsArray},
+        {"connections", connectionsArray},
+    };
+}
+QJsonObject DrawingView::checkConnection(const QString& from, const QString& fromPort, const QString& to,
+                                         const QString& toPort, ConnectionMode requested) const {
+    auto* source = findItem(from);
+    auto* destination = findItem(to);
+    if (!source || !destination) {
+        return {
+            {"compatible", false},
+            {"mode", QString()},
+            {"reason", QStringLiteral("未找到指定的源器材或目标器材")},
+            {"compatiblePairs", QJsonArray{}},
+        };
+    }
+    if (source == destination) {
+        return {
+            {"compatible", false},
+            {"mode", QString()},
+            {"reason", QStringLiteral("不能将同一器材的两个接口直接相连")},
+            {"compatiblePairs", QJsonArray{}},
+        };
+    }
+    QJsonArray pairs;
+    for (auto aIt = source->ports.cbegin(); aIt != source->ports.cend(); ++aIt) {
+        for (auto bIt = destination->ports.cbegin(); bIt != destination->ports.cend(); ++bIt) {
+            if (canConnectItems(from, aIt.key(), to, bIt.key(), requested)) {
+                pairs.append(QJsonObject{
+                    {"fromPort", aIt.key()},
+                    {"toPort", bIt.key()},
+                    {"mode", connectionMode(source, aIt.key(), destination, bIt.key(), requested)},
+                });
+            }
+        }
+    }
+    bool compatible = false;
+    QString mode;
+    QString reason;
+    if (!fromPort.isEmpty() && !toPort.isEmpty()) {
+        if (!source->ports.contains(fromPort)) {
+            reason = QStringLiteral("源器材不存在接口: %1").arg(fromPort);
+        } else if (!destination->ports.contains(toPort)) {
+            reason = QStringLiteral("目标器材不存在接口: %1").arg(toPort);
+        } else if (portOccupied(source, fromPort) || portOccupied(destination, toPort)) {
+            reason = QStringLiteral("接口已被占用");
+        } else {
+            mode = connectionMode(source, fromPort, destination, toPort, requested);
+            if (mode.isEmpty()) {
+                reason = QStringLiteral("接口类型不兼容 (%1 -> %2)")
+                             .arg(portType(source, fromPort), portType(destination, toPort));
+            } else if (rigidMode(mode) && sameAssembly(scene(), from, to)) {
+                reason = QStringLiteral("两个器材已属于同一刚性装配体");
+            } else if (mode == QLatin1String("insertion") &&
+                       !insertionFits(source, fromPort, destination, toPort, matchPortSizes)) {
+                reason = QStringLiteral("管径超出接口可容纳范围");
+            } else {
+                compatible = true;
+            }
+        }
+    } else {
+        compatible = !pairs.isEmpty();
+        if (!compatible)
+            reason = QStringLiteral("两个器材之间没有可用的兼容空闲接口");
+    }
+    return {
+        {"compatible", compatible},
+        {"mode", mode},
+        {"reason", reason},
+        {"compatiblePairs", pairs},
+    };
+}
+int DrawingView::disconnectMatching(const QString& connectionId, const QString& from, const QString& fromPort,
+                                    const QString& to, const QString& toPort, const QString& itemId) {
+    if (!scene())
+        return 0;
+    const auto before = state();
+    QVector<DrawingConnection*> matches;
+    for (auto* object : scene()->items()) {
+        auto* link = dynamic_cast<DrawingConnection*>(object);
+        if (!link)
+            continue;
+        if (!connectionId.isEmpty() && link->id != connectionId)
+            continue;
+        if (!itemId.isEmpty() && link->from != itemId && link->to != itemId)
+            continue;
+        if (!from.isEmpty() || !to.isEmpty()) {
+            const bool forward = (from.isEmpty() || link->from == from) &&
+                                 (fromPort.isEmpty() || link->fromPort == fromPort) &&
+                                 (to.isEmpty() || link->to == to) &&
+                                 (toPort.isEmpty() || link->toPort == toPort);
+            const bool reverse = (from.isEmpty() || link->to == from) &&
+                                 (fromPort.isEmpty() || link->toPort == fromPort) &&
+                                 (to.isEmpty() || link->from == to) &&
+                                 (toPort.isEmpty() || link->fromPort == toPort);
+            if (!forward && !reverse)
+                continue;
+        } else {
+            if (!fromPort.isEmpty() && link->fromPort != fromPort && link->toPort != fromPort)
+                continue;
+            if (!toPort.isEmpty() && link->toPort != toPort && link->fromPort != toPort)
+                continue;
+        }
+        matches.append(link);
+    }
+    if (matches.isEmpty())
+        return 0;
+    for (auto* link : matches)
+        delete link;
+    updateConnections();
+    commit(before, QStringLiteral("断开连接"));
+    return matches.size();
+}
 void DrawingView::setPort(const QString& itemId, const QString& port, QPointF point, QPointF direction) {
     if (port.isEmpty() || !std::isfinite(point.x()) || !std::isfinite(point.y()) ||
         !std::isfinite(direction.x()) || !std::isfinite(direction.y()) ||
@@ -3921,6 +4151,27 @@ bool DrawingView::exportPng(const QString& path, int scale) {
     renderContent(&p);
     p.end();
     return image.save(path);
+}
+bool DrawingView::exportPdf(const QString& path) {
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    {
+        QPdfWriter writer(&file);
+        writer.setPageSize(QPageSize(QPageSize::A4));
+        writer.setResolution(144);
+        QSvgRenderer renderer(svgData());
+        renderer.setAspectRatioMode(Qt::KeepAspectRatio);
+        QPainter painter(&writer);
+        if (!painter.isActive() || !renderer.isValid())
+            return false;
+        QSizeF size(renderer.defaultSize());
+        size.scale(QSizeF(writer.width(), writer.height()), Qt::KeepAspectRatio);
+        renderer.render(&painter, QRectF(QPointF((writer.width() - size.width()) / 2.0,
+                                                 (writer.height() - size.height()) / 2.0),
+                                         size));
+    }
+    return file.size() > 0 && file.commit();
 }
 void DrawingView::renderContent(QPainter* painter, const QRectF& target) {
     const auto exporting = scene()->property("exporting");
