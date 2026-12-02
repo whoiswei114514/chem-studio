@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="150" height="176" viewBox="0 0 150 176">
 <title>展开缸</title>
-<path d="M21 134 H129 V158 Q129 164 123 164 H27 Q21 164 21 158 Z" fill="#DCF0F7" stroke="none"/>
-  <line x1="21" y1="134" x2="129" y2="134" stroke="#7ECAE6" stroke-width="2.0"/>
+<g data-role="default-liquid">
+    <path d="M21 134 H129 V158 Q129 164 123 164 H27 Q21 164 21 158 Z" fill="#DCF0F7" stroke="none"/>
+    <line x1="21" y1="134" x2="129" y2="134" stroke="#7ECAE6" stroke-width="2.0"/>
+  </g>
   <path d="M14 14 Q19 16 19 22 V158 Q19 165 26 165 H124 Q131 165 131 158 V22 Q131 16 136 14" fill="none" stroke="#333333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="204" viewBox="0 0 120 204">
 <title>洗瓶</title>
-<path d="M38 122 H106 V182 Q106 192 96 192 H48 Q38 192 38 182 Z" fill="#DCF0F7" stroke="none"/>
-  <line x1="38" y1="122" x2="106" y2="122" stroke="#7ECAE6" stroke-width="2.0"/>
+<g data-role="default-liquid">
+    <path d="M38 122 H106 V182 Q106 192 96 192 H48 Q38 192 38 182 Z" fill="#DCF0F7" stroke="none"/>
+    <line x1="38" y1="122" x2="106" y2="122" stroke="#7ECAE6" stroke-width="2.0"/>
+  </g>
   <path d="M72 178 V14 Q72 8 64 14 L8 53" fill="none" stroke="#333333" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M72 178 V14 Q72 8 64 14 L8 53" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M56 58 V66 Q36 74 36 92 V182 Q36 194 48 194 H96 Q108 194 108 182 V92 Q108 74 88 66 V58" fill="none" stroke="#333333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

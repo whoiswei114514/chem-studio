@@ -21,6 +21,13 @@ struct ApparatusGeometry {
     QMap<QString, QPointF> targets;
     int neckCount = 0;
     int boreCount = -1;
+    int holeCount = 0;
+    struct LiquidCavity {
+        QString path;
+        double yTop = 0;
+        double yBottom = 0;
+    };
+    LiquidCavity liquidCavity;
 };
 struct ApparatusArtwork : ApparatusGeometry {
     QString id, name, category, search, domain;

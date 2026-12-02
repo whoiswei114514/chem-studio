@@ -113,7 +113,8 @@ set(CHEM_ICON_NAMES flask-conical atom notebook-pen scale shapes library search 
   bold italic subscript superscript align-left align-center align-right zoom-in zoom-out maximize rotate-cw
   mouse-pointer-2 move square circle type pencil eraser link-2 unlink image file-text presentation table-2 printer
   refresh-cw check-check arrow-up-right panel-left grid-2x2 pipette beaker test-tube-2 hexagon grip-vertical
-  external-link circle-dot rotate-3d hand sparkles sun moon menu layout-grid sliders-horizontal)
+  external-link circle-dot rotate-3d hand sparkles sun moon menu layout-grid sliders-horizontal
+  flip-horizontal-2 flip-vertical-2 droplet tag)
 set(CHEM_QRC "<RCC><qresource prefix=\"/icons\">\n")
 foreach(icon IN LISTS CHEM_ICON_NAMES)
   set(path "${CHEM_NODE_MODULES}/lucide-static/icons/${icon}.svg")

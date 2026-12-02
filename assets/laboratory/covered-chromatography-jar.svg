@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="214" viewBox="0 0 176 214">
+<title>带盖纸层析缸（磨口密封展开缸）</title>
+<g data-role="default-liquid">
+      <path d="M36 158 H140 V188 Q140 193 135 193 H41 Q36 193 36 188 Z" fill="#DCF0F7" stroke="none"/>
+      <line x1="36" y1="158" x2="140" y2="158" stroke="#7ECAE6" stroke-width="2.0"/>
+    </g>
+  <path d="M52 174 V188 Q52 191 56 191 H120 Q124 191 124 188 V174" fill="none" stroke="#4A4F55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="48" y1="174" x2="128" y2="174" stroke="#4A4F55" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="40" y="52" width="96" height="114" fill="none" stroke="#B8BCC2" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M28 34 L34 44 V190 Q34 198 42 198 H134 Q142 198 142 190 V44 L148 34" fill="none" stroke="#333333" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="30" y="198" width="116" height="6" rx="2" fill="#E5E7EB" stroke="#333333" stroke-width="2.2"/>
+  <rect x="24" y="24" width="128" height="10" rx="2.5" fill="#FFFFFF" stroke="#333333" stroke-width="3.0"/>
+      <rect x="34" y="34" width="108" height="4" fill="#C8CDD3" stroke="#333333" stroke-width="1.6"/>
+      <path d="M72 24 C72 13 79 8 88 8 C97 8 104 13 104 24 Z" fill="#FFFFFF" stroke="#333333" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

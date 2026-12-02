@@ -4,7 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const LAB_DIR = path.resolve(__dirname, '../assets/laboratory');
+const style = require('./apparatus/svg-style.cjs');
+
+const args = process.argv.slice(2);
+const outArg = args.find((a) => a.startsWith('--out='));
+const LAB_DIR = outArg
+  ? path.resolve(outArg.slice('--out='.length))
+  : path.resolve(__dirname, '../assets/laboratory');
 
 // Chemix Neutral Charcoal (#333333) & Stepped-Collar Flat Line-Art Design Tokens (Qt QSvgRenderer safe).
 // Zero <linearGradient>/<radialGradient>, zero url(#...), zero cross-hatched XXX joints, zero teal roof bars.
@@ -49,6 +55,29 @@ const C = {
   flameBlue: '#72C2DD',
   flameCore: '#D8EDF5',
   flameTip: '#E4A838',
+  iceFill: '#E8F7FC',
+  iceEdge: '#A8DDF0',
+  oilFill: '#F3E2A9',
+  oilLine: '#D4A94A',
+  liquid: '#DCF0F7',
+  steelBlue: '#3E74B4',
+  crimson: '#B8292F',
+  red: '#B8292F',
+  glassTop: '#FFFFFF',
+  darkPanel: '#3A3E44',
+  lcdText: '#22252A',
+  porcelainTop: '#F7F8FA',
+  porcelainMid: '#EFEFEF',
+  porcelainBot: '#DFDFDC',
+  ceramic: '#D0B498',
+  rubberTop: '#7C828A',
+  rubberMid: '#595E66',
+  rubberDark: '#3A3E44',
+  corkLight: '#E4B879',
+  corkDark: '#9E6A2E',
+  outerSw: 2.8,
+  innerSw: 1.8,
+  jointArc: '#DCE8EC',
 };
 
 const r = n => Number(n.toFixed(3));
@@ -370,7 +399,8 @@ function buildAssets() {
     const bottle = `<path d="M${cx - 12.5} 27 V36 L${cx - 42} 66 Q${cx - 44} 69 ${cx - 44} 74 V156 Q${cx - 44} 165 ${cx - 35} 165 H${cx + 35} Q${cx + 44} 165 ${cx + 44} 156 V74 Q${cx + 44} 69 ${cx + 42} 66 L${cx + 12.5} 36 V27" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const baseThick = `<path d="M${cx - 39} 157 Q${cx} 160 ${cx + 39} 157" fill="none" stroke="${C.muted}" stroke-width="1.4" stroke-linecap="round"/>`;
     const fem = verticalFemaleJoint(id, cx, 3, 24, 15, 12.5);
-    const body = `${bottle}\n  ${baseThick}\n  ${fem}`;
+    const labelSlot = `<text x="${cx}" y="116" data-field="label" data-max-width="64" font-size="9.5" font-family="Segoe UI, sans-serif" font-weight="700" fill="${C.stroke}" text-anchor="middle"></text>`;
+    const body = `${bottle}\n  ${baseThick}\n  ${fem}\n  ${labelSlot}`;
     assets.push({
       id, name: '透明磨口试剂瓶（开口）', category: '试剂储存',
       search: '无色试剂瓶 细口瓶 reagent bottle clear glass 储存试剂和溶液，瓶口可装可拆卸的玻璃磨口塞。',
@@ -391,9 +421,9 @@ function buildAssets() {
     const bottle = `<path d="M${cx - 12.5} 27 V36 L${cx - 42} 66 Q${cx - 44} 69 ${cx - 44} 74 V156 Q${cx - 44} 165 ${cx - 35} 165 H${cx + 35} Q${cx + 44} 165 ${cx + 44} 156 V74 Q${cx + 44} 69 ${cx + 42} 66 L${cx + 12.5} 36 V27" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const fem = verticalFemaleJoint(id, cx, 3, 24, 15, 12.5, { amber: true });
     const label = `<rect x="${cx - 32}" y="86" width="64" height="50" rx="3" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="1.8"/>
-      <line x1="${cx - 24}" y1="102" x2="${cx + 24}" y2="102" stroke="${C.muted}" stroke-width="1.4"/>
-      <line x1="${cx - 24}" y1="114" x2="${cx + 18}" y2="114" stroke="${C.muted}" stroke-width="1.4"/>
-      <line x1="${cx - 24}" y1="126" x2="${cx + 12}" y2="126" stroke="${C.muted}" stroke-width="1.4"/>`;
+      <line x1="${cx - 24}" y1="98" x2="${cx + 24}" y2="98" stroke="${C.muted}" stroke-width="1.3"/>
+      <line x1="${cx - 24}" y1="127" x2="${cx + 16}" y2="127" stroke="${C.muted}" stroke-width="1.3"/>
+      <text x="${cx}" y="116" data-field="label" data-max-width="54" font-size="9.5" font-family="Segoe UI, sans-serif" font-weight="700" fill="${C.stroke}" text-anchor="middle"></text>`;
     const body = `${amberFill}\n  ${fem}\n  ${bottle}\n  ${label}`;
     assets.push({
       id, name: '棕色磨口试剂瓶（开口）', category: '试剂储存',
@@ -1171,7 +1201,7 @@ function buildAssets() {
     const fem = verticalFemaleJoint(id, cx, 4, 22, 12, 10);
     const tube = `<path d="M${cx - 10} 26 V218 Q${cx - 10} 224 ${cx - 4} 224 H${cx + 4} Q${cx + 10} 224 ${cx + 10} 218 V26" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const ringMark = `<line x1="${cx - 10}" y1="62" x2="${cx + 10}" y2="62" stroke="${C.tealDark}" stroke-width="1.5"/>
-      <text x="${cx}" y="58" font-size="6.8" font-family="Segoe UI, sans-serif" fill="${C.tealDark}" text-anchor="middle">50mL</text>`;
+      <text x="${cx}" y="58" data-field="label" data-max-width="17" font-size="5.5" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.tealDark}" text-anchor="middle">50mL</text>`;
     const grads = graduationMarks(cx + 9, 82, 200, 8, 4, 4.5);
     assets.push({
       id, name: '具塞比色管', category: '计量与比色',
@@ -1571,7 +1601,7 @@ function buildAssets() {
     const bath = `<rect x="22" y="182" width="106" height="60" rx="6" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>
       <rect x="28" y="176" width="94" height="8" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
       <rect x="36" y="194" width="50" height="24" rx="3" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
-      <text x="61" y="209" font-size="9.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">45.0 °C</text>
+      <text x="61" y="209" data-field="display" data-max-width="44" font-size="9.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">45.0 °C</text>
       <circle cx="104" cy="206" r="8" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.8"/>
       <line x1="104" y1="206" x2="108" y2="201" stroke="${C.bezel}" stroke-width="2.0" stroke-linecap="round"/>
       <rect x="22" y="226" width="106" height="5" fill="${C.chassisBot}"/>`;
@@ -1584,7 +1614,7 @@ function buildAssets() {
       <g transform="translate(148, 99) rotate(-35)">
         <rect x="-24" y="-17" width="48" height="34" rx="5" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.4"/>
         <rect x="-18" y="-11" width="36" height="14" rx="2" fill="${C.lcdBg}"/>
-        <text x="0" y="-1.5" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">120 rpm</text>
+        <text x="0" y="-1.5" data-field="display2" data-max-width="32" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">120 rpm</text>
         <circle cx="-12" cy="9" r="3.5" fill="${C.teal}" stroke="${C.stroke}" stroke-width="1.2"/>
         <rect x="0" y="6" width="14" height="6" rx="1.5" fill="${C.bezel}"/>
       </g>`;
@@ -1620,8 +1650,8 @@ function buildAssets() {
     const base = `<path d="M24 186 L42 132 H144 L162 186 Z" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
       <rect x="16" y="180" width="154" height="10" rx="3" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.2"/>
       <rect x="52" y="144" width="82" height="26" rx="3" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
-      <text x="93" y="156" font-size="8.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">nD 1.3330</text>
-      <text x="93" y="166" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">20.0°C  0.0% Brix</text>`;
+      <text x="93" y="156" data-field="display" data-max-width="74" font-size="8.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">nD 1.3330</text>
+      <text x="93" y="166" data-field="display2" data-max-width="74" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">20.0°C  0.0% Brix</text>`;
     const column = `<rect x="78" y="76" width="30" height="58" rx="3" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.4"/>
       <circle cx="93" cy="110" r="14" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.2"/>
       <circle cx="93" cy="110" r="6" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="1.6"/>`;
@@ -1659,8 +1689,8 @@ function buildAssets() {
       <rect x="108" y="32" width="58" height="6" rx="3" fill="#FFFFFF" stroke="${C.inner}" stroke-width="1.2"/>`;
     // Left LCD control panel + right optical head housing
     const display = `<rect x="22" y="46" width="62" height="44" rx="4" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="2.0"/>
-      <text x="53" y="61" font-size="10" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">+12.45°</text>
-      <text x="53" y="73" font-size="7" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">589nm  20.0°C</text>
+      <text x="53" y="61" data-field="display" data-max-width="54" font-size="10" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">+12.45°</text>
+      <text x="53" y="73" data-field="display2" data-max-width="54" font-size="7" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">589nm  20.0°C</text>
       <text x="53" y="84" font-size="6.5" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="middle">AUTO POLARIMETER</text>`;
     const keypad = `<g fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.4">
       <rect x="190" y="54" width="16" height="12" rx="2"/>
@@ -1697,8 +1727,8 @@ function buildAssets() {
     // Bottom recessed PID controller strip (light matte LCD)
     const pid = `<rect x="26" y="154" width="152" height="50" rx="4" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
       <rect x="36" y="162" width="76" height="34" rx="3" fill="${C.lcdBg}" stroke="${C.stroke}" stroke-width="1.6"/>
-      <text x="74" y="176" font-size="10" font-family="Consolas, monospace" fill="${C.redAccent}" text-anchor="middle">PV 950°C</text>
-      <text x="74" y="190" font-size="8.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">SV 950°C</text>
+      <text x="74" y="176" data-field="display" data-max-width="68" font-size="10" font-family="Consolas, monospace" fill="${C.redAccent}" text-anchor="middle">PV 950°C</text>
+      <text x="74" y="190" data-field="display2" data-max-width="68" font-size="8.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">SV 950°C</text>
       <circle cx="132" cy="179" r="5" fill="${C.redAccent}" stroke="${C.stroke}" stroke-width="1.4"/>
       <rect x="148" y="168" width="20" height="22" rx="2" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="1.6"/>`;
     assets.push({
@@ -1725,8 +1755,8 @@ function buildAssets() {
       <rect x="165" y="76" width="9" height="44" rx="3" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.6"/>`;
     const panel = `<rect x="26" y="182" width="158" height="46" rx="4" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
       <rect x="36" y="190" width="84" height="30" rx="3" fill="${C.lcdBg}" stroke="${C.stroke}" stroke-width="1.6"/>
-      <text x="78" y="203" font-size="9.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">105.0 °C</text>
-      <text x="78" y="215" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">FAN ON · TIMING</text>
+      <text x="78" y="203" data-field="display" data-max-width="76" font-size="9.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">105.0 °C</text>
+      <text x="78" y="215" data-field="display2" data-max-width="76" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">FAN ON · TIMING</text>
       <circle cx="138" cy="205" r="5" fill="${C.teal}" stroke="${C.stroke}" stroke-width="1.4"/>
       <rect x="154" y="195" width="18" height="20" rx="2" fill="${C.metalDark}" stroke="${C.stroke}" stroke-width="1.6"/>`;
     assets.push({
@@ -1753,8 +1783,8 @@ function buildAssets() {
       <rect x="186" y="110" width="18" height="6" rx="2" fill="${C.bezel}"/>`;
     const ctrl = `<rect x="34" y="48" width="96" height="46" rx="4" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
       <rect x="42" y="55" width="80" height="32" rx="2" fill="${C.lcdBg}" stroke="${C.stroke}" stroke-width="1.6"/>
-      <text x="82" y="69" font-size="10.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">37.0 °C</text>
-      <text x="82" y="81" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">SET 37.0 °C</text>
+      <text x="82" y="69" data-field="display" data-max-width="72" font-size="10.5" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">37.0 °C</text>
+      <text x="82" y="81" data-field="display2" data-max-width="72" font-size="7.5" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">SET 37.0 °C</text>
       <circle cx="154" cy="71" r="10" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
       <line x1="154" y1="71" x2="159" y2="65" stroke="${C.bezel}" stroke-width="2.2" stroke-linecap="round"/>
       <rect x="180" y="61" width="18" height="20" rx="2" fill="${C.redAccent}" stroke="${C.stroke}" stroke-width="1.8"/>`;
@@ -1888,7 +1918,653 @@ function buildAssets() {
     });
   }
 
+  // =========================================================================
+  // ROUND 7 SPECIALTY CHROMATOGRAPHY, BATHS & SPECTROPHOTOMETRY (56 - 72)
+  // =========================================================================
+
+  // 56. lab:flat-chromatography-paper (平铺层析滤纸（点样基线）, 220x150)
+  {
+    const id = 'flat-chromatography-paper';
+    const W = 220, H = 150, baselineY = 112;
+    const sheet = `<rect x="12" y="12" width="196" height="126" rx="2" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M188 12 L208 32 H188 Z" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="22" y1="28" x2="180" y2="28" stroke="${C.muted}" stroke-width="1.1" stroke-dasharray="4 3"/>
+      <line x1="22" y1="${baselineY}" x2="198" y2="${baselineY}" stroke="${C.inner}" stroke-width="1.4" stroke-linecap="round"/>`;
+    const spotXs = [38, 66, 94, 122, 150, 178];
+    const marks = spotXs.map((sx, idx) =>
+      `<line x1="${sx}" y1="${baselineY - 4}" x2="${sx}" y2="${baselineY + 4}" stroke="${C.stroke}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="${sx}" cy="${baselineY}" r="2.2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.2"/>
+      <text x="${sx}" y="${baselineY + 15}" font-size="8.5" font-family="Segoe UI, sans-serif" font-weight="700" fill="${C.inner}" text-anchor="middle">${idx + 1}</text>`
+    ).join('\n      ');
+    const originHint = `<text x="26" y="23" font-size="6.8" font-family="Segoe UI, sans-serif" fill="${C.muted}" text-anchor="start">FRONT</text>
+      <text x="196" y="106" font-size="6.8" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="end">ORIGIN</text>`;
+    const ports = spotXs.map((sx, idx) => ({
+      id: `spot-${idx + 1}`, x: sx, y: baselineY, dx: 0, dy: -1, type: 'spot', diameter: 0,
+    }));
+    ports.push({ id: 'base', x: 110, y: 138, dx: 0, dy: 1, type: 'base' });
+    assets.push({
+      id, name: '平铺层析滤纸（点样基线）', category: '色谱与干燥',
+      search: '层析滤纸 平铺滤纸 点样基线 flat chromatography paper 纸层析 划铅笔起始线与1-6号点样刻度位。',
+      width: W, height: H, svg: wrapSvg(id, '平铺层析滤纸（点样基线）', W, H, `${sheet}\n      ${marks}\n      ${originHint}`),
+      ports,
+    });
+  }
+
+  // 57. lab:rolled-chromatography-paper (圆筒层析滤纸（上行法卷筒）, 130x190)
+  {
+    const id = 'rolled-chromatography-paper';
+    const W = 130, H = 190, cx = 65;
+    const body = `<path d="M29 26 V162 A36 11 0 0 0 101 162 V26 Z" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="${cx}" cy="26" rx="36" ry="11" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.4"/>
+      <path d="M35 26 C40 20 90 20 94 26 C92 32 45 32 45 26" fill="none" stroke="${C.inner}" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="60" y1="37" x2="60" y2="173" stroke="${C.inner}" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <rect x="53" y="48" width="14" height="6" rx="2" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.6"/>
+      <rect x="53" y="130" width="14" height="6" rx="2" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.6"/>
+      <path d="M29 144 A36 10 0 0 0 101 144" fill="none" stroke="${C.inner}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <circle cx="44" cy="151" r="2.2" fill="${C.tealDark}"/>
+      <circle cx="65" cy="154" r="2.2" fill="${C.tealDark}"/>
+      <circle cx="86" cy="151" r="2.2" fill="${C.tealDark}"/>`;
+    assets.push({
+      id, name: '圆筒层析滤纸（上行法卷筒）', category: '色谱与干燥',
+      search: '圆筒层析滤纸 卷筒滤纸 上行法纸层析 rolled chromatography paper 卷成圆柱并固定接缝，放入纸层析展开缸展开。',
+      width: W, height: H, svg: wrapSvg(id, '圆筒层析滤纸（上行法卷筒）', W, H, body),
+      ports: [
+        { id: 'base', x: cx, y: 173, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 58. lab:developed-chromatogram (展开后层析图谱（多泳道 Rf 显色）, 210x186)
+  {
+    const id = 'developed-chromatogram';
+    const W = 210, H = 186;
+    const sheet = `<rect x="14" y="12" width="182" height="162" rx="2" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="22" y1="30" x2="188" y2="30" stroke="${C.tealDark}" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <line x1="22" y1="146" x2="188" y2="146" stroke="${C.inner}" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="24" y="25" font-size="6.8" font-family="Segoe UI, sans-serif" fill="${C.tealDark}" text-anchor="start">Front</text>
+      <text x="24" y="160" font-size="6.8" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="start">Origin</text>
+      <text x="186" y="25" font-size="7.5" font-weight="700" font-family="Consolas, monospace" fill="${C.stroke}" text-anchor="end">Rf = a / b</text>`;
+    const lanes = [
+      { x: 48, lbl: '1', spots: [{ y: 92, rx: 8, ry: 5, fill: '#8B5CF6' }, { y: 120, rx: 7, ry: 4.5, fill: '#5F9A6E' }] },
+      { x: 82, lbl: '2', spots: [{ y: 74, rx: 8.5, ry: 5.5, fill: '#5F9A6E' }] },
+      { x: 116, lbl: '3', spots: [{ y: 54, rx: 8, ry: 5, fill: '#E4A838' }, { y: 94, rx: 7.5, ry: 5, fill: '#8B5CF6' }] },
+      { x: 150, lbl: '4', spots: [{ y: 50, rx: 8.5, ry: 5, fill: '#5F9A6E' }] },
+    ];
+    const laneSvg = lanes.map(l => {
+      const originDot = `<circle cx="${l.x}" cy="146" r="2.0" fill="${C.muted}" stroke="${C.stroke}" stroke-width="1.0"/>
+        <text x="${l.x}" y="162" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="middle">${l.lbl}</text>`;
+      const ellipses = l.spots.map(s =>
+        `<ellipse cx="${l.x}" cy="${s.y}" rx="${s.rx}" ry="${s.ry}" fill="${s.fill}" stroke="${C.stroke}" stroke-width="1.4"/>`
+      ).join('\n      ');
+      return `${originDot}\n      ${ellipses}`;
+    }).join('\n      ');
+    const rfGuide = `<line x1="176" y1="30" x2="176" y2="146" stroke="${C.tick}" stroke-width="1.2"/>
+      <line x1="173" y1="30" x2="179" y2="30" stroke="${C.tick}" stroke-width="1.2"/>
+      <line x1="173" y1="146" x2="179" y2="146" stroke="${C.tick}" stroke-width="1.2"/>
+      <text x="182" y="92" font-size="7" font-family="Consolas, monospace" fill="${C.inner}" text-anchor="middle">b</text>
+      <line x1="116" y1="54" x2="164" y2="54" stroke="${C.tick}" stroke-width="1.0" stroke-dasharray="2 2"/>
+      <text x="166" y="102" font-size="7" font-family="Consolas, monospace" fill="${C.inner}" text-anchor="middle">a</text>`;
+    assets.push({
+      id, name: '展开后层析图谱（多泳道 Rf 显色）', category: '色谱与干燥',
+      search: '层析图谱 Rf值 展开显色 茚三酮 氨基酸层析 developed chromatogram 多泳道比移值 Rf = a/b 计算示例。',
+      width: W, height: H, svg: wrapSvg(id, '展开后层析图谱（多泳道 Rf 显色）', W, H, `${sheet}\n      ${laneSvg}\n      ${rfGuide}`),
+      ports: [
+        { id: 'base', x: 105, y: 174, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 59. lab:covered-chromatography-jar (带盖纸层析缸（磨口密封展开缸）, 176x214)
+  {
+    const id = 'covered-chromatography-jar';
+    const W = 176, H = 214, cx = 88;
+    const liquidGroup = `<g data-role="default-liquid">
+      <path d="M36 158 H140 V188 Q140 193 135 193 H41 Q36 193 36 188 Z" fill="${C.coolFill}" stroke="none"/>
+      <line x1="36" y1="158" x2="140" y2="158" stroke="${C.liquidLine}" stroke-width="2.0"/>
+    </g>`;
+    const innerDish = `<path d="M52 174 V188 Q52 191 56 191 H120 Q124 191 124 188 V174" fill="none" stroke="${C.inner}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="48" y1="174" x2="128" y2="174" stroke="${C.inner}" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="40" y="52" width="96" height="114" fill="none" stroke="${C.muted}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    const jarWall = `<path d="M28 34 L34 44 V190 Q34 198 42 198 H134 Q142 198 142 190 V44 L148 34" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="30" y="198" width="116" height="6" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.2"/>`;
+    const lid = `<rect x="24" y="24" width="128" height="10" rx="2.5" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="3.0"/>
+      <rect x="34" y="34" width="108" height="4" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.6"/>
+      <path d="M72 24 C72 13 79 8 88 8 C97 8 104 13 104 24 Z" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    const liquidCavity = {
+      path: 'M36 46 H140 V188 Q140 193 135 193 H41 Q36 193 36 188 Z',
+      yTop: 46,
+      yBottom: 193,
+    };
+    assets.push({
+      id, name: '带盖纸层析缸（磨口密封展开缸）', category: '色谱与干燥',
+      search: '纸层析缸 展开缸 层析缸 covered chromatography jar developing chamber 磨口玻璃盖密封、内置展开剂小皿。',
+      width: W, height: H, svg: wrapSvg(id, '带盖纸层析缸（磨口密封展开缸）', W, H, `${liquidGroup}\n  ${innerDish}\n  ${jarWall}\n  ${lid}`),
+      liquidCavity,
+      ports: [
+        { id: 'contents-seat', x: cx, y: 191, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
+        { id: 'base', x: cx, y: 204, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 60. lab:uv-analyzer-cabinet (三用紫外分析仪（暗箱式荧光观察箱）, 240x210)
+  {
+    const id = 'uv-analyzer-cabinet';
+    const W = 240, H = 210;
+    const head = `<rect x="34" y="12" width="172" height="44" rx="5" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>
+      <rect x="44" y="20" width="58" height="28" rx="3" fill="${C.chassisMid}" stroke="${C.inner}" stroke-width="1.4"/>
+      <rect x="50" y="25" width="16" height="10" rx="2" fill="${C.teal}" stroke="${C.stroke}" stroke-width="1.4"/>
+      <rect x="74" y="25" width="16" height="10" rx="2" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="1.4"/>
+      <text x="58" y="44" font-size="6.2" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="middle">254</text>
+      <text x="82" y="44" font-size="6.2" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="middle">365</text>
+      <rect x="114" y="20" width="80" height="28" rx="3" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
+      <text x="154" y="37" data-field="display" data-max-width="72" font-size="9.2" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">254 / 365 nm</text>`;
+    const cabinet = `<rect x="22" y="56" width="196" height="140" rx="6" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="2.6"/>
+      <rect x="38" y="196" width="18" height="6" rx="2" fill="${C.stroke}"/>
+      <rect x="184" y="196" width="18" height="6" rx="2" fill="${C.stroke}"/>
+      <path d="M56 64 H184 L176 86 H64 Z" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="74" y="69" width="92" height="12" rx="3" fill="${C.stroke}"/>
+      <rect x="44" y="96" width="152" height="86" rx="4" fill="#2B3036" stroke="${C.chassisBot}" stroke-width="2.0"/>
+      <rect x="74" y="106" width="92" height="62" rx="2" fill="#E7F0EA" stroke="${C.stroke}" stroke-width="1.8"/>
+      <line x1="80" y1="154" x2="160" y2="154" stroke="${C.inner}" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <circle cx="98" cy="126" r="5" fill="#6D59B3" stroke="${C.stroke}" stroke-width="1.2"/>
+      <circle cx="120" cy="136" r="5.5" fill="#5F9A6E" stroke="${C.stroke}" stroke-width="1.2"/>
+      <circle cx="142" cy="120" r="4.5" fill="#6D59B3" stroke="${C.stroke}" stroke-width="1.2"/>`;
+    assets.push({
+      id, name: '三用紫外分析仪（暗箱式荧光观察箱）', category: '色谱与干燥',
+      search: '三用紫外分析仪 暗箱紫外仪 荧光观察箱 254nm 365nm UV analyzer cabinet TLC薄层层析荧光暗点检测。',
+      width: W, height: H, svg: wrapSvg(id, '三用紫外分析仪（暗箱式荧光观察箱）', W, H, `${cabinet}\n  ${head}`),
+      ports: [
+        { id: 'base', x: 120, y: 202, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 61. lab:spotting-capillary-box (层析定量点样毛细管盒, 136x180)
+  {
+    const id = 'spotting-capillary-box';
+    const W = 136, H = 180, cx = 68;
+    const capLines = [-20, -15, -10, -5, 0, 5, 10, 15, 20].map((dx, i) => {
+      const yTop = 38 + (i % 3) * 4;
+      return `<line x1="${cx + dx}" y1="${yTop}" x2="${cx + dx}" y2="160" stroke="${C.inner}" stroke-width="1.3" stroke-linecap="round"/>`;
+    }).join('\n      ');
+    const vial = `<rect x="34" y="14" width="68" height="18" rx="3" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.4"/>
+      <line x1="40" y1="20" x2="96" y2="20" stroke="${C.tick}" stroke-width="1.4"/>
+      <path d="M38 32 V158 Q38 166 46 166 H90 Q98 166 98 158 V32" fill="none" stroke="${C.stroke}" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const labelBox = `<rect x="42" y="88" width="52" height="44" rx="2.5" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="1.8"/>
+      <text x="${cx}" y="104" font-size="6.8" font-family="Segoe UI, sans-serif" font-weight="700" fill="${C.inner}" text-anchor="middle">CAPILLARY</text>
+      <text x="${cx}" y="121" data-field="label" data-max-width="46" font-size="9.5" font-weight="700" font-family="Consolas, monospace" fill="${C.stroke}" text-anchor="middle">0.3 mm</text>`;
+    assets.push({
+      id, name: '层析定量点样毛细管盒', category: '色谱与干燥',
+      search: '点样毛细管 定量毛细管盒 0.3mm 0.5mm spotting capillary box TLC薄层和纸层析微量点样玻璃毛细管。',
+      width: W, height: H, svg: wrapSvg(id, '层析定量点样毛细管盒', W, H, `${capLines}\n      ${vial}\n      ${labelBox}`),
+      ports: [
+        { id: 'base', x: cx, y: 168, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 62. lab:tlc-spreader (TLC 玻璃铺板涂布器, 210x110)
+  {
+    const id = 'tlc-spreader';
+    const W = 210, H = 110;
+    const plate = `<rect x="12" y="82" width="186" height="10" rx="1.5" fill="#EEF4F7" stroke="${C.stroke}" stroke-width="2.4"/>
+      <rect x="16" y="76" width="76" height="6" fill="#FFFFFF" stroke="${C.muted}" stroke-width="1.3"/>`;
+    const hopper = `<rect x="92" y="26" width="64" height="56" rx="3" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.6"/>
+      <rect x="104" y="34" width="40" height="40" rx="2" fill="#FFFFFF" stroke="${C.inner}" stroke-width="1.4"/>
+      <path d="M106 58 Q124 54 142 58 V73 H106 Z" fill="${C.chassisTop}" stroke="${C.muted}" stroke-width="1.1"/>
+      <rect x="86" y="36" width="6" height="38" fill="${C.metalDark}" stroke="${C.stroke}" stroke-width="1.8"/>
+      <rect x="84" y="22" width="10" height="12" rx="2" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.8"/>
+      <rect x="156" y="45" width="40" height="11" rx="4" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="2.2"/>
+      <circle cx="150" cy="36" r="3" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.4"/>`;
+    assets.push({
+      id, name: 'TLC 玻璃铺板涂布器', category: '色谱与干燥',
+      search: 'TLC涂布器 铺板器 硅胶板涂布器 Stahl TLC spreader 调节硅胶浆厚度在玻璃载板上均匀铺制薄层色谱板。',
+      width: W, height: H, svg: wrapSvg(id, 'TLC 玻璃铺板涂布器', W, H, `${plate}\n  ${hopper}`),
+      ports: [
+        { id: 'base', x: 105, y: 92, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 63. lab:boiling-water-bath (沸水浴锅（100 ℃ 沸腾蒸汽）, 228x154)
+  {
+    const id = 'boiling-water-bath';
+    const W = 228, H = 154, cx = 114;
+    const steam = `<g data-role="steam">
+      ${[58, 86, 114, 142, 170].map(sx =>
+        `<path d="M${sx} 34 Q${sx - 5} 26 ${sx} 20 Q${sx + 5} 14 ${sx} 6" fill="none" stroke="${C.tick}" stroke-width="1.8" stroke-linecap="round"/>`
+      ).join('\n      ')}
+    </g>`;
+    const waterFill = `<g data-role="default-liquid">
+      <path d="M28 56 H200 V87 Q200 90 197 90 H31 Q28 90 28 87 Z" fill="${C.coolFill}" stroke="none"/>
+      <path d="M28 56 Q48 53 68 56 Q88 59 108 56 Q128 53 148 56 Q168 59 200 56" fill="none" stroke="${C.liquidLine}" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="58" cy="74" r="3" fill="#FFFFFF" stroke="${C.liquidLine}" stroke-width="1.2"/>
+      <circle cx="94" cy="68" r="2.4" fill="#FFFFFF" stroke="${C.liquidLine}" stroke-width="1.2"/>
+      <circle cx="122" cy="77" r="3.2" fill="#FFFFFF" stroke="${C.liquidLine}" stroke-width="1.2"/>
+      <circle cx="154" cy="69" r="2.5" fill="#FFFFFF" stroke="${C.liquidLine}" stroke-width="1.2"/>
+      <circle cx="176" cy="78" r="2.2" fill="#FFFFFF" stroke="${C.liquidLine}" stroke-width="1.2"/>
+    </g>`;
+    const vessel = `<path d="M16 40 H28 V88 H200 V40 H212 V46 H204 V88 Q204 92 198 92 H30 Q24 92 24 88 V46 H16 Z" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="28" y1="40" x2="200" y2="40" stroke="${C.stroke}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const chassis = `<rect x="12" y="88" width="204" height="54" rx="6" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>
+      <rect x="24" y="142" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="186" y="142" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="30" y="96" width="98" height="36" rx="3.5" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
+      <text x="79" y="113" data-field="display" data-max-width="86" font-size="11" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">100.0 °C</text>
+      <text x="79" y="125" data-field="display2" data-max-width="86" font-size="6.8" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">BOILING WATER BATH</text>
+      ${style.rotaryKnob(id, 154, 114, 10, 40, { ticks: 5 })}
+      <rect x="180" y="105" width="18" height="18" rx="2" fill="${C.redAccent}" stroke="${C.stroke}" stroke-width="1.8"/>`;
+    const liquidCavity = {
+      path: 'M28 46 H200 V87 Q200 90 197 90 H31 Q28 90 28 87 Z',
+      yTop: 46,
+      yBottom: 90,
+    };
+    assets.push({
+      id, name: '沸水浴锅（100 ℃ 沸腾蒸汽）', category: '加热与温控',
+      search: '沸水浴锅 100度沸水浴 沸水加热锅 boiling water bath DNS还原糖加热 显色反应水浴。',
+      width: W, height: H, svg: wrapSvg(id, '沸水浴锅（100 ℃ 沸腾蒸汽）', W, H, `${steam}\n  ${waterFill}\n  ${vessel}\n  ${chassis}`),
+      liquidCavity,
+      ports: [
+        { id: 'mouth', x: cx, y: 40, dx: 0, dy: -1, type: 'mouth', diameter: 172, depth: 36, target: [cx, 76], edge: [28, 40, 200, 40] },
+        { id: 'surface', x: cx, y: 40, dx: 0, dy: -1, type: 'surface', segment: [28, 40, 200, 40] },
+        { id: 'base', x: cx, y: 148, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 64. lab:multi-hole-water-bath (多孔电热恒温水浴锅（HH-2/4/6 套环盖）, holeCount: 4 default 250x126; variants 2, 4, 6)
+  {
+    const id = 'multi-hole-water-bath';
+    const buildBathVariant = (holeCount) => {
+      const dims = { 2: 190, 4: 250, 6: 310 };
+      const W = dims[holeCount], H = 126, cx = W / 2;
+      const holeXs = holeCount === 2
+        ? [65, 125]
+        : holeCount === 4
+          ? [55, 101, 149, 195]
+          : [46, 89, 132, 175, 218, 261];
+      const steam = `<g data-role="steam" display="none">
+        ${holeXs.map(hx => `<path d="M${hx} 23 Q${hx - 4} 17 ${hx} 12 Q${hx + 4} 7 ${hx} 2" fill="none" stroke="${C.tick}" stroke-width="1.6" stroke-linecap="round"/>`).join('\n        ')}
+      </g>`;
+      const covers = holeXs.map(hx =>
+        `<rect x="${hx - 17}" y="27" width="34" height="5" rx="1.5" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.8"/>
+        <rect x="${hx - 12}" y="23" width="24" height="4" rx="1.2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.6"/>
+        <rect x="${hx - 4}" y="20" width="8" height="3" rx="1" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="1.4"/>`
+      ).join('\n      ');
+      const deck = `<rect x="18" y="32" width="${W - 36}" height="14" rx="2.5" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.4"/>`;
+      const body = `<rect x="12" y="46" width="${W - 24}" height="68" rx="6" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>
+        <line x1="16" y1="52" x2="${W - 16}" y2="52" stroke="${C.chassisBot}" stroke-width="2.8"/>
+        <rect x="24" y="114" width="18" height="6" rx="2" fill="${C.bezel}"/>
+        <rect x="${W - 42}" y="114" width="18" height="6" rx="2" fill="${C.bezel}"/>`;
+      const lcdW = holeCount === 2 ? 78 : 96;
+      const lcdX = 28;
+      const ctrl = `<rect x="${lcdX}" y="60" width="${lcdW}" height="38" rx="3.5" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
+        <text x="${lcdX + lcdW / 2}" y="77" data-field="display" data-max-width="${lcdW - 10}" font-size="10.5" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">100.0 °C</text>
+        <text x="${lcdX + lcdW / 2}" y="90" data-field="display2" data-max-width="${lcdW - 10}" font-size="7" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">HH-${holeCount} SET</text>
+        ${style.rotaryKnob(id, W - 70, 79, 10, 35, { ticks: 5 })}
+        <rect x="${W - 46}" y="70" width="16" height="18" rx="2" fill="${C.redAccent}" stroke="${C.stroke}" stroke-width="1.8"/>`;
+      const ports = holeXs.map((hx, idx) => ({
+        id: `hole-${idx + 1}`, x: hx, y: 23, dx: 0, dy: -1, type: 'surface', segment: [hx - 15, 23, hx + 15, 23],
+      }));
+      ports.push({ id: 'base', x: cx, y: 120, dx: 0, dy: 1, type: 'base' });
+      return {
+        holeCount,
+        width: W,
+        height: H,
+        svg: wrapSvg(id, '多孔电热恒温水浴锅（HH-2/4/6 套环盖）', W, H, `${steam}\n      ${covers}\n      ${deck}\n      ${body}\n      ${ctrl}`),
+        ports,
+      };
+    };
+    const v2 = buildBathVariant(2);
+    const v4 = buildBathVariant(4);
+    const v6 = buildBathVariant(6);
+    assets.push({
+      id, name: '多孔电热恒温水浴锅（HH-2/4/6 套环盖）', category: '加热与温控',
+      search: '多孔水浴锅 电热恒温水浴锅 HH-2 HH-4 HH-6 套环盖 multi hole water bath 双孔四孔六孔水浴加热。',
+      holeCount: 4,
+      width: v4.width,
+      height: v4.height,
+      svg: v4.svg,
+      ports: v4.ports,
+      variants: [v2, v4, v6],
+    });
+  }
+
+  // 65. lab:silicone-oil-bath (恒温硅油浴锅（有机合成高温浴）, 228x136)
+  {
+    const id = 'silicone-oil-bath';
+    const W = 228, H = 136, cx = 114;
+    const oilFill = `<g data-role="default-liquid">
+      <path d="M28 40 H200 V73 Q200 76 197 76 H31 Q28 76 28 73 Z" fill="${C.oilFill}" stroke="none"/>
+      <line x1="28" y1="40" x2="200" y2="40" stroke="${C.oilLine}" stroke-width="2.0"/>
+    </g>`;
+    const pot = `<path d="M26 20 V74 Q26 78 30 78 H198 Q202 78 202 74 V20" fill="none" stroke="${C.stroke}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="20" y1="20" x2="208" y2="20" stroke="${C.stroke}" stroke-width="3.0" stroke-linecap="round"/>`;
+    const chassis = `<rect x="12" y="76" width="204" height="50" rx="6" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>
+      <rect x="24" y="126" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="186" y="126" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="30" y="83" width="98" height="35" rx="3.5" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
+      <text x="79" y="100" data-field="display" data-max-width="86" font-size="11" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">130.0 °C</text>
+      <text x="79" y="112" data-field="display2" data-max-width="86" font-size="6.8" font-family="Consolas, monospace" fill="${C.lcdAmber}" text-anchor="middle">SILICONE OIL BATH</text>
+      ${style.rotaryKnob(id, 154, 101, 10, 50, { ticks: 5 })}
+      <circle cx="188" cy="101" r="6" fill="${C.amberMid}" stroke="${C.stroke}" stroke-width="1.8"/>`;
+    const liquidCavity = {
+      path: 'M28 24 H200 V73 Q200 76 197 76 H31 Q28 76 28 73 Z',
+      yTop: 24,
+      yBottom: 76,
+    };
+    assets.push({
+      id, name: '恒温硅油浴锅（有机合成高温浴）', category: '加热与温控',
+      search: '硅油浴锅 高温油浴锅 恒温油浴 silicone oil bath 130度以上高温回流合成反应浴槽。',
+      width: W, height: H, svg: wrapSvg(id, '恒温硅油浴锅（有机合成高温浴）', W, H, `${oilFill}\n  ${pot}\n  ${chassis}`),
+      liquidCavity,
+      ports: [
+        { id: 'mouth', x: cx, y: 20, dx: 0, dy: -1, type: 'mouth', diameter: 172, depth: 36, target: [cx, 62], edge: [26, 20, 202, 20] },
+        { id: 'surface', x: cx, y: 20, dx: 0, dy: -1, type: 'surface', segment: [26, 20, 202, 20] },
+        { id: 'base', x: cx, y: 132, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 66. lab:magnetic-stirrer-with-probe (带测温探头磁力加热搅拌器, 210x196)
+  {
+    const id = 'magnetic-stirrer-with-probe';
+    const W = 210, H = 196;
+    const rodAndProbe = `<rect x="168" y="14" width="6" height="156" rx="2" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.2"/>
+      <rect x="163" y="28" width="16" height="12" rx="2" fill="${C.metalDark}" stroke="${C.stroke}" stroke-width="1.8"/>
+      <rect x="84" y="31" width="84" height="6" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
+      <rect x="81" y="27" width="12" height="14" rx="2" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="1.6"/>
+      <line x1="87" y1="41" x2="87" y2="88" stroke="${C.stroke}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M87 27 C87 10 192 10 192 84 C192 136 176 150 158 150" fill="none" stroke="${C.inner}" stroke-width="1.6" stroke-dasharray="4 2" stroke-linecap="round"/>`;
+    const stirrerBody = `<rect x="30" y="96" width="114" height="10" rx="2" fill="${C.porcelainTop}" stroke="${C.stroke}" stroke-width="2.4"/>
+      <rect x="44" y="106" width="86" height="10" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.0"/>
+      <path d="M28 116 H148 L166 176 Q168 184 160 184 H18 Q10 184 12 176 Z" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="24" y="184" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="136" y="184" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="28" y="128" width="66" height="32" rx="3.5" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="1.8"/>
+      <text x="61" y="146" data-field="display" data-max-width="58" font-size="9.5" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">80.0 °C</text>
+      <text x="61" y="156" font-size="6.5" font-family="Segoe UI, sans-serif" fill="${C.lcdCyan}" text-anchor="middle">PT100 · 600 rpm</text>
+      ${style.rotaryKnob(id, 114, 146, 9.5, 45, { ticks: 5, teal: true })}
+      ${style.rotaryKnob(id, 140, 146, 9.5, -35, { ticks: 5 })}`;
+    assets.push({
+      id, name: '带测温探头磁力加热搅拌器', category: '加热与温控',
+      search: '磁力搅拌器 加热磁力搅拌器 带探头温控 PT100 magnetic stirrer hotplate 测温探头精确控温搅拌。',
+      width: W, height: H, svg: wrapSvg(id, '带测温探头磁力加热搅拌器', W, H, `${rodAndProbe}\n  ${stirrerBody}`),
+      ports: [
+        { id: 'surface', x: 87, y: 96, dx: 0, dy: -1, type: 'surface', segment: [32, 96, 142, 96] },
+        { id: 'base', x: 89, y: 190, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 67. lab:running-water-cooling-bath (流水冷却水槽 / 冰水浴冷却槽, 220x126)
+  {
+    const id = 'running-water-cooling-bath';
+    const W = 220, H = 126, cx = 110;
+    const inBarb = oliveBarb(id, 30, 86, -1, 22, 5.0, 4.2);
+    const outBarb = oliveBarb(id, 190, 46, 1, 22, 5.0, 4.2);
+    const waterGroup = `<g data-role="default-liquid">
+      <path d="M32 46 H188 V108 Q188 112 184 112 H36 Q32 112 32 108 Z" fill="${C.coolFill}" stroke="none"/>
+      <path d="M32 46 Q52 44 72 46 Q92 48 112 46 Q132 44 152 46 Q172 48 188 46" fill="none" stroke="${C.liquidLine}" stroke-width="1.8" stroke-linecap="round"/>
+      <polygon points="48,52 64,50 67,64 51,66" fill="${C.iceFill}" stroke="${C.iceEdge}" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="82,48 98,51 95,66 79,63" fill="${C.iceFill}" stroke="${C.iceEdge}" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="118,51 134,49 136,64 120,66" fill="${C.iceFill}" stroke="${C.iceEdge}" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="152,49 168,52 165,65 149,62" fill="${C.iceFill}" stroke="${C.iceEdge}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M44 86 H76 M70 82 L76 86 L70 90" fill="none" stroke="${C.liquidLine}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M144 64 H176 M170 60 L176 64 L170 68" fill="none" stroke="${C.liquidLine}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`;
+    const wall = `<path d="M24 22 Q29 24 30 30 V108 Q30 114 36 114 H184 Q190 114 190 108 V30 Q191 24 196 22" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    assets.push({
+      id, name: '流水冷却水槽 / 冰水浴冷却槽', category: '加热与温控',
+      search: '流水冷却水槽 冰水浴冷却槽 running water cooling bath ice bath 进出水循环冷却槽。',
+      width: W, height: H, svg: wrapSvg(id, '流水冷却水槽 / 冰水浴冷却槽', W, H, `${inBarb.svg}\n  ${outBarb.svg}\n  ${waterGroup}\n  ${wall}`),
+      ports: [
+        { id: 'mouth', x: cx, y: 22, dx: 0, dy: -1, type: 'mouth', diameter: 160, depth: 36, target: [cx, 84], edge: [24, 22, 196, 22] },
+        { id: 'surface', x: cx, y: 22, dx: 0, dy: -1, type: 'surface', segment: [30, 22, 190, 22] },
+        { id: 'inlet', ...inBarb.port, type: 'tube', segment: [8, 86, 36, 86] },
+        { id: 'outlet', ...outBarb.port, type: 'tube', segment: [184, 46, 212, 46] },
+        { id: 'base', x: cx, y: 116, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 68. lab:graduated-test-tube (普通刻度试管（10 mL / 25 mL）, 54x206)
+  {
+    const id = 'graduated-test-tube';
+    const W = 54, H = 206, cx = 27;
+    const liquidGroup = `<g data-role="default-liquid">
+      <path d="M16 112 H38 V186 A11 11 0 0 1 16 186 Z" fill="${C.coolFill}" stroke="none"/>
+      <line x1="16" y1="112" x2="38" y2="112" stroke="${C.liquidLine}" stroke-width="1.8"/>
+    </g>`;
+    const tube = `<path d="M12 10 Q16 12 16 18 V186 A11 11 0 0 0 38 186 V18 Q38 12 42 10" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const grads = graduationMarks(36.5, 48, 174, 10, 5, 5.5);
+    const lbl = `<text x="${cx}" y="34" data-field="label" data-max-width="18" font-size="5.5" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.tealDark}" text-anchor="middle">10 mL</text>`;
+    const liquidCavity = {
+      path: 'M17.5 18 H36.5 V186 A9.5 9.5 0 0 1 17.5 186 Z',
+      yTop: 18,
+      yBottom: 195,
+    };
+    assets.push({
+      id, name: '普通刻度试管（10 mL / 25 mL）', category: '计量与比色',
+      search: '刻度试管 普通刻度试管 10mL 25mL graduated test tube 定量比色加热显色通用刻度试管。',
+      width: W, height: H, svg: wrapSvg(id, '普通刻度试管（10 mL / 25 mL）', W, H, `${liquidGroup}\n  ${grads}\n  ${lbl}\n  ${tube}`),
+      liquidCavity,
+      ports: [
+        { id: 'mouth', x: cx, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 26, depth: 20, target: [cx, 170], edge: [12, 10, 42, 10] },
+        { id: 'contents-seat', x: cx, y: 186, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
+        { id: 'base', x: cx, y: 197, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 69. lab:stoppered-graduated-tube (具塞刻度试管（10 mL / 25 mL）, 58x220)
+  {
+    const id = 'stoppered-graduated-tube';
+    const W = 58, H = 220, cx = 29;
+    const stopperBack = `<path d="M21 26 L22 46 H36 L37 26" fill="${C.chassisTop}" stroke="${C.muted}" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M16 14 C16 6 22 3 29 3 C36 3 42 6 42 14 C42 20 38 23 39 26 H19 C20 23 16 20 16 14 Z" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="17" y="23.5" width="24" height="3" rx="1.2" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="1.6"/>`;
+    const liquidGroup = `<g data-role="default-liquid">
+      <path d="M18.5 124 H39.5 V200 A10.5 10.5 0 0 1 18.5 200 Z" fill="${C.coolFill}" stroke="none"/>
+      <line x1="18.5" y1="124" x2="39.5" y2="124" stroke="${C.liquidLine}" stroke-width="1.8"/>
+    </g>`;
+    const fem = verticalFemaleJoint(id, cx, 26, 22, 12.5, 10.5);
+    const tube = `<path d="M18.5 48 V200 A10.5 10.5 0 0 0 39.5 200 V48" fill="none" stroke="${C.stroke}" stroke-width="${C.glassSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const grads = graduationMarks(38, 68, 190, 10, 5, 5.5);
+    const lbl = `<text x="${cx}" y="60" data-field="label" data-max-width="17" font-size="5.4" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.tealDark}" text-anchor="middle">25 mL</text>`;
+    const liquidCavity = {
+      path: 'M20 50 H38 V200 A9 9 0 0 1 20 200 Z',
+      yTop: 50,
+      yBottom: 209,
+    };
+    assets.push({
+      id, name: '具塞刻度试管（10 mL / 25 mL）', category: '计量与比色',
+      search: '具塞刻度试管 具塞试管 磨口刻度试管 25mL stoppered graduated tube 带磨砂玻璃塞密封混匀试管。',
+      width: W, height: H, svg: wrapSvg(id, '具塞刻度试管（10 mL / 25 mL）', W, H, `${liquidGroup}\n  ${stopperBack}\n  ${grads}\n  ${lbl}\n  ${tube}\n  ${fem}`),
+      liquidCavity,
+      ports: [
+        { id: 'mouth', x: cx, y: 26, dx: 0, dy: -1, type: 'glass-female', diameter: 25, depth: 22, target: [cx, 184], edge: [16.5, 26, 41.5, 26] },
+        { id: 'contents-seat', x: cx, y: 200, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
+        { id: 'base', x: cx, y: 211, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 70. lab:visible-spectrophotometer-722 (721 / 722 型可见分光光度计, 264x156)
+  {
+    const id = 'visible-spectrophotometer-722';
+    const W = 264, H = 156;
+    const chassis = `<rect x="14" y="34" width="236" height="108" rx="6" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>
+      <line x1="18" y1="40" x2="246" y2="40" stroke="${C.chassisBot}" stroke-width="2.8"/>
+      <rect x="28" y="142" width="18" height="6" rx="2" fill="${C.bezel}"/>
+      <rect x="218" y="142" width="18" height="6" rx="2" fill="${C.bezel}"/>`;
+    const sampleWell = `<rect x="24" y="18" width="96" height="58" rx="4" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.4"/>
+      <line x1="26" y1="28" x2="118" y2="28" stroke="${C.stroke}" stroke-width="1.8"/>
+      <line x1="120" y1="47" x2="137" y2="47" stroke="${C.stroke}" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="139" cy="47" r="4.5" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="1.6"/>
+      <text x="72" y="54" font-size="7.5" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="middle">SAMPLE CHAMBER</text>
+      <rect x="30" y="92" width="84" height="34" rx="3" fill="${C.chassisMid}" stroke="${C.inner}" stroke-width="1.4"/>
+      <text x="72" y="108" font-size="8" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.stroke}" text-anchor="middle">722 VIS SPEC</text>
+      <line x1="38" y1="116" x2="106" y2="116" stroke="${C.tick}" stroke-width="1.5"/>
+      <line x1="38" y1="121" x2="106" y2="121" stroke="${C.tick}" stroke-width="1.5"/>`;
+    const consoleRight = `<rect x="148" y="44" width="90" height="46" rx="4" fill="${C.lcdBg}" stroke="${C.bezel}" stroke-width="2.0"/>
+      <text x="193" y="61" data-field="display" data-max-width="80" font-size="10.2" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdCyan}" text-anchor="middle">540 nm</text>
+      <text x="193" y="79" data-field="display2" data-max-width="80" font-size="10.8" font-weight="700" font-family="Consolas, monospace" fill="${C.lcdGreen}" text-anchor="middle">A = 0.428</text>
+      ${style.rotaryKnob(id, 166, 114, 11, -30, { ticks: 5 })}
+      <g font-size="6.2" font-family="Segoe UI, sans-serif" font-weight="700" text-anchor="middle">
+        <rect x="188" y="100" width="22" height="12" rx="2" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="1.4"/>
+        <text x="199" y="108.5" fill="${C.stroke}">T</text>
+        <rect x="214" y="100" width="24" height="12" rx="2" fill="${C.teal}" stroke="${C.stroke}" stroke-width="1.4"/>
+        <text x="226" y="108.5" fill="#FFFFFF">A</text>
+        <rect x="188" y="116" width="22" height="12" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.4"/>
+        <text x="199" y="124.5" fill="${C.stroke}">0%</text>
+        <rect x="214" y="116" width="24" height="12" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.4"/>
+        <text x="226" y="124.5" fill="${C.stroke}">100%</text>
+      </g>`;
+    assets.push({
+      id, name: '721 / 722 型可见分光光度计', category: '色谱与光谱分析',
+      search: '可见分光光度计 721分光光度计 722型分光光度计 visible spectrophotometer 测定吸光度A与透光率T。',
+      width: W, height: H, svg: wrapSvg(id, '721 / 722 型可见分光光度计', W, H, `${chassis}\n  ${sampleWell}\n  ${consoleRight}`),
+      ports: [
+        { id: 'base', x: 132, y: 148, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // 71. lab:cuvette-rack (比色皿架（4 孔 / 6 孔）, default holeCount: 4 176x76; variants 4, 6)
+  {
+    const id = 'cuvette-rack';
+    const buildRackVariant = (holeCount) => {
+      const W = holeCount === 6 ? 236 : 176, H = 76, cx = W / 2;
+      const slotXs = holeCount === 6
+        ? [43, 73, 103, 133, 163, 193]
+        : [43, 73, 103, 133];
+      const uprights = `<rect x="16" y="20" width="12" height="44" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.2"/>
+        <rect x="${W - 28}" y="20" width="12" height="44" rx="2" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.2"/>
+        <rect x="14" y="64" width="16" height="4" rx="1.5" fill="${C.bezel}"/>
+        <rect x="${W - 30}" y="64" width="16" height="4" rx="1.5" fill="${C.bezel}"/>`;
+      const decks = `<rect x="12" y="16" width="${W - 24}" height="12" rx="2.5" fill="${C.ptfe}" stroke="${C.stroke}" stroke-width="2.4"/>
+        <rect x="12" y="52" width="${W - 24}" height="10" rx="2.5" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.4"/>`;
+      const slots = slotXs.map(sx =>
+        `<rect x="${sx - 9}" y="19" width="18" height="6.5" rx="1.2" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.5"/>
+        <line x1="${sx - 8}" y1="52" x2="${sx + 8}" y2="52" stroke="${C.inner}" stroke-width="1.4"/>`
+      ).join('\n      ');
+      const ports = slotXs.map((sx, idx) => ({
+        id: `rack-${idx + 1}`, x: sx, y: 19, dx: 0, dy: -1, type: 'rack', diameter: 18,
+      }));
+      ports.push({ id: 'base', x: cx, y: 66, dx: 0, dy: 1, type: 'base' });
+      return {
+        holeCount,
+        width: W,
+        height: H,
+        svg: wrapSvg(id, '比色皿架（4 孔 / 6 孔）', W, H, `${uprights}\n      ${decks}\n      ${slots}`),
+        ports,
+      };
+    };
+    const v4 = buildRackVariant(4);
+    const v6 = buildRackVariant(6);
+    assets.push({
+      id, name: '比色皿架（4 孔 / 6 孔）', category: '计量与比色',
+      search: '比色皿架 4孔比色皿架 6孔比色皿架 cuvette rack 整齐放置4只或6只标准10mm光程比色皿。',
+      holeCount: 4,
+      width: v4.width,
+      height: v4.height,
+      svg: v4.svg,
+      ports: v4.ports,
+      variants: [v4, v6],
+    });
+  }
+
+  // 72. lab:ph-test-paper-box-card (广泛 pH 试纸盒与 1–14 标准比色卡, 210x136)
+  {
+    const id = 'ph-test-paper-box-card';
+    const W = 210, H = 136;
+    const booklet = `<rect x="24" y="102" width="14" height="22" rx="1" fill="#F7E39C" stroke="${C.stroke}" stroke-width="1.6"/>
+      <rect x="12" y="16" width="58" height="98" rx="4" fill="#F0C76B" stroke="${C.stroke}" stroke-width="2.4"/>
+      <rect x="12" y="16" width="58" height="22" rx="4" fill="#E4A838" stroke="${C.stroke}" stroke-width="2.4"/>
+      <rect x="18" y="48" width="46" height="28" rx="2.5" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="1.6"/>
+      <text x="41" y="61" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.stroke}" text-anchor="middle">pH 1-14</text>
+      <text x="41" y="71" font-size="6.0" font-family="Segoe UI, sans-serif" fill="${C.inner}" text-anchor="middle">UNIVERSAL</text>`;
+    const swatches = [
+      '#D13834', '#E05A33', '#EB8C34', '#F0B93C', '#E6D347', '#A5C64B', '#5F9A6E',
+      '#48968A', '#3D83A8', '#3E74B4', '#4D5FA8', '#6B54A2', '#5A448E', '#4A3775',
+    ];
+    const card = `<rect x="78" y="16" width="120" height="106" rx="4" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.4"/>
+      <text x="138" y="29" font-size="7.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.stroke}" text-anchor="middle">pH COLOR CHART 1-14</text>
+      <line x1="84" y1="33" x2="192" y2="33" stroke="${C.muted}" stroke-width="1.0"/>`;
+    const swatchSvg = swatches.map((col, idx) => {
+      const row = idx < 7 ? 0 : 1;
+      const colIdx = idx % 7;
+      const sx = 86 + colIdx * 15;
+      const sy = row === 0 ? 38 : 78;
+      return `<rect x="${sx}" y="${sy}" width="12" height="24" rx="1.5" fill="${col}" stroke="${C.stroke}" stroke-width="1.1"/>
+      <text x="${sx + 6}" y="${sy + 33}" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="${C.stroke}" text-anchor="middle">${idx + 1}</text>`;
+    }).join('\n      ');
+    assets.push({
+      id, name: '广泛 pH 试纸盒与 1–14 标准比色卡', category: '电化学与试纸',
+      search: '广泛pH试纸盒 pH比色卡 1-14标准比色卡 universal pH test paper color chart 酸碱度快速测定比色。',
+      width: W, height: H, svg: wrapSvg(id, '广泛 pH 试纸盒与 1–14 标准比色卡', W, H, `${booklet}\n  ${card}\n  ${swatchSvg}`),
+      ports: [
+        { id: 'base', x: 105, y: 126, dx: 0, dy: 1, type: 'base' },
+      ],
+    });
+  }
+
+  // Conditionally merge extra laboratory items authored in scripts/apparatus/part-lab-extras.cjs
+  const extrasPath = path.join(__dirname, 'apparatus', 'part-lab-extras.cjs');
+  if (fs.existsSync(extrasPath)) {
+    const extraLabAssets = require(extrasPath);
+    const helpers = {
+      wrapSvg,
+      r,
+      rad,
+      hatchedTrapezoid,
+      jointArc: style.jointArc,
+      smoothJoint: style.smoothJoint,
+      verticalFemaleJoint,
+      gradTicks: style.gradTicks,
+      rotaryKnob: style.rotaryKnob,
+      bindingPost: style.bindingPost,
+    };
+    const extraAssets = extraLabAssets(C, helpers);
+    if (!Array.isArray(extraAssets)) {
+      throw new Error('part-lab-extras.cjs must return an array of asset specs');
+    }
+    for (const item of extraAssets) {
+      assets.push(item);
+    }
+  }
+
   return assets;
+}
+
+function validateSvgSafety(svgText, labelId, w, h) {
+  for (const forbidden of [
+    '<filter', '<clipPath', '<mask', '<pattern', '<script', '<image',
+    '<linearGradient', '<radialGradient', 'url(#', '#0F172A', '#294454', '#258F89', '#1F6F6B',
+    'mix-blend-mode', 'rgba(',
+  ]) {
+    if (svgText.includes(forbidden)) {
+      throw new Error(`${labelId}: forbidden SVG construct '${forbidden}'`);
+    }
+  }
+  if (!svgText.includes(`viewBox="0 0 ${r(w)} ${r(h)}"`)) {
+    throw new Error(`${labelId}: mismatched viewBox (expected 0 0 ${r(w)} ${r(h)})`);
+  }
+}
+
+function validatePorts(labelId, ports) {
+  for (const port of ports) {
+    if ((port.type === 'delivery' || port.type === 'probe' || port.type === 'tube') && port.segment) {
+      const [x1, y1, x2, y2] = port.segment;
+      const ux = x2 - x1, uy = y2 - y1;
+      const len = Math.hypot(ux, uy);
+      if (len < 1) throw new Error(`${labelId}/${port.id}: empty shaft segment`);
+      const cross = Math.abs((port.x - x1) * (uy / len) - (port.y - y1) * (ux / len));
+      if (cross > 0.6) throw new Error(`${labelId}/${port.id}: shaft segment not collinear with port`);
+    }
+  }
 }
 
 // Self-validation checks before writing disk
@@ -1896,6 +2572,7 @@ function validateAndWrite() {
   fs.mkdirSync(LAB_DIR, { recursive: true });
   const assets = buildAssets();
   const manifestAssets = [];
+  const writtenSvgs = new Set();
 
   const waterCondenserIds = new Set([
     'liebig-condenser',
@@ -1911,19 +2588,12 @@ function validateAndWrite() {
     if (seenIds.has(asset.id)) throw new Error('Duplicate ID: ' + asset.id);
     seenIds.add(asset.id);
 
-    // SVG Tiny / QSvgRenderer safety assertions + Chemix Neutral Flat verification
-    for (const forbidden of [
-      '<filter', '<clipPath', '<mask', '<pattern', '<script', '<image',
-      '<linearGradient', '<radialGradient', 'url(#', '#0F172A', '#294454', '#258F89', '#1F6F6B',
-      'mix-blend-mode', 'rgba(',
-    ]) {
-      if (asset.svg.includes(forbidden)) {
-        throw new Error(`${asset.id}: forbidden SVG construct '${forbidden}'`);
-      }
-    }
-    if (!asset.svg.includes(`viewBox="0 0 ${r(asset.width)} ${r(asset.height)}"`)) {
-      throw new Error(`${asset.id}: mismatched viewBox`);
-    }
+    const rawBaseSvg = String(asset.svg || '');
+    const baseSvg = rawBaseSvg.trimStart().startsWith('<?xml') || rawBaseSvg.trimStart().startsWith('<svg')
+      ? rawBaseSvg
+      : wrapSvg(asset.id, asset.name, asset.width, asset.height, rawBaseSvg);
+
+    validateSvgSafety(baseSvg, asset.id, asset.width, asset.height);
 
     // Opposite-side coolant assertion on all water condensers
     if (waterCondenserIds.has(asset.id)) {
@@ -1934,22 +2604,61 @@ function validateAndWrite() {
       if (!(win.y > wout.y)) throw new Error(`${asset.id}: water-in must be lower (y_in > y_out) than water-out!`);
     }
 
-    // Validate delivery/probe segment collinearity
-    for (const port of asset.ports) {
-      if ((port.type === 'delivery' || port.type === 'probe') && port.segment) {
-        const [x1, y1, x2, y2] = port.segment;
-        const ux = x2 - x1, uy = y2 - y1;
-        const len = Math.hypot(ux, uy);
-        if (len < 1) throw new Error(`${asset.id}/${port.id}: empty shaft segment`);
-        const cross = Math.abs((port.x - x1) * (uy / len) - (port.y - y1) * (ux / len));
-        if (cross > 0.6) throw new Error(`${asset.id}/${port.id}: shaft segment not collinear with port`);
-      }
-    }
+    validatePorts(asset.id, asset.ports);
 
     const filename = `${asset.id}.svg`;
     const filePath = path.join(LAB_DIR, filename);
-    fs.writeFileSync(filePath, asset.svg, 'utf8');
-    const sha256 = crypto.createHash('sha256').update(Buffer.from(asset.svg, 'utf8')).digest('hex');
+    fs.writeFileSync(filePath, baseSvg, 'utf8');
+    writtenSvgs.add(filename);
+    const sha256 = crypto.createHash('sha256').update(Buffer.from(baseSvg, 'utf8')).digest('hex');
+
+    let builtVariants;
+    if (Array.isArray(asset.variants) && asset.variants.length > 0) {
+      builtVariants = [];
+      const hasPrimary = asset.variants.some(
+        (v) => v.svgFile === filename || (v.holeCount !== undefined && asset.holeCount !== undefined && v.holeCount === asset.holeCount)
+      );
+      if (!hasPrimary) {
+        builtVariants.push({
+          svg: filename,
+          width: r(asset.width),
+          height: r(asset.height),
+          ports: asset.ports,
+          sha256,
+          ...(asset.holeCount !== undefined ? { holeCount: asset.holeCount } : {}),
+          ...(asset.liquidCavity ? { liquidCavity: asset.liquidCavity } : {}),
+        });
+      }
+      for (const v of asset.variants) {
+        const vw = v.width ?? asset.width;
+        const vh = v.height ?? asset.height;
+        const vFilename = v.svgFile ||
+          (v.holeCount !== undefined && v.holeCount !== asset.holeCount
+            ? `${asset.id}-holes-${v.holeCount}.svg`
+            : filename);
+        const rawV = String(v.svg || '');
+        const fullV = rawV.trimStart().startsWith('<?xml') || rawV.trimStart().startsWith('<svg')
+          ? rawV
+          : wrapSvg(asset.id, asset.name, vw, vh, rawV);
+        validateSvgSafety(fullV, vFilename, vw, vh);
+        const vPorts = v.ports || asset.ports;
+        validatePorts(vFilename, vPorts);
+        fs.writeFileSync(path.join(LAB_DIR, vFilename), fullV, 'utf8');
+        writtenSvgs.add(vFilename);
+        const vSha = crypto.createHash('sha256').update(Buffer.from(fullV, 'utf8')).digest('hex');
+        const vHole = v.holeCount ?? asset.holeCount;
+        const vCavity = v.liquidCavity || asset.liquidCavity;
+        builtVariants.push({
+          svg: vFilename,
+          width: r(vw),
+          height: r(vh),
+          ports: vPorts,
+          sha256: vSha,
+          ...(vHole !== undefined ? { holeCount: vHole } : {}),
+          ...(vCavity ? { liquidCavity: vCavity } : {}),
+        });
+      }
+    }
 
     manifestAssets.push({
       id: `lab:${asset.id}`,
@@ -1961,10 +2670,20 @@ function validateAndWrite() {
       height: r(asset.height),
       ports: asset.ports,
       sha256,
+      ...(asset.holeCount !== undefined ? { holeCount: asset.holeCount } : {}),
+      ...(asset.liquidCavity ? { liquidCavity: asset.liquidCavity } : {}),
+      ...(builtVariants ? { variants: builtVariants } : {}),
       author: 'Chem Studio contributors',
       license: 'WTFPL-2.0',
       origin: 'authored',
     });
+  }
+
+  // Remove stale .svg files in target directory
+  for (const file of fs.readdirSync(LAB_DIR)) {
+    if (file.endsWith('.svg') && !writtenSvgs.has(file)) {
+      fs.unlinkSync(path.join(LAB_DIR, file));
+    }
   }
 
   const manifest = {

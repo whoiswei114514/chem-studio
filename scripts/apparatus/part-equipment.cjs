@@ -29,6 +29,9 @@ module.exports = function registerEquipment(register) {
 
   const basePort = (x, y) => ({ id: 'base', x, y, dx: 0, dy: 1, type: 'base', diameter: 0 });
 
+  const withDataField = (svg, field, maxW) =>
+    svg.replace('<text ', `<text data-field="${field}"${maxW ? ` data-max-width="${maxW}"` : ''} `);
+
   const flamePaths = (cx, yTop, yBot, outerW, innerW) => {
     const h = yBot - yTop;
     const outer = `M${r(cx)} ${r(yTop)} C${r(cx + outerW * 0.65)} ${r(yTop + h * 0.34)} ${r(cx + outerW)} ${r(yBot - h * 0.12)} ${r(cx)} ${r(yBot)} C${r(cx - outerW)} ${r(yBot - h * 0.12)} ${r(cx - outerW * 0.65)} ${r(yTop + h * 0.34)} ${r(cx)} ${r(yTop)} Z`;
@@ -241,12 +244,14 @@ module.exports = function registerEquipment(register) {
   // Brushed silver open bath + compact right grey digital controller + flat #DCF0F7/#7ECAE6 water
   {
     const id = 'water-bath';
-    const water = `<rect x="17" y="28" width="134" height="48" fill="${C.liquid}" stroke="none"/>
-      <line x1="17" y1="28" x2="151" y2="28" stroke="${C.liquidLine}" stroke-width="1.8" stroke-linecap="round"/>`;
+    const water = `<g data-role="default-liquid">
+      <rect x="17" y="28" width="134" height="48" fill="${C.liquid}" stroke="none"/>
+      <line x1="17" y1="28" x2="151" y2="28" stroke="${C.liquidLine}" stroke-width="1.8" stroke-linecap="round"/>
+    </g>`;
     const tank = `<path d="M12 14 H17 V74 H151 V14 H156 V80 H12 Z" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.2" stroke-linejoin="round"/>`;
     const sideCtrl = `<rect x="156" y="18" width="44" height="62" rx="3" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.2"/>
       <rect x="161" y="24" width="34" height="20" rx="2" fill="${C.lcdPale}" stroke="${C.muted}" stroke-width="1.2"/>
-      ${S.screenText(178, 37, '37°C', 7.5, C.lcdText)}
+      ${withDataField(S.screenText(178, 37, '37°C', 7.5, C.lcdText), 'display', 30)}
       <circle cx="171" cy="57" r="2.8" fill="${C.steelBlue}" stroke="${C.stroke}" stroke-width="1.0"/>
       <circle cx="185" cy="57" r="2.8" fill="${C.subaRed}" stroke="${C.stroke}" stroke-width="1.0"/>
       <rect x="165" y="67" width="26" height="5" rx="1.5" fill="${C.chassisBot}" stroke="none"/>`;
@@ -595,7 +600,7 @@ module.exports = function registerEquipment(register) {
       <rect x="20" y="50" width="146" height="46" rx="3" fill="${C.chassisMid}" stroke="none"/>
       <rect x="26" y="58" width="70" height="24" rx="2.5" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="1.5"/>
       <rect x="29" y="61" width="64" height="18" rx="1.5" fill="${C.lcdPale}" stroke="none"/>
-      ${S.screenText(61, 73, '1.00 mL/h', 8.2, C.lcdText)}
+      ${withDataField(S.screenText(61, 73, '1.00 mL/h', 8.2, C.lcdText), 'display', 58)}
       <circle cx="114" cy="70" r="4" fill="${C.leaf}" stroke="${C.stroke}" stroke-width="1.2"/>
       <circle cx="130" cy="70" r="4" fill="${C.steelBlue}" stroke="${C.stroke}" stroke-width="1.2"/>
       <circle cx="146" cy="70" r="4" fill="${C.amber}" stroke="${C.stroke}" stroke-width="1.2"/>
@@ -782,21 +787,26 @@ module.exports = function registerEquipment(register) {
     });
   }
 
-  // test-tube-rack (160x106) — rack-40/73/106/139 mapped cleanly into open Chemix wooden frame
+  // test-tube-rack (160x106 default 4 holes; variants 6/8/10/12 holes) — rack-40/73/106/139 on 4-hole default
   {
     const id = 'test-tube-rack';
-    const xs = [36, 65, 95, 124];
-    const portIds = ['rack-40', 'rack-73', 'rack-106', 'rack-139'];
-    const body = `<rect x="14" y="20" width="8" height="74" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.0"/>
-      <rect x="138" y="20" width="8" height="74" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.0"/>
-      <rect x="8" y="16" width="144" height="10" rx="2" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.2"/>
-      <rect x="8" y="88" width="144" height="10" rx="2" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.2"/>`;
-    register(id, '试管架', '支撑与夹持', {
-      width: 160,
-      height: 106,
-      svg: body,
-      search: 'test tube rack 试管架 四孔试管架 木质试管架',
-      ports: xs.map((x, idx) => ({
+    const buildRack = (n) => {
+      const W = 44 + 29 * n;
+      const xs = n === 4 ? [36, 65, 95, 124] : Array.from({ length: n }, (_, i) => 36 + i * 29);
+      const portIds = n === 4 ? ['rack-40', 'rack-73', 'rack-106', 'rack-139'] : xs.map((_, i) => `rack-${i + 1}`);
+      const holeSlots = xs
+        .map(
+          (x) =>
+            `<rect x="${r(x - 7.5)}" y="17.5" width="15" height="6.5" rx="2" fill="${C.corkDark}" stroke="${C.stroke}" stroke-width="1.2"/>` +
+            `<line x1="${r(x - 6)}" y1="89.5" x2="${r(x + 6)}" y2="89.5" stroke="${C.corkDark}" stroke-width="1.6" stroke-linecap="round"/>`
+        )
+        .join('\n      ');
+      const svg = `<rect x="14" y="20" width="8" height="74" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.0"/>
+      <rect x="${W - 22}" y="20" width="8" height="74" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.0"/>
+      <rect x="8" y="16" width="${W - 16}" height="10" rx="2" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.2"/>
+      <rect x="8" y="88" width="${W - 16}" height="10" rx="2" fill="${C.cork}" stroke="${C.stroke}" stroke-width="2.2"/>
+      ${holeSlots}`;
+      const ports = xs.map((x, idx) => ({
         id: portIds[idx],
         x,
         y: 20,
@@ -804,7 +814,19 @@ module.exports = function registerEquipment(register) {
         dy: -1,
         type: 'rack',
         diameter: 18,
-      })),
+      }));
+      return { holeCount: n, width: W, height: 106, svg, ports };
+    };
+    const rack4 = buildRack(4);
+    const variants = [6, 8, 10, 12].map(buildRack);
+    register(id, '试管架', '支撑与夹持', {
+      width: rack4.width,
+      height: rack4.height,
+      holeCount: 4,
+      svg: rack4.svg,
+      search: 'test tube rack 试管架 四孔 六孔 八孔 十孔 十二孔 多孔试管架 木质试管架',
+      ports: rack4.ports,
+      variants,
     });
   }
 
@@ -1338,7 +1360,7 @@ module.exports = function registerEquipment(register) {
       <path d="M12 45 L24 18 H172 L184 45 Z" fill="${C.chassisTop}" stroke="${C.muted}" stroke-width="1.6" stroke-linejoin="round"/>
       <rect x="16" y="45" width="164" height="4" rx="1.5" fill="${C.chassisBot}" stroke="none"/>
       <polygon points="88,23 170,23 176,41 84,41" fill="${C.lcdCyan}" stroke="${C.chassisBot}" stroke-width="1.2" stroke-linejoin="round"/>
-      ${S.screenText(130, 35.5, '0.00 g', 9.5, C.lcdText)}
+      ${withDataField(S.screenText(130, 35.5, '0.00 g', 9.5, C.lcdText), 'display', 76)}
       <rect x="24" y="29" width="20" height="9" rx="2" fill="${C.amberLight}" stroke="none"/>
       ${S.labelText(34, 35.5, 'ON', 5.8, C.inner)}
       <rect x="48" y="29" width="26" height="9" rx="2" fill="${C.amberLight}" stroke="none"/>
@@ -1359,7 +1381,7 @@ module.exports = function registerEquipment(register) {
     const body = `<rect x="29.5" y="72" width="5" height="118" rx="2.5" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="1.8"/>
       <path d="M10 12 Q10 8 14 8 H50 Q54 8 54 12 V42 L42 64 V72 H22 V64 L10 42 Z" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="2.0" stroke-linejoin="round"/>
       <rect x="16" y="15" width="32" height="20" rx="2" fill="${C.lcdPale}" stroke="none"/>
-      ${S.screenText(32, 28.5, '20°C', 8.5, C.lcdText)}
+      ${withDataField(S.screenText(32, 28.5, '20°C', 8.5, C.lcdText), 'display', 28)}
       <circle cx="32" cy="49" r="5.5" fill="${C.subaRed}" stroke="none"/>`;
     register(id, '数字温度计', '测量', {
       width: 64,
@@ -1463,7 +1485,7 @@ module.exports = function registerEquipment(register) {
     const id = 'ph-probe';
     const box = `<rect x="8" y="24" width="54" height="62" rx="5" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="2.0"/>
       <rect x="14" y="31" width="42" height="22" rx="2" fill="${C.lcdPale}" stroke="${C.inner}" stroke-width="1.2"/>
-      ${S.screenText(35, 45.5, '7.0 pH', 8.2, C.lcdText)}
+      ${withDataField(S.screenText(35, 45.5, '7.0 pH', 8.2, C.lcdText), 'display', 36)}
       <circle cx="24" cy="68" r="5" fill="${C.leaf}" stroke="${C.stroke}" stroke-width="1.2"/>
       <circle cx="46" cy="68" r="5" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="1.2"/>`;
     const lead = `<path d="M62 62 C86 62 76 112 96 96 C106 88 110 74 110 54" fill="none" stroke="${C.stroke}" stroke-width="2.0" stroke-linecap="round"/>`;
@@ -1554,7 +1576,7 @@ module.exports = function registerEquipment(register) {
     const id = 'multimeter';
     const body = `<rect x="12" y="10" width="92" height="176" rx="9" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="2.4"/>
       <rect x="20" y="20" width="76" height="36" rx="3" fill="${C.lcdGreen}" stroke="${C.stroke}" stroke-width="1.6"/>
-      ${S.screenText(58, 43, '12 V', 14, C.lcdText)}
+      ${withDataField(S.screenText(58, 43, '12 V', 14, C.lcdText), 'display', 68)}
       <circle cx="32" cy="68" r="3" fill="${C.amber}"/>
       <circle cx="46" cy="68" r="3" fill="${C.chassisBot}"/>
       <circle cx="70" cy="68" r="3" fill="${C.chassisBot}"/>
@@ -1608,7 +1630,7 @@ module.exports = function registerEquipment(register) {
       <path d="M20 46 C20 37 28 35 48 35 C68 35 76 37 76 46 V120 Q76 126 68 126 H28 Q20 126 20 120 Z" fill="${C.brass}" stroke="${C.stroke}" stroke-width="2.2" stroke-linejoin="round"/>
       <rect x="21" y="117" width="54" height="7" rx="1.5" fill="${C.brassDark}" stroke="none"/>
       <line x1="28" y1="52" x2="28" y2="110" stroke="${C.brassLight}" stroke-width="2.0" stroke-linecap="round"/>
-      ${S.labelText(48, 86, '100 g', 11.5, C.stroke)}`;
+      ${withDataField(S.labelText(48, 86, '100 g', 11.5, C.stroke), 'display', 48)}`;
     register(id, '砝码', '测量', {
       width: 96,
       height: 136,

@@ -45,6 +45,7 @@
 #include <QScrollArea>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QSpinBox>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
@@ -322,9 +323,8 @@ MainWindow::MainWindow(bool automatic) : automated(automatic) {
             QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Discard)
             return;
         const auto path = QFileDialog::getOpenFileName(this, QStringLiteral("打开项目"), {}, "Chem Studio (*.chem)");
-        if (path.isEmpty()) return;
-        try { restore(loadProject(path)); currentFile = path; report(QStringLiteral("项目已打开")); }
-        catch (const std::exception& error) { report(QString::fromUtf8(error.what()), true); }
+        if (!path.isEmpty())
+            openProjectFile(path);
     }));
     auto* exportButton = new QToolButton;
     exportButton->setIcon(icon("download"));
@@ -748,15 +748,20 @@ QWidget* MainWindow::drawingPage() {
     auto* textInsert = tool("type", QStringLiteral("插入文字"), [this] { drawing->insertText(); });
     textInsert->setObjectName("drawingInsertText");
     bar->addWidget(textInsert);
-    bar->addSpacing(6);
+    bar->setSpacing(2);
     auto* rotate = tool("rotate-cw", QStringLiteral("旋转 15°"), [this] { drawing->rotateSelection(15); });
+    auto* flipH = tool("flip-horizontal-2", QStringLiteral("水平翻转"), [this] { drawing->flipSelection(true); });
+    auto* flipV = tool("flip-vertical-2", QStringLiteral("垂直翻转"), [this] { drawing->flipSelection(false); });
+    flipH->setObjectName("drawingFlipH");
+    flipV->setObjectName("drawingFlipV");
     auto* enlarge = tool("plus", QStringLiteral("放大图形"), [this] { drawing->scaleSelection(1.1); });
     auto* shrink = tool("minus", QStringLiteral("缩小图形"), [this] { drawing->scaleSelection(1 / 1.1); });
-    bar->addWidget(rotate); bar->addWidget(enlarge); bar->addWidget(shrink);
+    for (auto* b : {rotate, flipH, flipV, enlarge, shrink}) b->setFixedSize(36, 34);
+    bar->addWidget(rotate); bar->addWidget(flipH); bar->addWidget(flipV); bar->addWidget(enlarge); bar->addWidget(shrink);
     auto* alignment = new QToolButton;
     alignment->setIcon(icon("align-left"));
     alignment->setToolTip(QStringLiteral("对齐与分布"));
-    alignment->setFixedSize(44, 34);
+    alignment->setFixedSize(38, 34);
     alignment->setPopupMode(QToolButton::InstantPopup);
     auto* alignMenu = new QMenu(alignment);
     for (const auto& pair :
@@ -885,12 +890,12 @@ QWidget* MainWindow::drawingPage() {
     auto* disconnect = tool("unlink", QStringLiteral("断开所选器材"), [this] { drawing->disconnectSelection(); });
     disconnect->setObjectName("drawingDisconnect");
     bar->addWidget(disconnect);
-    const auto actionState = [this, duplicate, remove, rotate, enlarge, shrink, alignment, disconnect] {
+    const auto actionState = [this, duplicate, remove, rotate, flipH, flipV, enlarge, shrink, alignment, disconnect] {
         int shapes = 0;
         for (auto* object : drawing->scene()->selectedItems()) {
             if (dynamic_cast<DrawingItem*>(object)) ++shapes;
         }
-        for (auto* button : {duplicate, rotate, enlarge, shrink}) button->setEnabled(shapes > 0);
+        for (auto* button : {duplicate, rotate, flipH, flipV, enlarge, shrink}) button->setEnabled(shapes > 0);
         remove->setEnabled(!drawing->scene()->selectedItems().isEmpty());
         alignment->setEnabled(shapes >= 2);
         disconnect->setEnabled(drawing->selectionHasConnections());
@@ -1139,11 +1144,13 @@ QWidget* MainWindow::drawingPage() {
     };
     auto* width = addDimension(QStringLiteral("宽度"), "drawingWidth");
     auto* height = addDimension(QStringLiteral("高度"), "drawingHeight");
+    width->setFixedWidth(92);
+    height->setFixedWidth(92);
     auto* openingsLabel = new QLabel(QStringLiteral("口数"));
     geometry->addWidget(openingsLabel);
     auto* necks = new QComboBox;
     necks->setObjectName("drawingNecks");
-    necks->setFixedWidth(80);
+    necks->setFixedWidth(74);
     geometry->addWidget(necks);
     auto* attenuationLabel = new QLabel(QStringLiteral("探头倍率"));
     auto* attenuation = new QDoubleSpinBox;
@@ -1153,7 +1160,7 @@ QWidget* MainWindow::drawingPage() {
     attenuation->setDecimals(0);
     attenuation->setSuffix("X");
     attenuation->setKeyboardTracking(false);
-    attenuation->setFixedWidth(96);
+    attenuation->setFixedWidth(92);
     geometry->addWidget(attenuationLabel);
     geometry->addWidget(attenuation);
     auto* resetTransform = tool("refresh-cw", QStringLiteral("重置大小与角度"), [this] {
@@ -1172,13 +1179,100 @@ QWidget* MainWindow::drawingPage() {
     depth->setRange(0, 100000);
     depth->setDecimals(1);
     depth->setKeyboardTracking(false);
-    depth->setFixedWidth(96);
+    depth->setFixedWidth(90);
     geometry->addWidget(depthLabel);
     geometry->addWidget(depth);
+    auto* steam = new QCheckBox(QStringLiteral("蒸汽"));
+    steam->setObjectName("drawingSteam");
+    steam->setToolTip(QStringLiteral("显示或隐藏蒸汽效果"));
+    geometry->addWidget(steam);
+    auto* liquidLabel = new QLabel(QStringLiteral("液位"));
+    geometry->addWidget(liquidLabel);
+    auto* liquidLevel = new QSpinBox;
+    liquidLevel->setObjectName("drawingLiquidLevel");
+    liquidLevel->setToolTip(QStringLiteral("调节容器液位百分比（-1 为默认样式）"));
+    liquidLevel->setRange(-1, 100);
+    liquidLevel->setSpecialValueText(QStringLiteral("默认"));
+    liquidLevel->setSuffix("%");
+    liquidLevel->setKeyboardTracking(false);
+    liquidLevel->setFixedWidth(82);
+    geometry->addWidget(liquidLevel);
+    auto* liquidColor = new QToolButton;
+    liquidColor->setObjectName("drawingLiquidColor");
+    liquidColor->setIcon(icon("droplet"));
+    liquidColor->setText(QStringLiteral("液色"));
+    liquidColor->setToolTip(QStringLiteral("选择液体颜色、预设或双层液相"));
+    liquidColor->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    liquidColor->setPopupMode(QToolButton::InstantPopup);
+    auto* liquidMenu = new QMenu(liquidColor);
+    const QVector<QPair<QString, QColor>> liquidPresets{
+        {QStringLiteral("默认淡蓝 (#DCF0F7)"), QColor("#DCF0F7")},
+        {QStringLiteral("DNS 浅黄 (#F7E396)"), QColor("#F7E396")},
+        {QStringLiteral("DNS 棕红 (#A63A2B)"), QColor("#A63A2B")},
+        {QStringLiteral("Folin 浅蓝 (#8CC8E8)"), QColor("#8CC8E8")},
+        {QStringLiteral("Folin 深蓝 (#285C9E)"), QColor("#285C9E")},
+        {QStringLiteral("茚三酮紫 (#8E44AD)"), QColor("#8E44AD")},
+        {QStringLiteral("叶绿素绿 (#3D9956)"), QColor("#3D9956")},
+        {QStringLiteral("胡萝卜素橙 (#E8922D)"), QColor("#E8922D")},
+    };
+    auto applySingleLiquidColor = [this](const QColor& col) {
+        const auto selected = drawing->scene()->selectedItems();
+        auto* item = selected.size() == 1 ? dynamic_cast<DrawingItem*>(selected.front()) : nullptr;
+        if (!item || !item->supportsLiquid())
+            return;
+        const double lvl = item->liquidLevel < 0.0 ? 0.55 : item->liquidLevel;
+        drawing->setSelectionLiquid(lvl, col, {});
+    };
+    for (const auto& preset : liquidPresets) {
+        QPixmap swatch(12, 12);
+        swatch.fill(preset.second);
+        auto* act = liquidMenu->addAction(QIcon(swatch), preset.first);
+        connect(act, &QAction::triggered, this, [applySingleLiquidColor, col = preset.second] {
+            applySingleLiquidColor(col);
+        });
+    }
+    liquidMenu->addSeparator();
+    connect(liquidMenu->addAction(QStringLiteral("自定义颜色...")), &QAction::triggered, this, [this, applySingleLiquidColor] {
+        const auto selected = drawing->scene()->selectedItems();
+        auto* item = selected.size() == 1 ? dynamic_cast<DrawingItem*>(selected.front()) : nullptr;
+        if (!item || !item->supportsLiquid())
+            return;
+        const QColor init = item->liquidColor.isValid() ? item->liquidColor : QColor("#DCF0F7");
+        const QColor picked = QColorDialog::getColor(init, this, QStringLiteral("选择液体颜色"));
+        if (picked.isValid())
+            applySingleLiquidColor(picked);
+    });
+    connect(liquidMenu->addAction(QStringLiteral("设置上相双层色...")), &QAction::triggered, this, [this] {
+        const auto selected = drawing->scene()->selectedItems();
+        auto* item = selected.size() == 1 ? dynamic_cast<DrawingItem*>(selected.front()) : nullptr;
+        if (!item || !item->supportsLiquid())
+            return;
+        const QColor init = item->liquidPhase2Color.isValid() ? item->liquidPhase2Color : QColor("#F7E396");
+        const QColor picked = QColorDialog::getColor(init, this, QStringLiteral("选择上层相液体颜色"));
+        if (picked.isValid()) {
+            const double lvl = item->liquidLevel < 0.0 ? 0.60 : item->liquidLevel;
+            const QColor baseCol = item->liquidColor.isValid() ? item->liquidColor : QColor("#DCF0F7");
+            drawing->setSelectionLiquid(lvl, baseCol, picked);
+        }
+    });
+    connect(liquidMenu->addAction(QStringLiteral("清除液位（恢复默认）")), &QAction::triggered, this, [this] {
+        drawing->setSelectionLiquid(-1.0, {}, {});
+    });
+    liquidColor->setMenu(liquidMenu);
+    geometry->addWidget(liquidColor);
+    auto* textOverride = new QToolButton;
+    textOverride->setObjectName("drawingTextOverride");
+    textOverride->setIcon(icon("tag"));
+    textOverride->setText(QStringLiteral("读数/标签"));
+    textOverride->setToolTip(QStringLiteral("修改仪器读数或容器标签文本"));
+    textOverride->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    connect(textOverride, &QToolButton::clicked, drawing, &DrawingView::editSelectionTextOverrides);
+    geometry->addWidget(textOverride);
     geometry->addStretch();
     l->addLayout(geometry);
     const auto refresh = [this, x, y, rotation, scale, width, height, necks, resetTransform, aspect,
-                          openingsLabel, depthLabel, depth, attenuationLabel, attenuation] {
+                          openingsLabel, depthLabel, depth, attenuationLabel, attenuation,
+                          steam, liquidLabel, liquidLevel, liquidColor, textOverride] {
         const auto selected = drawing->scene()->selectedItems();
         auto* item = selected.size() == 1 ? dynamic_cast<DrawingItem*>(selected.front()) : nullptr;
         for (auto* spin : {x, y, rotation, scale, width, height}) spin->setEnabled(item != nullptr);
@@ -1193,10 +1287,18 @@ QWidget* MainWindow::drawingPage() {
         openingsLabel->setVisible(!probe);
         necks->setVisible(!probe);
         const QSignalBlocker bn(necks);
-        const auto counts = item ? item->boreCount >= 0 ? QVector<int>{0, 1, 2} : item->availableNeckCounts() :
-                                   QVector<int>();
-        openingsLabel->setText(item && item->boreCount >= 0 ? QStringLiteral("孔位") : QStringLiteral("口数"));
-        necks->setToolTip(item && item->boreCount >= 0 ? QStringLiteral("选择可连接的位置；仅连接导管或探针处开孔，断开后自动填回") : QString());
+        const auto holeCounts = item ? item->availableHoleCounts() : QVector<int>{};
+        const bool hasBores = item && item->boreCount >= 0;
+        const bool hasHoles = !hasBores && !holeCounts.isEmpty();
+        const auto counts = hasBores ? QVector<int>{0, 1, 2}
+                          : hasHoles ? holeCounts
+                          : (item ? item->availableNeckCounts() : QVector<int>{});
+        openingsLabel->setText(hasBores ? QStringLiteral("孔位")
+                             : hasHoles ? QStringLiteral("孔数")
+                                        : QStringLiteral("口数"));
+        necks->setToolTip(hasBores ? QStringLiteral("选择可连接的位置；仅连接导管或探针处开孔，断开后自动填回")
+                        : hasHoles ? QStringLiteral("选择塞孔数量")
+                                   : QString());
         necks->clear();
         for (const int count : counts)
             necks->addItem(QString::number(count), count);
@@ -1207,6 +1309,22 @@ QWidget* MainWindow::drawingPage() {
         const QSignalBlocker bd(depth);
         if (insertion >= 0)
             depth->setValue(insertion);
+        const bool canSteam = item && item->supportsSteam();
+        steam->setVisible(canSteam);
+        {
+            const QSignalBlocker bst(steam);
+            steam->setChecked(canSteam && item->steamEnabled);
+        }
+        const bool canLiquid = item && item->supportsLiquid();
+        liquidLabel->setVisible(canLiquid);
+        liquidLevel->setVisible(canLiquid);
+        liquidColor->setVisible(canLiquid);
+        if (canLiquid) {
+            const QSignalBlocker bl(liquidLevel);
+            liquidLevel->setValue(item->liquidLevel < 0.0 ? -1 : qBound(0, qRound(item->liquidLevel * 100.0), 100));
+        }
+        const bool canText = item && !item->availableTextFields().isEmpty();
+        textOverride->setVisible(canText);
         if (!item)
             return;
         const QSignalBlocker bx(x), by(y), br(rotation), bs(scale), bw(width), bh(height);
@@ -1223,7 +1341,7 @@ QWidget* MainWindow::drawingPage() {
         }
         width->setValue(item->displayedSize().width());
         height->setValue(item->displayedSize().height());
-        necks->setCurrentIndex(necks->findData(item->boreCount >= 0 ? item->boreCount : item->neckCount));
+        necks->setCurrentIndex(necks->findData(hasBores ? item->boreCount : (hasHoles ? item->holeCount : item->neckCount)));
     };
     const auto apply = [this](QDoubleSpinBox* spin, double value) {
         const auto selected = drawing->scene()->selectedItems();
@@ -1245,6 +1363,17 @@ QWidget* MainWindow::drawingPage() {
     connect(width, &QDoubleSpinBox::valueChanged, drawing, &DrawingView::setSelectionWidth);
     connect(height, &QDoubleSpinBox::valueChanged, drawing, &DrawingView::setSelectionHeight);
     connect(depth, &QDoubleSpinBox::valueChanged, drawing, &DrawingView::setSelectionInsertionDepth);
+    connect(steam, &QCheckBox::toggled, drawing, &DrawingView::setSelectionSteamEnabled);
+    connect(liquidLevel, qOverload<int>(&QSpinBox::valueChanged), this, [this](int pct) {
+        const auto selected = drawing->scene()->selectedItems();
+        auto* item = selected.size() == 1 ? dynamic_cast<DrawingItem*>(selected.front()) : nullptr;
+        if (!item || !item->supportsLiquid())
+            return;
+        if (pct < 0)
+            drawing->setSelectionLiquid(-1.0, {}, {});
+        else
+            drawing->setSelectionLiquid(pct / 100.0, item->liquidColor, item->liquidPhase2Color);
+    });
     connect(attenuation, &QDoubleSpinBox::valueChanged, this, [this](double value) {
         drawing->setSelectionProbeAttenuation(qRound(value));
     });
@@ -1255,6 +1384,8 @@ QWidget* MainWindow::drawingPage() {
         auto* item = selected.size() == 1 ? dynamic_cast<DrawingItem*>(selected.front()) : nullptr;
         if (item && item->boreCount >= 0)
             drawing->setSelectionBoreCount(necks->itemData(index).toInt());
+        else if (item && !item->availableHoleCounts().isEmpty())
+            drawing->setSelectionHoleCount(necks->itemData(index).toInt());
         else
             drawing->setSelectionNeckCount(necks->itemData(index).toInt());
     });
@@ -2699,6 +2830,32 @@ void MainWindow::newProject() {
     dirty = false;
     showPage(0);
     report(QStringLiteral("工作区已清空"));
+}
+bool MainWindow::openProjectFile(const QString& path) {
+    if (path.isEmpty())
+        return false;
+    try {
+        restore(loadProject(path));
+        currentFile = path;
+        dirty = false;
+        report(QStringLiteral("项目已打开"));
+        return true;
+    } catch (const std::exception& error) {
+        report(QString::fromUtf8(error.what()), true);
+        return false;
+    }
+}
+bool MainWindow::exportDrawingPng(const QString& path, int scale) {
+    if (path.isEmpty() || !drawing)
+        return false;
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    return drawing->exportPng(path, qBound(1, scale, 8));
+}
+bool MainWindow::exportDrawingSvg(const QString& path) {
+    if (path.isEmpty() || !drawing)
+        return false;
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    return drawing->exportSvg(path);
 }
 void MainWindow::exportFile(const QString& format) {
     const auto error = contentError();

@@ -384,6 +384,209 @@
     "name": "傅里叶变换红外光谱仪",
     "search": "FTIR 红外光谱仪 infrared spectrometer 官能团结构鉴定与分子振动吸收光谱"
   },
+  "lab:flat-chromatography-paper": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "平铺层析滤纸（点样基线）",
+    "search": "平铺层析滤纸 新华1号层析纸 点样基线 纸层析 氨基酸纸层析 茚三酮纸层析 flat chromatography paper origin baseline spotting"
+  },
+  "lab:rolled-chromatography-paper": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "圆筒层析滤纸（上行法卷筒）",
+    "search": "圆筒层析滤纸 上行法纸层析 卷筒层析纸 别针固定层析筒 氨基酸上行层析 rolled chromatography paper cylinder ascending"
+  },
+  "lab:developed-chromatogram": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "展开后层析图谱（多泳道 Rf 显色）",
+    "search": "展开后层析图谱 多泳道纸层析谱 Rf比移值 茚三酮显色斑点 溶剂前沿 developed chromatogram Rf value spots ninhydrin"
+  },
+  "lab:covered-chromatography-jar": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "带盖纸层析缸（磨口密封展开缸）",
+    "search": "带盖纸层析缸 磨口密封层析缸 上行法展开缸 溶剂饱和缸 covered chromatography jar glass lid sealed chamber"
+  },
+  "lab:uv-analyzer-cabinet": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "三用紫外分析仪（暗箱式荧光观察箱）",
+    "search": "三用紫外分析仪 暗箱式紫外分析仪 254nm 365nm 薄层色谱荧光观察箱 UV analyzer cabinet TLC darkbox fluorescence"
+  },
+  "lab:spotting-capillary-box": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "层析定量点样毛细管盒",
+    "search": "定量点样毛细管盒 0.3mm点样毛细管 玻璃毛细管筒 层析点样管 spotting capillary tube box 0.5uL 1uL TLC"
+  },
+  "lab:tlc-spreader": {
+    "domain": "separation",
+    "category": "色谱与干燥",
+    "visible": true,
+    "name": "TLC 玻璃铺板涂布器",
+    "search": "TLC涂布器 薄层色谱铺板器 Stahl铺板器 硅胶G制板涂布器 TLC spreader applicator Stahl"
+  },
+  "lab:boiling-water-bath": {
+    "domain": "thermal",
+    "category": "温控与浴槽",
+    "visible": true,
+    "name": "沸水浴锅（100 ℃ 沸腾蒸汽）",
+    "search": "沸水浴锅 100℃沸水浴 100度沸腾水浴 蒸汽水浴 DNS还原糖显色 Folin酚反应 茚三酮显色 boiling water bath 100C steam"
+  },
+  "lab:multi-hole-water-bath": {
+    "domain": "thermal",
+    "category": "温控与浴槽",
+    "visible": true,
+    "name": "多孔电热恒温水浴锅（HH-2/4/6 套环盖）",
+    "search": "多孔电热恒温水浴锅 HH-2 HH-4 HH-6 双孔四孔六孔水浴锅 套环同心圆盖 2孔 4孔 6孔 multi-hole water bath concentric rings"
+  },
+  "lab:silicone-oil-bath": {
+    "domain": "thermal",
+    "category": "温控与浴槽",
+    "visible": true,
+    "name": "恒温硅油浴锅（有机合成高温浴）",
+    "search": "恒温硅油浴锅 有机合成油浴锅 二甲基硅油高温浴 130℃油浴加热 silicone oil bath high temperature heating"
+  },
+  "lab:magnetic-stirrer-with-probe": {
+    "domain": "thermal",
+    "category": "温控与浴槽",
+    "visible": true,
+    "name": "带测温探头磁力加热搅拌器",
+    "search": "带测温探头磁力加热搅拌器 外接PT100温度传感器 集热式磁力搅拌器 magnetic stirrer hotplate external probe"
+  },
+  "lab:running-water-cooling-bath": {
+    "domain": "thermal",
+    "category": "温控与浴槽",
+    "visible": true,
+    "name": "流水冷却水槽 / 冰水浴冷却槽",
+    "search": "流水冷却水槽 冰水浴冷却槽 自来水骤冷反应槽 DNS显色后流水冷却 running water cooling bath ice bath"
+  },
+  "lab:graduated-test-tube": {
+    "domain": "reaction",
+    "category": "烧杯与常规容器",
+    "visible": true,
+    "name": "普通刻度试管（10 mL / 25 mL）",
+    "search": "普通刻度试管 10mL 25mL刻度试管 DNS比色管 定量显色反应管 graduated test tube 10 mL 25 mL colorimetric"
+  },
+  "lab:stoppered-graduated-tube": {
+    "domain": "reaction",
+    "category": "烧杯与常规容器",
+    "visible": true,
+    "name": "具塞刻度试管（10 mL / 25 mL）",
+    "search": "具塞刻度试管 磨口带塞比色管 25mL具塞刻度比色管 混匀定容反应管 stoppered graduated test tube glass stopper"
+  },
+  "lab:visible-spectrophotometer-722": {
+    "domain": "measurement",
+    "category": "分析仪器",
+    "visible": true,
+    "name": "721 / 722 型可见分光光度计",
+    "search": "721型可见分光光度计 722型可见分光光度计 540nm 650nm DNS还原糖定量 Folin-Lowry蛋白测定 OD值 visible spectrophotometer 721 722"
+  },
+  "lab:cuvette-rack": {
+    "domain": "measurement",
+    "category": "分析仪器",
+    "visible": true,
+    "name": "比色皿架（4 孔 / 6 孔）",
+    "search": "比色皿架 4孔 6孔四氟比色皿座 PTFE 10mm比色杯架 cuvette rack stand 4-well 6-well"
+  },
+  "lab:ph-test-paper-box-card": {
+    "domain": "measurement",
+    "category": "电化学与试纸",
+    "visible": true,
+    "name": "广泛 pH 试纸盒与 1–14 标准比色卡",
+    "search": "广泛pH试纸盒 1-14标准比色卡 酸碱度比色卡 广谱pH试纸条 universal ph test paper box color chart card 1-14"
+  },
+  "lab:funnel-stand": {
+    "domain": "support",
+    "category": "铁架与夹具",
+    "visible": true,
+    "name": "漏斗架（双孔 / 四孔木质漏斗架）",
+    "search": "漏斗架 双孔木质漏斗架 四孔漏斗架 2孔 4孔过滤架 分液漏斗支架 wooden funnel stand 2-hole 4-hole"
+  },
+  "lab:circulating-water-vacuum-pump": {
+    "domain": "separation",
+    "category": "真空与泵",
+    "visible": true,
+    "name": "循环水式多用真空泵（SHZ-D III 型）",
+    "search": "循环水式多用真空泵 SHZ-D III 水冲泵 循环水真空泵 双抽头减压抽滤泵 circulating water vacuum pump"
+  },
+  "lab:cork-flask-ring": {
+    "domain": "support",
+    "category": "铁架与夹具",
+    "visible": true,
+    "name": "烧瓶软木圈 / 软木垫圈",
+    "search": "烧瓶软木圈 软木垫圈 圆底烧瓶底座环 cork flask ring support"
+  },
+  "lab:bosshead-clamp": {
+    "domain": "support",
+    "category": "铁架与夹具",
+    "visible": true,
+    "name": "十字夹（双顶丝铁夹接头）",
+    "search": "十字夹 双顶丝铁夹接头 铁架台直角固定夹 bosshead clamp cross holder"
+  },
+  "lab:three-prong-clamp": {
+    "domain": "support",
+    "category": "铁架与夹具",
+    "visible": true,
+    "name": "三爪夹（冷凝管专用夹）",
+    "search": "三爪夹 冷凝管专用夹 三指双调节夹 蓝胶套冷凝管夹 three prong clamp condenser holder"
+  },
+  "lab:vertical-pipette-stand": {
+    "domain": "support",
+    "category": "铁架与夹具",
+    "visible": true,
+    "name": "立式多孔移液管架 / 旋转移液管架",
+    "search": "立式多孔移液管架 旋转吸量管架 垂直移液管支架 vertical pipette stand rotary rack"
+  },
+  "lab:glass-tissue-homogenizer": {
+    "domain": "biochemistry",
+    "category": "取样与离心",
+    "visible": true,
+    "name": "玻璃组织匀浆器（Potter-Elvehjem / Dounce 匀浆管）",
+    "search": "玻璃组织匀浆器 Potter-Elvehjem Dounce 手动匀浆管 磨砂研磨研杵 细胞破碎匀浆管 glass tissue homogenizer pestle"
+  },
+  "lab:weighing-paper": {
+    "domain": "measurement",
+    "category": "称量与精密测量",
+    "visible": true,
+    "name": "方形折叠称量纸",
+    "search": "方形折叠称量纸 光面硫酸称量纸 硫酸纸 对角折痕称样纸 weighing paper glassine square"
+  },
+  "lab:filter-paper-box": {
+    "domain": "separation",
+    "category": "过滤与萃取",
+    "visible": true,
+    "name": "定性 / 定量滤纸盒",
+    "search": "定性滤纸盒 定量滤纸盒 Ø11cm Ø9cm 圆形滤纸盒 中速定性滤纸 filter paper box qualitative quantitative"
+  },
+  "lab:buchner-rubber-cone": {
+    "domain": "connectors",
+    "category": "塞子与夹具",
+    "visible": true,
+    "name": "布氏漏斗锥形橡胶抽滤垫圈",
+    "search": "布氏漏斗胶塞 锥形橡胶抽滤垫圈 抽滤密封胶圈 抽滤瓶适配胶圈 buchner rubber cone filtervac adapter"
+  },
+  "lab:lens-cleaning-paper": {
+    "domain": "support",
+    "category": "实验台与通用工具",
+    "visible": true,
+    "name": "擦镜纸（镜头纸本）",
+    "search": "擦镜纸 镜头纸本 擦拭比色皿光学面 显微镜物镜擦镜纸 lens cleaning paper tissue booklet"
+  },
+  "lab:boiling-chips": {
+    "domain": "reaction",
+    "category": "物质与填充",
+    "visible": true,
+    "name": "沸石（碎瓷片）",
+    "search": "沸石 碎瓷片 防暴沸 素烧瓷片 回流蒸馏助沸物 boiling chips bumping granules porcelain"
+  },
   "bio:graduated-centrifuge-tube": {
     "domain": "biochemistry",
     "category": "取样与离心",
@@ -1810,7 +2013,7 @@
     "category": "铁架与夹具",
     "visible": true,
     "name": "试管架",
-    "search": "试管架 孔位架 test tube rack 竖直放置和晾干多支试管"
+    "search": "试管架 孔位架 4孔 6孔 8孔 10孔 12孔 多孔试管架 test tube rack 竖直放置和晾干多支试管"
   },
   "studio:retort-ring": {
     "domain": "support",

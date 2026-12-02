@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="64" viewBox="0 0 120 64">
+<title>沸石（碎瓷片）</title>
+
+      <polygon points="24,44 33,28 50,31 46,49 28,50" fill="#EFEFEF" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="36" cy="39" r="1.1" fill="#8C929A" stroke="none"/>
+      <circle cx="40" cy="37" r="0.9" fill="#8C929A" stroke="none"/>
+
+      <polygon points="48,29 64,20 79,28 73,42 52,41" fill="#D0B498" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="62" cy="31" r="1.1" fill="#8C929A" stroke="none"/>
+      <circle cx="66" cy="29" r="0.9" fill="#8C929A" stroke="none"/>
+
+      <polygon points="74,36 92,28 100,42 89,51 73,47" fill="#EFEFEF" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="85" cy="40" r="1.1" fill="#8C929A" stroke="none"/>
+      <circle cx="89" cy="38" r="0.9" fill="#8C929A" stroke="none"/>
+
+      <polygon points="38,44 55,37 68,45 62,54 41,53" fill="#DFDFDC" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="52" cy="46" r="1.1" fill="#8C929A" stroke="none"/>
+      <circle cx="56" cy="44" r="0.9" fill="#8C929A" stroke="none"/>
+
+      <polygon points="62,43 79,40 86,51 71,54 60,50" fill="#D0B498" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="72" cy="48" r="1.1" fill="#8C929A" stroke="none"/>
+      <circle cx="76" cy="46" r="0.9" fill="#8C929A" stroke="none"/>
+
+      <polygon points="18,48 27,39 36,46 31,54 19,53" fill="#DFDFDC" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="25" cy="48" r="1.1" fill="#8C929A" stroke="none"/>
+      <circle cx="29" cy="46" r="0.9" fill="#8C929A" stroke="none"/>
+</svg>

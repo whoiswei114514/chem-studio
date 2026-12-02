@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="56" height="230" viewBox="0 0 56 230">
 <title>注射器</title>
-<rect x="19" y="122" width="18" height="44" fill="#DCF0F7" stroke="none"/>
-  <line x1="19" y1="122" x2="37" y2="122" stroke="#7ECAE6" stroke-width="1.8"/>
+<g data-role="default-liquid">
+    <rect x="19" y="122" width="18" height="44" fill="#DCF0F7" stroke="none"/>
+    <line x1="19" y1="122" x2="37" y2="122" stroke="#7ECAE6" stroke-width="1.8"/>
+  </g>
   <rect x="21" y="14" width="14" height="100" fill="#F3F4F6" stroke="#333333" stroke-width="2.4"/>
   <line x1="14" y1="12" x2="42" y2="12" stroke="#333333" stroke-width="4.2" stroke-linecap="round"/>
   <line x1="8" y1="54" x2="48" y2="54" stroke="#333333" stroke-width="4.2" stroke-linecap="round"/>

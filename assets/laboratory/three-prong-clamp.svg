@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="56" viewBox="0 0 196 56">
+<title>三爪夹（冷凝管专用夹）</title>
+
+      <rect x="10" y="25.5" width="108" height="5" rx="2" fill="#E5E7EB" stroke="#333333" stroke-width="2.0"/>
+      <rect x="10" y="23.5" width="12" height="9" rx="1.5" fill="#C8CDD3" stroke="#333333" stroke-width="1.6"/>
+      <rect x="115" y="19" width="19" height="18" rx="3" fill="#C8CDD3" stroke="#333333" stroke-width="2.0"/>
+      <line x1="124.5" y1="8" x2="124.5" y2="19" stroke="#333333" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="118" y="6" width="13" height="5" rx="1.5" fill="#3A3E44" stroke="#333333" stroke-width="1.5"/>
+      <path d="M135 20 L152 7 H174 Q179 7 179 11 Q179 13.5 173 13.5 H154 L140 23 Z" fill="#2E5A8F" stroke="#333333" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M132 23 L148 13 H181 Q186 13 186 17 Q186 20 180 20 H151 L136 27 Z" fill="#3E74B4" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M138 25 L153 16.5 H178" fill="none" stroke="#F3F4F6" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M132 33 L148 45 H179 Q184 45 184 41 Q184 38 178 38 H151 L136 29 Z" fill="#3E74B4" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="132" cy="28" r="4.5" fill="#F3F4F6" stroke="#333333" stroke-width="1.6"/>
+</svg>

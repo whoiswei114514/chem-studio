@@ -6,8 +6,8 @@
 | `src/ui` | Qt 界面、画布、器材连接、WebView2 容器 |
 | `src/office` | Windows Office COM 集成 |
 | `src/viewer` | Three.js 三维分子显示 |
-| `assets/apparatus` | 233 项器材（236 个 SVG含多颈变体）的矢量图与连接口清单 |
-| `assets/laboratory` | 55 项有机蒸馏与分析仪器 SVG、分类、连接口与语义检索清单 |
+| `assets/apparatus` | 233 项器材（240 个 SVG，含多颈与多孔变体）的矢量图与连接口清单 |
+| `assets/laboratory` | 84 项有机蒸馏、层析、夹具与分析仪器（88 个 SVG）及语义检索清单 |
 | `assets/biochemistry` | 50 项原创生化/生物 SVG、分类、连接口与署名清单 |
 | `assets/physics` | 71 项原创物理与电工 SVG、接口与署名说明 |
 | `scripts` | 构建、启动、SDK/模型准备和统一 SVG 生成脚本 |

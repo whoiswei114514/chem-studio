@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="220" viewBox="0 0 156 220">
+<title>立式多孔移液管架 / 旋转移液管架</title>
+
+      <rect x="74" y="14" width="8" height="184" rx="2" fill="#C8CDD3" stroke="#333333" stroke-width="2.0"/>
+      <line x1="76.5" y1="18" x2="76.5" y2="194" stroke="#F3F4F6" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="71" y="9" width="14" height="7" rx="2.5" fill="#7C828A" stroke="#333333" stroke-width="1.8"/>
+      <path d="M22 200 Q78 194 134 200 L138 210 H18 Z" fill="#E5E7EB" stroke="#333333" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="26" y="210" width="16" height="4" rx="1.5" fill="#3A3E44"/>
+      <rect x="114" y="210" width="16" height="4" rx="1.5" fill="#3A3E44"/>
+      <rect x="24" y="155" width="108" height="11" rx="4" fill="#F5F6F8" stroke="#333333" stroke-width="2.0"/>
+      <rect x="16" y="38" width="124" height="13" rx="4" fill="#F5F6F8" stroke="#333333" stroke-width="2.2"/>
+      <circle cx="78" cy="44.5" r="5" fill="#C8CDD3" stroke="#333333" stroke-width="1.6"/>
+      
+        <rect x="25.5" y="39" width="9" height="10" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.2"/>
+        <ellipse cx="30" cy="159" rx="4" ry="2.2" fill="#C8CDD3" stroke="#8C929A" stroke-width="1.0"/>
+  
+        <rect x="43.5" y="39" width="9" height="10" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.2"/>
+        <ellipse cx="48" cy="159" rx="4" ry="2.2" fill="#C8CDD3" stroke="#8C929A" stroke-width="1.0"/>
+  
+        <rect x="61.5" y="39" width="9" height="10" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.2"/>
+        <ellipse cx="66" cy="159" rx="4" ry="2.2" fill="#C8CDD3" stroke="#8C929A" stroke-width="1.0"/>
+  
+        <rect x="85.5" y="39" width="9" height="10" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.2"/>
+        <ellipse cx="90" cy="159" rx="4" ry="2.2" fill="#C8CDD3" stroke="#8C929A" stroke-width="1.0"/>
+  
+        <rect x="103.5" y="39" width="9" height="10" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.2"/>
+        <ellipse cx="108" cy="159" rx="4" ry="2.2" fill="#C8CDD3" stroke="#8C929A" stroke-width="1.0"/>
+  
+        <rect x="121.5" y="39" width="9" height="10" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.2"/>
+        <ellipse cx="126" cy="159" rx="4" ry="2.2" fill="#C8CDD3" stroke="#8C929A" stroke-width="1.0"/>
+</svg>

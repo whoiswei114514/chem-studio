@@ -6,7 +6,7 @@
       <path d="M12 45 L24 18 H172 L184 45 Z" fill="#F3F4F6" stroke="#8C929A" stroke-width="1.6" stroke-linejoin="round"/>
       <rect x="16" y="45" width="164" height="4" rx="1.5" fill="#C8CDD3" stroke="none"/>
       <polygon points="88,23 170,23 176,41 84,41" fill="#CBEAF6" stroke="#C8CDD3" stroke-width="1.2" stroke-linejoin="round"/>
-      <text x="130" y="35.5" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="9.5" font-weight="700" text-anchor="middle">0.00 g</text>
+      <text data-field="display" data-max-width="76" x="130" y="35.5" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="9.5" font-weight="700" text-anchor="middle">0.00 g</text>
       <rect x="24" y="29" width="20" height="9" rx="2" fill="#F0C76B" stroke="none"/>
       <text x="34" y="35.5" fill="#4A4F55" stroke="none" font-family="Segoe UI, Arial, sans-serif" font-size="5.8" font-weight="700" text-anchor="middle">ON</text>
       <rect x="48" y="29" width="26" height="9" rx="2" fill="#F0C76B" stroke="none"/>

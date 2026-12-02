@@ -132,7 +132,7 @@ class WorkspaceTests : public QObject {
                 if (!palette->item(row)->isHidden()) ++count;
             return count;
         };
-        QCOMPARE(visible(), 56);
+        QCOMPARE(visible(), 57);
         category->setCurrentIndex(category->findData(QStringLiteral("电泳与成像")));
         QCOMPARE(visible(), 10);
         search->setText(QStringLiteral("圆盘"));

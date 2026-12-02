@@ -12,6 +12,8 @@ const {
  * Minimalist Neutral Style (zero gradients, zero url(#...), pale/lime LCDs).
  */
 module.exports = function registerScienceMisc(register) {
+  const withField = (textSvg, field, maxWidth) =>
+    textSvg.replace('<text ', `<text data-field="${field}"${maxWidth ? ` data-max-width="${maxWidth}"` : ''} `);
   const add = (slug, name, category, width, height, bodyFn, opts = {}) => {
     const p = safeId(slug);
     register(slug, name, category, {
@@ -112,7 +114,7 @@ module.exports = function registerScienceMisc(register) {
       <rect x="9" y="9" width="146" height="92" rx="5" fill="${C.chassisTop}" stroke="${C.chassisBot}" stroke-width="1.0"/>
       <rect x="16" y="15" width="132" height="45" rx="4" fill="${C.lcdGreen}" stroke="${C.stroke}" stroke-width="2.0"/>
       ${screenText(34, 45, 'A', 17, C.inner, 'middle')}
-      ${screenText(98, 46, '12.00', 20, C.lcdText, 'middle')}
+      ${withField(screenText(98, 46, '12.00', 20, C.lcdText, 'middle'), 'display', 92)}
       ${bindingPost(42, 82, C.stroke, '', 0, 7.2)}
       ${bindingPost(122, 82, C.crimson, '', 0, 7.2)}
     </g>
@@ -130,7 +132,7 @@ module.exports = function registerScienceMisc(register) {
       <rect x="9" y="9" width="146" height="92" rx="5" fill="${C.chassisTop}" stroke="${C.chassisBot}" stroke-width="1.0"/>
       <rect x="16" y="15" width="132" height="45" rx="4" fill="${C.lcdGreen}" stroke="${C.stroke}" stroke-width="2.0"/>
       ${screenText(34, 45, 'V', 17, C.inner, 'middle')}
-      ${screenText(98, 46, '12.00', 20, C.lcdText, 'middle')}
+      ${withField(screenText(98, 46, '12.00', 20, C.lcdText, 'middle'), 'display', 92)}
       ${bindingPost(42, 82, C.stroke, '', 0, 7.2)}
       ${bindingPost(122, 82, C.crimson, '', 0, 7.2)}
     </g>

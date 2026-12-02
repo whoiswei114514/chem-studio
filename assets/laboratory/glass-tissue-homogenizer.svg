@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="226" viewBox="0 0 76 226">
+<title>玻璃组织匀浆器（Potter-Elvehjem / Dounce 匀浆管）</title>
+
+      <rect x="25" y="150" width="26" height="36" fill="#F3F4F6" stroke="none"/>
+      <line x1="26" y1="156" x2="50" y2="156" stroke="#8C929A" stroke-width="1.0" stroke-dasharray="2 2"/>
+      <line x1="26" y1="164" x2="50" y2="164" stroke="#8C929A" stroke-width="1.0" stroke-dasharray="2 2"/>
+      <line x1="26" y1="172" x2="50" y2="172" stroke="#8C929A" stroke-width="1.0" stroke-dasharray="2 2"/>
+      <line x1="26" y1="180" x2="50" y2="180" stroke="#8C929A" stroke-width="1.0" stroke-dasharray="2 2"/>
+  
+      <rect x="12" y="13" width="52" height="9" rx="4.5" fill="#F5F6F8" stroke="#333333" stroke-width="2.2"/>
+      <rect x="35.5" y="22" width="5" height="128" fill="#F5F6F8" stroke="#333333" stroke-width="1.8"/>
+      <path d="M28 150 H48 L47 184 Q47 195 38 195 Q29 195 29 184 Z" fill="#E5E7EB" stroke="#333333" stroke-width="2.0" stroke-linejoin="round"/>
+  
+      <path d="M19 78 Q23 82 23 88 V186 A15 18 0 0 0 53 186 V88 Q53 82 57 78" fill="none" stroke="#333333" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="27" y1="92" x2="27" y2="146" stroke="#B8BCC2" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

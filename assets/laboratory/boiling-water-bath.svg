@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="154" viewBox="0 0 228 154">
+<title>沸水浴锅（100 ℃ 沸腾蒸汽）</title>
+<g data-role="steam">
+      <path d="M58 34 Q53 26 58 20 Q63 14 58 6" fill="none" stroke="#8C929A" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M86 34 Q81 26 86 20 Q91 14 86 6" fill="none" stroke="#8C929A" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M114 34 Q109 26 114 20 Q119 14 114 6" fill="none" stroke="#8C929A" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M142 34 Q137 26 142 20 Q147 14 142 6" fill="none" stroke="#8C929A" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M170 34 Q165 26 170 20 Q175 14 170 6" fill="none" stroke="#8C929A" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  <g data-role="default-liquid">
+      <path d="M28 56 H200 V87 Q200 90 197 90 H31 Q28 90 28 87 Z" fill="#DCF0F7" stroke="none"/>
+      <path d="M28 56 Q48 53 68 56 Q88 59 108 56 Q128 53 148 56 Q168 59 200 56" fill="none" stroke="#7ECAE6" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="58" cy="74" r="3" fill="#FFFFFF" stroke="#7ECAE6" stroke-width="1.2"/>
+      <circle cx="94" cy="68" r="2.4" fill="#FFFFFF" stroke="#7ECAE6" stroke-width="1.2"/>
+      <circle cx="122" cy="77" r="3.2" fill="#FFFFFF" stroke="#7ECAE6" stroke-width="1.2"/>
+      <circle cx="154" cy="69" r="2.5" fill="#FFFFFF" stroke="#7ECAE6" stroke-width="1.2"/>
+      <circle cx="176" cy="78" r="2.2" fill="#FFFFFF" stroke="#7ECAE6" stroke-width="1.2"/>
+    </g>
+  <path d="M16 40 H28 V88 H200 V40 H212 V46 H204 V88 Q204 92 198 92 H30 Q24 92 24 88 V46 H16 Z" fill="#E5E7EB" stroke="#333333" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="28" y1="40" x2="200" y2="40" stroke="#333333" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="12" y="88" width="204" height="54" rx="6" fill="#F3F4F6" stroke="#333333" stroke-width="2.6"/>
+      <rect x="24" y="142" width="18" height="6" rx="2" fill="#3A3E44"/>
+      <rect x="186" y="142" width="18" height="6" rx="2" fill="#3A3E44"/>
+      <rect x="30" y="96" width="98" height="36" rx="3.5" fill="#E6EEF2" stroke="#3A3E44" stroke-width="1.8"/>
+      <text x="79" y="113" data-field="display" data-max-width="86" font-size="11" font-weight="700" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">100.0 °C</text>
+      <text x="79" y="125" data-field="display2" data-max-width="86" font-size="6.8" font-family="Consolas, monospace" fill="#2D6DA3" text-anchor="middle">BOILING WATER BATH</text>
+      <line x1="145.161" y1="122.839" x2="143.04" y2="124.96" stroke="#8C929A" stroke-width="1.2" stroke-linecap="round"/><line x1="142.452" y1="109.216" x2="141.066" y2="108.642" stroke="#8C929A" stroke-width="1.2" stroke-linecap="round"/><line x1="154" y1="101.5" x2="154" y2="98.5" stroke="#8C929A" stroke-width="1.2" stroke-linecap="round"/><line x1="165.548" y1="109.216" x2="166.934" y2="108.642" stroke="#8C929A" stroke-width="1.2" stroke-linecap="round"/><line x1="162.839" y1="122.839" x2="164.96" y2="124.96" stroke="#8C929A" stroke-width="1.2" stroke-linecap="round"/><circle cx="154" cy="114" r="10" fill="#F3F4F6" stroke="#333333" stroke-width="2.0"/><circle cx="154" cy="114" r="7.6" fill="#C8CDD3" stroke="#4A4F55" stroke-width="1.3"/><line x1="154" y1="114" x2="158.371" y2="108.791" stroke="#333333" stroke-width="2.0" stroke-linecap="round"/><circle cx="154" cy="114" r="1.6" fill="#333333" stroke="none"/>
+      <rect x="180" y="105" width="18" height="18" rx="2" fill="#B8292F" stroke="#333333" stroke-width="1.8"/>
+</svg>

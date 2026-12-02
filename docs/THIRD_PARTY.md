@@ -1,6 +1,6 @@
 # 第三方依赖与许可
 
-WTFPL v2 适用于本项目编写的代码、中文文档，以及内置的 `assets/apparatus`（233 项）、`assets/laboratory`（55 项）、`assets/biochemistry`（50 项）和 `assets/physics`（71 项）全部纯矢量器材图。依赖库及下载的模型/运行时仍由各自作者持有权利，并按其许可提供。
+WTFPL v2 适用于本项目编写的代码、中文文档，以及内置的 `assets/apparatus`（233 项）、`assets/laboratory`（84 项）、`assets/biochemistry`（50 项）和 `assets/physics`（71 项）全部纯矢量器材图。依赖库及下载的模型/运行时仍由各自作者持有权利，并按其许可提供。
 
 | 依赖 | 用途 | 许可 / 条款 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ WTFPL v2 适用于本项目编写的代码、中文文档，以及内置的 `ass
 
 用户自行导入的图片或外部素材包不自动获得本项目的 WTFPL 授权。请保留其自身许可信息。
 
-全部 233 项基础/通用器材（236 个 SVG）、55 项实验室仪器、50 项生化器材及 71 项物理仪器均为本项目原创可编辑纯矢量 SVG，详见 `assets/biochemistry/ATTRIBUTION.md`、`assets/laboratory/ATTRIBUTION.md` 和 `assets/physics/ATTRIBUTION.md`（`licenses/` 保留历史第三方许可参考文本）。所有内置器材图均无嵌入位图或脚本，导出 SVG 保持完整矢量路径。
+全部 233 项基础/通用器材（240 个 SVG）、84 项实验室仪器（88 个 SVG）、50 项生化器材及 71 项物理仪器均为本项目原创可编辑纯矢量 SVG，详见 `assets/biochemistry/ATTRIBUTION.md`、`assets/laboratory/ATTRIBUTION.md` 和 `assets/physics/ATTRIBUTION.md`（`licenses/` 保留历史第三方许可参考文本）。所有内置器材图均无嵌入位图或脚本，导出 SVG 保持完整矢量路径。
 
 结构绘图参考 KingDraw 的常见原子、键、环、框选和校验操作，但不复制 KingDraw 程序、图标或品牌。实际绘图引擎来自 [Ketcher](https://github.com/epam/ketcher)，化学服务来自 [Indigo](https://github.com/epam/Indigo)。构建时从实际 JS 输入记录传递依赖及许可，放入 `structure-editor/licenses` 和 `dependencies.json`；WASM 按 Indigo 上游许可提供。Ketcher 的 Apache 2.0 与 NOTICE 原文另存于仓库 `licenses`。
 

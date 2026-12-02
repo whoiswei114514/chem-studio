@@ -16,6 +16,6 @@
   <path d="M24 186 L42 132 H144 L162 186 Z" fill="#F3F4F6" stroke="#333333" stroke-width="2.6" stroke-linejoin="round"/>
       <rect x="16" y="180" width="154" height="10" rx="3" fill="#C8CDD3" stroke="#333333" stroke-width="2.2"/>
       <rect x="52" y="144" width="82" height="26" rx="3" fill="#E6EEF2" stroke="#3A3E44" stroke-width="1.8"/>
-      <text x="93" y="156" font-size="8.5" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">nD 1.3330</text>
-      <text x="93" y="166" font-size="7.5" font-family="Consolas, monospace" fill="#2D6DA3" text-anchor="middle">20.0°C  0.0% Brix</text>
+      <text x="93" y="156" data-field="display" data-max-width="74" font-size="8.5" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">nD 1.3330</text>
+      <text x="93" y="166" data-field="display2" data-max-width="74" font-size="7.5" font-family="Consolas, monospace" fill="#2D6DA3" text-anchor="middle">20.0°C  0.0% Brix</text>
 </svg>

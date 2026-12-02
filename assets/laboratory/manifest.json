@@ -81,7 +81,7 @@
           ]
         }
       ],
-      "sha256": "e5ab7afe5bf85a6325499b0d9c367c825aed9a53638fd49758fdc9a7e7a24322",
+      "sha256": "3233c8fecfe4e3bd03565e2f26ca76c64e412f43f5f3036bcc4f9fce42e1f0a6",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -134,7 +134,7 @@
           ]
         }
       ],
-      "sha256": "4c6ff761cee639d4767d4bae126279532ed4a01f35aa2754f2513fd358d1cc32",
+      "sha256": "4b527310769f35bb6758b654979884fbf6ea3e74b7056d755016cdc53adc59da",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -2115,7 +2115,7 @@
           ]
         }
       ],
-      "sha256": "0ae733ef916135884985582d08440061c13d3648207ee99f3d08a2e6101a1370",
+      "sha256": "d07dc0984a32344f1b979e02a2aa37859df26277b111743e2a1ecf81d5451866",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3082,7 +3082,7 @@
           "type": "coolant"
         }
       ],
-      "sha256": "1a57d9925d53bc72f7447427899dac782cbf684a2ef7dd54422bc95110d35872",
+      "sha256": "a836967e469da5b269e1ae1e00d7edbc1a5f794b6649068d132ef52b50fbea5f",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3105,7 +3105,7 @@
           "type": "base"
         }
       ],
-      "sha256": "f2004bfb295ca442f88dd5d221291aa156678b36dbed48380495c574d86c0bf4",
+      "sha256": "1e42051cc64c27b0b2fc46add333e736e65f930258db803029bc6facedcc129e",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3128,7 +3128,7 @@
           "type": "base"
         }
       ],
-      "sha256": "9243113480467b683ea41d8036bd8378e65aeb5d97d2f168e753700507607501",
+      "sha256": "169b30524ed1d18b23e1c35c42ede5c2ec81e57c3288af9afdc2c7c8f620b6d8",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3151,7 +3151,7 @@
           "type": "base"
         }
       ],
-      "sha256": "8e8a01b3d89c887f5831284399bbbe766165aea0e10a8693ea616b7f8c5e164c",
+      "sha256": "c58eb9e67aca55e305bed3224318c9ab1ca40211c9a054632d8d0821ee8cfd63",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3188,7 +3188,7 @@
           ]
         }
       ],
-      "sha256": "bea2430058eb095f7d51e1a323985411b87d6c3e75e463d959d6d3f32ba1c1a2",
+      "sha256": "4c70bb17ed194b8bc97643f6c762c8f0e9f1a191d957ab93024eb5ff1866cde4",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3225,7 +3225,7 @@
           ]
         }
       ],
-      "sha256": "0fe4dfaab8f3741ba3bd6f7efb17281183485bc7fee8f945cef06d6046f3cbd0",
+      "sha256": "032b35c084547a2a790fb942252b7c7732625f05e83b92f8f96e5e9d83459a06",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"
@@ -3311,6 +3311,1790 @@
         }
       ],
       "sha256": "4a453cb2e72bb88271df895e8b174e5007f05d622503942c80c4075c2a81ef95",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:flat-chromatography-paper",
+      "name": "平铺层析滤纸（点样基线）",
+      "category": "色谱与干燥",
+      "search": "层析滤纸 平铺滤纸 点样基线 flat chromatography paper 纸层析 划铅笔起始线与1-6号点样刻度位。",
+      "svg": "flat-chromatography-paper.svg",
+      "width": 220,
+      "height": 150,
+      "ports": [
+        {
+          "id": "spot-1",
+          "x": 38,
+          "y": 112,
+          "dx": 0,
+          "dy": -1,
+          "type": "spot",
+          "diameter": 0
+        },
+        {
+          "id": "spot-2",
+          "x": 66,
+          "y": 112,
+          "dx": 0,
+          "dy": -1,
+          "type": "spot",
+          "diameter": 0
+        },
+        {
+          "id": "spot-3",
+          "x": 94,
+          "y": 112,
+          "dx": 0,
+          "dy": -1,
+          "type": "spot",
+          "diameter": 0
+        },
+        {
+          "id": "spot-4",
+          "x": 122,
+          "y": 112,
+          "dx": 0,
+          "dy": -1,
+          "type": "spot",
+          "diameter": 0
+        },
+        {
+          "id": "spot-5",
+          "x": 150,
+          "y": 112,
+          "dx": 0,
+          "dy": -1,
+          "type": "spot",
+          "diameter": 0
+        },
+        {
+          "id": "spot-6",
+          "x": 178,
+          "y": 112,
+          "dx": 0,
+          "dy": -1,
+          "type": "spot",
+          "diameter": 0
+        },
+        {
+          "id": "base",
+          "x": 110,
+          "y": 138,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "cc32c9b975e7d409fdbf732da437c730ed341afb2c8700c3810b128413483787",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:rolled-chromatography-paper",
+      "name": "圆筒层析滤纸（上行法卷筒）",
+      "category": "色谱与干燥",
+      "search": "圆筒层析滤纸 卷筒滤纸 上行法纸层析 rolled chromatography paper 卷成圆柱并固定接缝，放入纸层析展开缸展开。",
+      "svg": "rolled-chromatography-paper.svg",
+      "width": 130,
+      "height": 190,
+      "ports": [
+        {
+          "id": "base",
+          "x": 65,
+          "y": 173,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "7df1872d1026b3736830ad862526a286b1d35fe0c7c8b4e5142c6d4afc9f207d",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:developed-chromatogram",
+      "name": "展开后层析图谱（多泳道 Rf 显色）",
+      "category": "色谱与干燥",
+      "search": "层析图谱 Rf值 展开显色 茚三酮 氨基酸层析 developed chromatogram 多泳道比移值 Rf = a/b 计算示例。",
+      "svg": "developed-chromatogram.svg",
+      "width": 210,
+      "height": 186,
+      "ports": [
+        {
+          "id": "base",
+          "x": 105,
+          "y": 174,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "e4a0346c1cf51785baa6293fb8930963a6e37293f11cc65a0d84b3768a145a65",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:covered-chromatography-jar",
+      "name": "带盖纸层析缸（磨口密封展开缸）",
+      "category": "色谱与干燥",
+      "search": "纸层析缸 展开缸 层析缸 covered chromatography jar developing chamber 磨口玻璃盖密封、内置展开剂小皿。",
+      "svg": "covered-chromatography-jar.svg",
+      "width": 176,
+      "height": 214,
+      "ports": [
+        {
+          "id": "contents-seat",
+          "x": 88,
+          "y": 191,
+          "dx": 0,
+          "dy": -1,
+          "type": "contents-seat",
+          "diameter": 0
+        },
+        {
+          "id": "base",
+          "x": 88,
+          "y": 204,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "ea07b9962681c22018d59f51a25e7859e3bcf80571d7be4d6353bf1a36448403",
+      "liquidCavity": {
+        "path": "M36 46 H140 V188 Q140 193 135 193 H41 Q36 193 36 188 Z",
+        "yTop": 46,
+        "yBottom": 193
+      },
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:uv-analyzer-cabinet",
+      "name": "三用紫外分析仪（暗箱式荧光观察箱）",
+      "category": "色谱与干燥",
+      "search": "三用紫外分析仪 暗箱紫外仪 荧光观察箱 254nm 365nm UV analyzer cabinet TLC薄层层析荧光暗点检测。",
+      "svg": "uv-analyzer-cabinet.svg",
+      "width": 240,
+      "height": 210,
+      "ports": [
+        {
+          "id": "base",
+          "x": 120,
+          "y": 202,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "15ab5809e54635ea0f235f669610c5178c423a4c173f5f965abb89668266f29d",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:spotting-capillary-box",
+      "name": "层析定量点样毛细管盒",
+      "category": "色谱与干燥",
+      "search": "点样毛细管 定量毛细管盒 0.3mm 0.5mm spotting capillary box TLC薄层和纸层析微量点样玻璃毛细管。",
+      "svg": "spotting-capillary-box.svg",
+      "width": 136,
+      "height": 180,
+      "ports": [
+        {
+          "id": "base",
+          "x": 68,
+          "y": 168,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "6027d73bfe6ab15e97ba4ec6ce8e0bf9e8938e2073ef6f96521b6781b0e608a7",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:tlc-spreader",
+      "name": "TLC 玻璃铺板涂布器",
+      "category": "色谱与干燥",
+      "search": "TLC涂布器 铺板器 硅胶板涂布器 Stahl TLC spreader 调节硅胶浆厚度在玻璃载板上均匀铺制薄层色谱板。",
+      "svg": "tlc-spreader.svg",
+      "width": 210,
+      "height": 110,
+      "ports": [
+        {
+          "id": "base",
+          "x": 105,
+          "y": 92,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "951e0107605e91d83cd0eca2ac6e1b4e5cb6defed9a21a773449477954065b98",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:boiling-water-bath",
+      "name": "沸水浴锅（100 ℃ 沸腾蒸汽）",
+      "category": "加热与温控",
+      "search": "沸水浴锅 100度沸水浴 沸水加热锅 boiling water bath DNS还原糖加热 显色反应水浴。",
+      "svg": "boiling-water-bath.svg",
+      "width": 228,
+      "height": 154,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 114,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "mouth",
+          "diameter": 172,
+          "depth": 36,
+          "target": [
+            114,
+            76
+          ],
+          "edge": [
+            28,
+            40,
+            200,
+            40
+          ]
+        },
+        {
+          "id": "surface",
+          "x": 114,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            28,
+            40,
+            200,
+            40
+          ]
+        },
+        {
+          "id": "base",
+          "x": 114,
+          "y": 148,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "74aafa7282d8d723c56cca26bbde011923111d03b3b87b0c4c1b1a1f8f94460b",
+      "liquidCavity": {
+        "path": "M28 46 H200 V87 Q200 90 197 90 H31 Q28 90 28 87 Z",
+        "yTop": 46,
+        "yBottom": 90
+      },
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:multi-hole-water-bath",
+      "name": "多孔电热恒温水浴锅（HH-2/4/6 套环盖）",
+      "category": "加热与温控",
+      "search": "多孔水浴锅 电热恒温水浴锅 HH-2 HH-4 HH-6 套环盖 multi hole water bath 双孔四孔六孔水浴加热。",
+      "svg": "multi-hole-water-bath.svg",
+      "width": 250,
+      "height": 126,
+      "ports": [
+        {
+          "id": "hole-1",
+          "x": 55,
+          "y": 23,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            40,
+            23,
+            70,
+            23
+          ]
+        },
+        {
+          "id": "hole-2",
+          "x": 101,
+          "y": 23,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            86,
+            23,
+            116,
+            23
+          ]
+        },
+        {
+          "id": "hole-3",
+          "x": 149,
+          "y": 23,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            134,
+            23,
+            164,
+            23
+          ]
+        },
+        {
+          "id": "hole-4",
+          "x": 195,
+          "y": 23,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            180,
+            23,
+            210,
+            23
+          ]
+        },
+        {
+          "id": "base",
+          "x": 125,
+          "y": 120,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "b97e3eacd1b0a1ab727ab5f13ce80b4df6ab345d42457fb859c10115cb3457ce",
+      "holeCount": 4,
+      "variants": [
+        {
+          "svg": "multi-hole-water-bath-holes-2.svg",
+          "width": 190,
+          "height": 126,
+          "ports": [
+            {
+              "id": "hole-1",
+              "x": 65,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                50,
+                23,
+                80,
+                23
+              ]
+            },
+            {
+              "id": "hole-2",
+              "x": 125,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                110,
+                23,
+                140,
+                23
+              ]
+            },
+            {
+              "id": "base",
+              "x": 95,
+              "y": 120,
+              "dx": 0,
+              "dy": 1,
+              "type": "base"
+            }
+          ],
+          "sha256": "d2747cebf12b7499461720459baa38ebc0f1e6170e065a04e7fe517126cf827b",
+          "holeCount": 2
+        },
+        {
+          "svg": "multi-hole-water-bath.svg",
+          "width": 250,
+          "height": 126,
+          "ports": [
+            {
+              "id": "hole-1",
+              "x": 55,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                40,
+                23,
+                70,
+                23
+              ]
+            },
+            {
+              "id": "hole-2",
+              "x": 101,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                86,
+                23,
+                116,
+                23
+              ]
+            },
+            {
+              "id": "hole-3",
+              "x": 149,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                134,
+                23,
+                164,
+                23
+              ]
+            },
+            {
+              "id": "hole-4",
+              "x": 195,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                180,
+                23,
+                210,
+                23
+              ]
+            },
+            {
+              "id": "base",
+              "x": 125,
+              "y": 120,
+              "dx": 0,
+              "dy": 1,
+              "type": "base"
+            }
+          ],
+          "sha256": "b97e3eacd1b0a1ab727ab5f13ce80b4df6ab345d42457fb859c10115cb3457ce",
+          "holeCount": 4
+        },
+        {
+          "svg": "multi-hole-water-bath-holes-6.svg",
+          "width": 310,
+          "height": 126,
+          "ports": [
+            {
+              "id": "hole-1",
+              "x": 46,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                31,
+                23,
+                61,
+                23
+              ]
+            },
+            {
+              "id": "hole-2",
+              "x": 89,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                74,
+                23,
+                104,
+                23
+              ]
+            },
+            {
+              "id": "hole-3",
+              "x": 132,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                117,
+                23,
+                147,
+                23
+              ]
+            },
+            {
+              "id": "hole-4",
+              "x": 175,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                160,
+                23,
+                190,
+                23
+              ]
+            },
+            {
+              "id": "hole-5",
+              "x": 218,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                203,
+                23,
+                233,
+                23
+              ]
+            },
+            {
+              "id": "hole-6",
+              "x": 261,
+              "y": 23,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "segment": [
+                246,
+                23,
+                276,
+                23
+              ]
+            },
+            {
+              "id": "base",
+              "x": 155,
+              "y": 120,
+              "dx": 0,
+              "dy": 1,
+              "type": "base"
+            }
+          ],
+          "sha256": "9f459bbec9c072b402d4b823580b28c9cc5b42ed5505502b58c2798c10430be9",
+          "holeCount": 6
+        }
+      ],
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:silicone-oil-bath",
+      "name": "恒温硅油浴锅（有机合成高温浴）",
+      "category": "加热与温控",
+      "search": "硅油浴锅 高温油浴锅 恒温油浴 silicone oil bath 130度以上高温回流合成反应浴槽。",
+      "svg": "silicone-oil-bath.svg",
+      "width": 228,
+      "height": 136,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 114,
+          "y": 20,
+          "dx": 0,
+          "dy": -1,
+          "type": "mouth",
+          "diameter": 172,
+          "depth": 36,
+          "target": [
+            114,
+            62
+          ],
+          "edge": [
+            26,
+            20,
+            202,
+            20
+          ]
+        },
+        {
+          "id": "surface",
+          "x": 114,
+          "y": 20,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            26,
+            20,
+            202,
+            20
+          ]
+        },
+        {
+          "id": "base",
+          "x": 114,
+          "y": 132,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "e1c873496e8ffaed3de68e1a759b5ed7263a1796c225714bcfdbc5291f887028",
+      "liquidCavity": {
+        "path": "M28 24 H200 V73 Q200 76 197 76 H31 Q28 76 28 73 Z",
+        "yTop": 24,
+        "yBottom": 76
+      },
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:magnetic-stirrer-with-probe",
+      "name": "带测温探头磁力加热搅拌器",
+      "category": "加热与温控",
+      "search": "磁力搅拌器 加热磁力搅拌器 带探头温控 PT100 magnetic stirrer hotplate 测温探头精确控温搅拌。",
+      "svg": "magnetic-stirrer-with-probe.svg",
+      "width": 210,
+      "height": 196,
+      "ports": [
+        {
+          "id": "surface",
+          "x": 87,
+          "y": 96,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            32,
+            96,
+            142,
+            96
+          ]
+        },
+        {
+          "id": "base",
+          "x": 89,
+          "y": 190,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "69b8f72c911bf3cd40c08d9e7ac697e02bbbee8605187768f31fa1480f9b42ed",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:running-water-cooling-bath",
+      "name": "流水冷却水槽 / 冰水浴冷却槽",
+      "category": "加热与温控",
+      "search": "流水冷却水槽 冰水浴冷却槽 running water cooling bath ice bath 进出水循环冷却槽。",
+      "svg": "running-water-cooling-bath.svg",
+      "width": 220,
+      "height": 126,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 110,
+          "y": 22,
+          "dx": 0,
+          "dy": -1,
+          "type": "mouth",
+          "diameter": 160,
+          "depth": 36,
+          "target": [
+            110,
+            84
+          ],
+          "edge": [
+            24,
+            22,
+            196,
+            22
+          ]
+        },
+        {
+          "id": "surface",
+          "x": 110,
+          "y": 22,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "segment": [
+            30,
+            22,
+            190,
+            22
+          ]
+        },
+        {
+          "id": "inlet",
+          "x": 8,
+          "y": 86,
+          "dx": -1,
+          "dy": 0,
+          "diameter": 8.4,
+          "depth": 8,
+          "edge": [
+            8,
+            81.8,
+            8,
+            90.2
+          ],
+          "type": "tube",
+          "segment": [
+            8,
+            86,
+            36,
+            86
+          ]
+        },
+        {
+          "id": "outlet",
+          "x": 212,
+          "y": 46,
+          "dx": 1,
+          "dy": 0,
+          "diameter": 8.4,
+          "depth": 8,
+          "edge": [
+            212,
+            41.8,
+            212,
+            50.2
+          ],
+          "type": "tube",
+          "segment": [
+            184,
+            46,
+            212,
+            46
+          ]
+        },
+        {
+          "id": "base",
+          "x": 110,
+          "y": 116,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "ee5117d7e687b796968f60fa9c7c754c0024fcf675e599244708479183fd3a90",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:graduated-test-tube",
+      "name": "普通刻度试管（10 mL / 25 mL）",
+      "category": "计量与比色",
+      "search": "刻度试管 普通刻度试管 10mL 25mL graduated test tube 定量比色加热显色通用刻度试管。",
+      "svg": "graduated-test-tube.svg",
+      "width": 54,
+      "height": 206,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 27,
+          "y": 10,
+          "dx": 0,
+          "dy": -1,
+          "type": "mouth",
+          "diameter": 26,
+          "depth": 20,
+          "target": [
+            27,
+            170
+          ],
+          "edge": [
+            12,
+            10,
+            42,
+            10
+          ]
+        },
+        {
+          "id": "contents-seat",
+          "x": 27,
+          "y": 186,
+          "dx": 0,
+          "dy": -1,
+          "type": "contents-seat",
+          "diameter": 0
+        },
+        {
+          "id": "base",
+          "x": 27,
+          "y": 197,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "9b0a9ae6dc45a9c2c048ae25016975a08fbd81901a3a9bdc8ad4d41f5e53eb49",
+      "liquidCavity": {
+        "path": "M17.5 18 H36.5 V186 A9.5 9.5 0 0 1 17.5 186 Z",
+        "yTop": 18,
+        "yBottom": 195
+      },
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:stoppered-graduated-tube",
+      "name": "具塞刻度试管（10 mL / 25 mL）",
+      "category": "计量与比色",
+      "search": "具塞刻度试管 具塞试管 磨口刻度试管 25mL stoppered graduated tube 带磨砂玻璃塞密封混匀试管。",
+      "svg": "stoppered-graduated-tube.svg",
+      "width": 58,
+      "height": 220,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 29,
+          "y": 26,
+          "dx": 0,
+          "dy": -1,
+          "type": "glass-female",
+          "diameter": 25,
+          "depth": 22,
+          "target": [
+            29,
+            184
+          ],
+          "edge": [
+            16.5,
+            26,
+            41.5,
+            26
+          ]
+        },
+        {
+          "id": "contents-seat",
+          "x": 29,
+          "y": 200,
+          "dx": 0,
+          "dy": -1,
+          "type": "contents-seat",
+          "diameter": 0
+        },
+        {
+          "id": "base",
+          "x": 29,
+          "y": 211,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "8b2a90121b5d12ce93dbdd6b6af0b9a96df77b6efa399d6955ca6dc1da77e4ba",
+      "liquidCavity": {
+        "path": "M20 50 H38 V200 A9 9 0 0 1 20 200 Z",
+        "yTop": 50,
+        "yBottom": 209
+      },
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:visible-spectrophotometer-722",
+      "name": "721 / 722 型可见分光光度计",
+      "category": "色谱与光谱分析",
+      "search": "可见分光光度计 721分光光度计 722型分光光度计 visible spectrophotometer 测定吸光度A与透光率T。",
+      "svg": "visible-spectrophotometer-722.svg",
+      "width": 264,
+      "height": 156,
+      "ports": [
+        {
+          "id": "base",
+          "x": 132,
+          "y": 148,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "ec85808017a39455ec9a6e1bd2b4e48d9e79a5ac9775db52bd0a4d08fe648d2b",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:cuvette-rack",
+      "name": "比色皿架（4 孔 / 6 孔）",
+      "category": "计量与比色",
+      "search": "比色皿架 4孔比色皿架 6孔比色皿架 cuvette rack 整齐放置4只或6只标准10mm光程比色皿。",
+      "svg": "cuvette-rack.svg",
+      "width": 176,
+      "height": 76,
+      "ports": [
+        {
+          "id": "rack-1",
+          "x": 43,
+          "y": 19,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 18
+        },
+        {
+          "id": "rack-2",
+          "x": 73,
+          "y": 19,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 18
+        },
+        {
+          "id": "rack-3",
+          "x": 103,
+          "y": 19,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 18
+        },
+        {
+          "id": "rack-4",
+          "x": 133,
+          "y": 19,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 18
+        },
+        {
+          "id": "base",
+          "x": 88,
+          "y": 66,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "ea8018803dcfa049421f473b6f5b205b5f61d047ae07746c11455d2fd14f8114",
+      "holeCount": 4,
+      "variants": [
+        {
+          "svg": "cuvette-rack.svg",
+          "width": 176,
+          "height": 76,
+          "ports": [
+            {
+              "id": "rack-1",
+              "x": 43,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-2",
+              "x": 73,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-3",
+              "x": 103,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-4",
+              "x": 133,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "base",
+              "x": 88,
+              "y": 66,
+              "dx": 0,
+              "dy": 1,
+              "type": "base"
+            }
+          ],
+          "sha256": "ea8018803dcfa049421f473b6f5b205b5f61d047ae07746c11455d2fd14f8114",
+          "holeCount": 4
+        },
+        {
+          "svg": "cuvette-rack-holes-6.svg",
+          "width": 236,
+          "height": 76,
+          "ports": [
+            {
+              "id": "rack-1",
+              "x": 43,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-2",
+              "x": 73,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-3",
+              "x": 103,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-4",
+              "x": 133,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-5",
+              "x": 163,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-6",
+              "x": 193,
+              "y": 19,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "base",
+              "x": 118,
+              "y": 66,
+              "dx": 0,
+              "dy": 1,
+              "type": "base"
+            }
+          ],
+          "sha256": "48e9c926354e236427ec63bac0115566068df8b59bf059d854f2103ead9da42b",
+          "holeCount": 6
+        }
+      ],
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:ph-test-paper-box-card",
+      "name": "广泛 pH 试纸盒与 1–14 标准比色卡",
+      "category": "电化学与试纸",
+      "search": "广泛pH试纸盒 pH比色卡 1-14标准比色卡 universal pH test paper color chart 酸碱度快速测定比色。",
+      "svg": "ph-test-paper-box-card.svg",
+      "width": 210,
+      "height": 136,
+      "ports": [
+        {
+          "id": "base",
+          "x": 105,
+          "y": 126,
+          "dx": 0,
+          "dy": 1,
+          "type": "base"
+        }
+      ],
+      "sha256": "499ccfa4a33c955ed32241c9a18bc46f94f9f8c495a3db215192b64acd70e70a",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:funnel-stand",
+      "name": "漏斗架（双孔 / 四孔木质漏斗架）",
+      "category": "铁架与夹具",
+      "search": "funnel stand 漏斗架 双孔漏斗架 四孔漏斗架 木质漏斗架 过滤支架 分液漏斗架",
+      "svg": "funnel-stand.svg",
+      "width": 210,
+      "height": 192,
+      "ports": [
+        {
+          "id": "funnel-1",
+          "x": 78,
+          "y": 52,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "diameter": 28,
+          "segment": [
+            64,
+            52,
+            92,
+            52
+          ]
+        },
+        {
+          "id": "funnel-2",
+          "x": 132,
+          "y": 52,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "diameter": 28,
+          "segment": [
+            118,
+            52,
+            146,
+            52
+          ]
+        },
+        {
+          "id": "base",
+          "x": 105,
+          "y": 184,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "73bf11b7848bc4dce6eb4496bb18191757a075cf00777a44badbcdd4531d35a1",
+      "holeCount": 2,
+      "variants": [
+        {
+          "svg": "funnel-stand.svg",
+          "width": 210,
+          "height": 192,
+          "ports": [
+            {
+              "id": "funnel-1",
+              "x": 78,
+              "y": 52,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "diameter": 28,
+              "segment": [
+                64,
+                52,
+                92,
+                52
+              ]
+            },
+            {
+              "id": "funnel-2",
+              "x": 132,
+              "y": 52,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "diameter": 28,
+              "segment": [
+                118,
+                52,
+                146,
+                52
+              ]
+            },
+            {
+              "id": "base",
+              "x": 105,
+              "y": 184,
+              "dx": 0,
+              "dy": 1,
+              "type": "base",
+              "diameter": 0
+            }
+          ],
+          "sha256": "73bf11b7848bc4dce6eb4496bb18191757a075cf00777a44badbcdd4531d35a1",
+          "holeCount": 2
+        },
+        {
+          "svg": "funnel-stand-holes-4.svg",
+          "width": 294,
+          "height": 192,
+          "ports": [
+            {
+              "id": "funnel-1",
+              "x": 72,
+              "y": 52,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "diameter": 28,
+              "segment": [
+                58,
+                52,
+                86,
+                52
+              ]
+            },
+            {
+              "id": "funnel-2",
+              "x": 122,
+              "y": 52,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "diameter": 28,
+              "segment": [
+                108,
+                52,
+                136,
+                52
+              ]
+            },
+            {
+              "id": "funnel-3",
+              "x": 172,
+              "y": 52,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "diameter": 28,
+              "segment": [
+                158,
+                52,
+                186,
+                52
+              ]
+            },
+            {
+              "id": "funnel-4",
+              "x": 222,
+              "y": 52,
+              "dx": 0,
+              "dy": -1,
+              "type": "surface",
+              "diameter": 28,
+              "segment": [
+                208,
+                52,
+                236,
+                52
+              ]
+            },
+            {
+              "id": "base",
+              "x": 147,
+              "y": 184,
+              "dx": 0,
+              "dy": 1,
+              "type": "base",
+              "diameter": 0
+            }
+          ],
+          "sha256": "f9f3651385e59df18718d004a1aa90e057955acfab26cfd9f9f575538978767c",
+          "holeCount": 4
+        }
+      ],
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:circulating-water-vacuum-pump",
+      "name": "循环水式多用真空泵（SHZ-D III 型）",
+      "category": "真空与泵",
+      "search": "SHZ-D 循环水式多用真空泵 水循环真空泵 减压抽滤泵 旋转蒸发仪真空源 负压双表真空泵",
+      "svg": "circulating-water-vacuum-pump.svg",
+      "width": 240,
+      "height": 186,
+      "ports": [
+        {
+          "id": "inlet-1",
+          "x": 8,
+          "y": 56,
+          "dx": -1,
+          "dy": 0,
+          "type": "tube",
+          "diameter": 8,
+          "depth": 8,
+          "edge": [
+            8,
+            52,
+            8,
+            60
+          ],
+          "segment": [
+            38,
+            56,
+            8,
+            56
+          ]
+        },
+        {
+          "id": "inlet-2",
+          "x": 196,
+          "y": 10,
+          "dx": 0,
+          "dy": -1,
+          "type": "tube",
+          "diameter": 8,
+          "depth": 8,
+          "edge": [
+            192,
+            10,
+            200,
+            10
+          ],
+          "segment": [
+            196,
+            42,
+            196,
+            10
+          ]
+        },
+        {
+          "id": "base",
+          "x": 120,
+          "y": 178,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "4847101def1860c119f93358d3d7944a768b31085a66b5ce47ce7485b9940015",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:cork-flask-ring",
+      "name": "烧瓶软木圈 / 软木垫圈",
+      "category": "铁架与夹具",
+      "search": "cork ring flask stand 烧瓶软木圈 软木垫圈 圆底烧瓶底座 软木支撑圈",
+      "svg": "cork-flask-ring.svg",
+      "width": 130,
+      "height": 44,
+      "ports": [
+        {
+          "id": "surface",
+          "x": 65,
+          "y": 12,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "diameter": 0,
+          "segment": [
+            28,
+            12,
+            102,
+            12
+          ]
+        },
+        {
+          "id": "base",
+          "x": 65,
+          "y": 39,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "ce298f5e0190672880c45acec531ce7718f9c1450ec21853a8538c5591957a6c",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:bosshead-clamp",
+      "name": "十字夹（双顶丝铁夹接头）",
+      "category": "铁架与夹具",
+      "search": "bosshead clamp 十字夹 双顶丝夹 铁架台直角夹 夹具接头",
+      "svg": "bosshead-clamp.svg",
+      "width": 96,
+      "height": 74,
+      "ports": [
+        {
+          "id": "clamp",
+          "x": 26,
+          "y": 37,
+          "dx": -1,
+          "dy": 0,
+          "type": "clamp",
+          "diameter": 8
+        },
+        {
+          "id": "rail",
+          "x": 68,
+          "y": 37,
+          "dx": 0,
+          "dy": -1,
+          "type": "rail",
+          "diameter": 8,
+          "segment": [
+            68,
+            22,
+            68,
+            52
+          ]
+        }
+      ],
+      "sha256": "1539f8e6c3c4f84c43008804ab7d85ed0316611233edb9041b19468015f1d367",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:three-prong-clamp",
+      "name": "三爪夹（冷凝管专用夹）",
+      "category": "铁架与夹具",
+      "search": "three prong clamp 三爪夹 三指夹 冷凝管夹 烧瓶夹 包胶铁夹",
+      "svg": "three-prong-clamp.svg",
+      "width": 196,
+      "height": 56,
+      "ports": [
+        {
+          "id": "clamp",
+          "x": 10,
+          "y": 28,
+          "dx": -1,
+          "dy": 0,
+          "type": "clamp",
+          "diameter": 8
+        },
+        {
+          "id": "grip",
+          "x": 168,
+          "y": 28,
+          "dx": 1,
+          "dy": 0,
+          "type": "grip",
+          "diameter": 26
+        }
+      ],
+      "sha256": "c0411b0a3bb55bac25d031969eb7dc7be4524f969f8a2f72219ef167a0607f26",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:vertical-pipette-stand",
+      "name": "立式多孔移液管架 / 旋转移液管架",
+      "category": "铁架与夹具",
+      "search": "vertical pipette stand 移液管架 立式多孔移液管架 旋转移液管架 滴定管架",
+      "svg": "vertical-pipette-stand.svg",
+      "width": 156,
+      "height": 220,
+      "ports": [
+        {
+          "id": "rack-1",
+          "x": 30,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 14
+        },
+        {
+          "id": "rack-2",
+          "x": 48,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 14
+        },
+        {
+          "id": "rack-3",
+          "x": 66,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 14
+        },
+        {
+          "id": "rack-4",
+          "x": 90,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 14
+        },
+        {
+          "id": "rack-5",
+          "x": 108,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 14
+        },
+        {
+          "id": "rack-6",
+          "x": 126,
+          "y": 40,
+          "dx": 0,
+          "dy": -1,
+          "type": "rack",
+          "diameter": 14
+        },
+        {
+          "id": "base",
+          "x": 78,
+          "y": 214,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "fa0d0d78457db5c08d7764773a9daa4bc78cf5d3c7bab44457c547e3b800033c",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:glass-tissue-homogenizer",
+      "name": "玻璃组织匀浆器（Potter-Elvehjem / Dounce 匀浆管）",
+      "category": "取样与离心",
+      "search": "glass tissue homogenizer Potter Elvehjem Dounce 玻璃组织匀浆器 研磨匀浆管 细胞破碎匀浆棒",
+      "svg": "glass-tissue-homogenizer.svg",
+      "width": 76,
+      "height": 226,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 38,
+          "y": 78,
+          "dx": 0,
+          "dy": -1,
+          "type": "mouth",
+          "diameter": 38,
+          "depth": 24,
+          "edge": [
+            19,
+            78,
+            57,
+            78
+          ],
+          "target": [
+            38,
+            196
+          ]
+        },
+        {
+          "id": "base",
+          "x": 38,
+          "y": 214,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "08a6e09618c9485fa00dc4758f956cfe19a428c4409c98178942a5ec97e2bab7",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:weighing-paper",
+      "name": "方形折叠称量纸",
+      "category": "称量与精密测量",
+      "search": "weighing paper 方形折叠称量纸 硫酸纸 称样纸 天平称量纸",
+      "svg": "weighing-paper.svg",
+      "width": 130,
+      "height": 68,
+      "ports": [
+        {
+          "id": "surface",
+          "x": 65,
+          "y": 34,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "diameter": 0,
+          "segment": [
+            30,
+            34,
+            100,
+            34
+          ]
+        },
+        {
+          "id": "base",
+          "x": 65,
+          "y": 58,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "dd90846b3b085874277ab522752a4d8427dd4976355a12cd20d1a0eff4474837",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:filter-paper-box",
+      "name": "定性 / 定量滤纸盒",
+      "category": "过滤与萃取",
+      "search": "filter paper box 定性滤纸盒 定量滤纸 圆形滤纸 慢速 中速 快速滤纸",
+      "svg": "filter-paper-box.svg",
+      "width": 136,
+      "height": 112,
+      "ports": [
+        {
+          "id": "base",
+          "x": 68,
+          "y": 100,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "2e271b33604fb358634849f5223518118e310e50774c82d1c38a7c73808a317c",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:buchner-rubber-cone",
+      "name": "布氏漏斗锥形橡胶抽滤垫圈",
+      "category": "塞子与夹具",
+      "search": "buchner rubber cone filtervac collar adapter 布氏漏斗橡胶垫圈 锥形抽滤橡胶塞 抽滤瓶密封圈",
+      "svg": "buchner-rubber-cone.svg",
+      "width": 84,
+      "height": 52,
+      "ports": [
+        {
+          "id": "mouth",
+          "x": 42,
+          "y": 8,
+          "dx": 0,
+          "dy": -1,
+          "type": "mouth",
+          "diameter": 34,
+          "depth": 18,
+          "edge": [
+            25,
+            8,
+            59,
+            8
+          ],
+          "target": [
+            42,
+            42
+          ]
+        },
+        {
+          "id": "plug",
+          "x": 42,
+          "y": 22,
+          "dx": 0,
+          "dy": 1,
+          "type": "plug",
+          "diameter": 46,
+          "depth": 24,
+          "edge": [
+            19,
+            22,
+            65,
+            22
+          ]
+        }
+      ],
+      "sha256": "fd152b0ede190fd9ed00249fba187a6420944c2c946fc14ef5746f05f039e66c",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:lens-cleaning-paper",
+      "name": "擦镜纸（镜头纸本）",
+      "category": "实验台与通用工具",
+      "search": "lens cleaning paper 擦镜纸 镜头纸 物镜清洁纸 光学拭镜纸",
+      "svg": "lens-cleaning-paper.svg",
+      "width": 140,
+      "height": 92,
+      "ports": [
+        {
+          "id": "base",
+          "x": 70,
+          "y": 80,
+          "dx": 0,
+          "dy": 1,
+          "type": "base",
+          "diameter": 0
+        }
+      ],
+      "sha256": "b115d1b208fb8235ed1222c0040126ca414b135841614710200715cd27ba4b6a",
+      "author": "Chem Studio contributors",
+      "license": "WTFPL-2.0",
+      "origin": "authored"
+    },
+    {
+      "id": "lab:boiling-chips",
+      "name": "沸石（碎瓷片）",
+      "category": "物质与填充",
+      "search": "boiling chips bumping granules 沸石 碎瓷片 素烧瓷片 防暴沸 助沸物",
+      "svg": "boiling-chips.svg",
+      "width": 120,
+      "height": 64,
+      "ports": [
+        {
+          "id": "contents",
+          "x": 60,
+          "y": 44,
+          "dx": 0,
+          "dy": 1,
+          "type": "contents",
+          "diameter": 0
+        }
+      ],
+      "sha256": "6e1b6fdbc45af8be6eb9a7ad4eded01ee5f91a16cb94f73737603228fe4946ce",
       "author": "Chem Studio contributors",
       "license": "WTFPL-2.0",
       "origin": "authored"

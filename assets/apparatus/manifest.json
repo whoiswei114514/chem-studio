@@ -63,7 +63,7 @@
       "category": "displacement beaker",
       "search": "displacement beaker",
       "svg": "displacement-beaker.svg",
-      "sha256": "6de8d14aa1e655fe2147ee8e475fbfdd3f996704f6221cc8019b60ce75c5f316",
+      "sha256": "e261f8d80cdd14b6a5861baec2b644a3bdceabff0ff0199bf7b60afd6a665e1c",
       "width": 160,
       "height": 172,
       "ports": [
@@ -121,7 +121,7 @@
       "category": "eureka",
       "search": "eureka",
       "svg": "eureka.svg",
-      "sha256": "b901ada8bdcb12bacfd676dcb598204f5a1bc73ab5ba2d74fe3d214832469e46",
+      "sha256": "f380990cff6ae359ece8b50fd5db88166a2ce298bb680cd42d4974d9d317d715",
       "width": 160,
       "height": 172,
       "ports": [
@@ -179,7 +179,7 @@
       "category": "tank",
       "search": "tank",
       "svg": "tank.svg",
-      "sha256": "6fbc644a2038eddaad3df04a9987330d07b5943a8a66e6f439190bcd92435781",
+      "sha256": "b32be7a58ac82dbdde672718015ce6901d2899e0ae1588ba85f05185887b713a",
       "width": 160,
       "height": 154,
       "ports": [
@@ -222,7 +222,7 @@
       "category": "tlc chamber",
       "search": "tlc chamber",
       "svg": "tlc-chamber.svg",
-      "sha256": "618793ada39edef4c898e503efeb77802cc4c79869ef4a2bf07cab2640217ec9",
+      "sha256": "b16033b71a2de3b747bb4e712d268bd57d130835123b0e0d7c560b9c0c994e9a",
       "width": 150,
       "height": 176,
       "ports": [
@@ -265,7 +265,7 @@
       "category": "容器",
       "search": "calorimetry cup",
       "svg": "calorimetry-cup.svg",
-      "sha256": "52920354e73bb7021318a69e7a6326c550393184043de225db245fd3154db981",
+      "sha256": "6dac825103cb55ecaf04deaecaa5bf670d5e022d600756803042a7bc6135f4d6",
       "width": 144,
       "height": 172,
       "ports": [
@@ -1127,7 +1127,7 @@
       "category": "容器",
       "search": "pycnometer",
       "svg": "pycnometer.svg",
-      "sha256": "912b7eea7a033b580a945f66659e985d09aab2f5252a6fe608f9f520d6c7900b",
+      "sha256": "0df36df37e2fdcb4ea4154fc0c1c114c8832d8ed9324119957ff73764687c254",
       "width": 100,
       "height": 200,
       "ports": [
@@ -1213,7 +1213,7 @@
       "category": "容器",
       "search": "reagent bottle",
       "svg": "reagent-bottle.svg",
-      "sha256": "987cf607877d04eaef5caa3bc844750cbbfde86949cec3bee97ef97a92e20f8f",
+      "sha256": "e0e4ea8321c7d2a3c3d9d02fa8ddabf5057148185b1b25ae58db23eefd6c9d35",
       "width": 112,
       "height": 196,
       "ports": [
@@ -1256,7 +1256,7 @@
       "category": "容器",
       "search": "bottle",
       "svg": "bottle.svg",
-      "sha256": "2a886e307903a10a6649dc1a1c29f6373429a5bc73357cd5d03f0d4dbe022918",
+      "sha256": "0cd972eb7254c619845226c02880310f126f5978d9859d842afd0e8ced5939f0",
       "width": 84,
       "height": 206,
       "ports": [
@@ -1342,7 +1342,7 @@
       "category": "容器",
       "search": "wash bottle",
       "svg": "wash-bottle.svg",
-      "sha256": "82a94b3ec43dc6b4fc4e24a548b9304e472ed82e19364c648d2f9b4b3d28d369",
+      "sha256": "71fca5bb6e8d0929155d1487e5d65bc365e8d876a3ef41a1d64479755cb80fb2",
       "width": 120,
       "height": 204,
       "ports": [
@@ -1680,7 +1680,7 @@
       "category": "导管",
       "search": "salt bridge",
       "svg": "salt-bridge.svg",
-      "sha256": "f68f6a55e30fc71d5d9b09f2b8ecd42c347df7d2a9f8165ad431ea2778965350",
+      "sha256": "e9605568dd7053e028a1c06bc6236e459e1963d54d17b966dcf3e94d8c0f9834",
       "width": 164,
       "height": 148,
       "ports": [
@@ -2612,7 +2612,7 @@
       "category": "过滤与分液",
       "search": "thistle tube",
       "svg": "thistle-tube.svg",
-      "sha256": "fcc95cf0eac3d4671c4a7c72d69155ef10731ce22b792b1c0ab3da713b09f5da",
+      "sha256": "0b3beb496df5f8e3fbb214bb7daed42bbed6c3b250a8349d648908e64f727b39",
       "width": 64,
       "height": 256,
       "ports": [
@@ -3077,7 +3077,7 @@
       "category": "移液与注射",
       "search": "dropper pipette",
       "svg": "dropper-pipette.svg",
-      "sha256": "b3824b7dad955711449fece9e802a0f6468f3cd811241cadb04c6d0ccb58a79a",
+      "sha256": "4b305c4bbe8f057b8b7d390a0e35d9f931c3416fb36ae5cb3ed0343ef3d0e77d",
       "width": 48,
       "height": 220,
       "ports": [
@@ -3112,7 +3112,7 @@
       "category": "移液与注射",
       "search": "plastic pipette",
       "svg": "plastic-pipette.svg",
-      "sha256": "1a0576eab451b8a9349c30e7ae18708e15e4933e229f0b11db017bfb2ae5d8bb",
+      "sha256": "439ed8dc13f5f14551d2b459e2b9c7a4829047be8109fb2670f56b196eba4d9e",
       "width": 44,
       "height": 220,
       "ports": [
@@ -3147,7 +3147,7 @@
       "category": "移液与注射",
       "search": "pipette bottle",
       "svg": "pipette-bottle.svg",
-      "sha256": "87354b5bb082154316f5c9175c0738c414faf1a384883edf98aecae6e0cd8600",
+      "sha256": "42c95df55542bdee94fce19d22fdbd77fd9e5086e8b03f3a2025c9685c2a76c1",
       "width": 84,
       "height": 200,
       "ports": [
@@ -3170,7 +3170,7 @@
       "category": "移液与注射",
       "search": "syringe",
       "svg": "syringe.svg",
-      "sha256": "3c33661bed5ebf83d726b48c6b1d19ef7cc4639dbce16b9b5696025266a4dda9",
+      "sha256": "a6e6fc4c79ddda1f30639046ae9569e69d9f0a12404e4f15b516dc079613e398",
       "width": 56,
       "height": 230,
       "ports": [
@@ -3199,7 +3199,7 @@
       "category": "移液与注射",
       "search": "gas syringe",
       "svg": "gas-syringe.svg",
-      "sha256": "842d0bff29e5a8434a3973507416169383a75a6830e109e20477afb5baee772a",
+      "sha256": "f5e77f3065e4a167f15340dc2305d68371751a21efc1654e70bd2c2f07f57660",
       "width": 60,
       "height": 230,
       "ports": [
@@ -3451,7 +3451,7 @@
       "category": "实验小工具",
       "search": "spe cartridge",
       "svg": "spe-cartridge.svg",
-      "sha256": "35c4d65b47ca9a56651a09194618aeeed5f9eaf292e0df066144564eecac864a",
+      "sha256": "ed1ae1ad44e604f3047c7d7259117e6c105f9798af7dfa615c04f6af709debe2",
       "width": 44,
       "height": 196,
       "ports": [
@@ -3500,7 +3500,7 @@
       "category": "设备",
       "search": "piston chamber",
       "svg": "piston-chamber.svg",
-      "sha256": "6a23ab5ca4f203803ac6a5fc35f164a5021a40d3ff16731fc323ee19193d0bd5",
+      "sha256": "6a9e9ba4bea83bdada9ace402229c7666a84758e7dc0b741a95cf3d6093a2b76",
       "width": 160,
       "height": 196,
       "ports": [
@@ -4158,7 +4158,7 @@
       "category": "容器",
       "search": "water bath thermostatic bath 水浴锅 恒温水浴锅 恒温加热水浴槽",
       "svg": "water-bath.svg",
-      "sha256": "833733e20b5793bd28b2710bdf3ab3a560290c8104689db82dc4bc61f062b1be",
+      "sha256": "fe29c196c84e3f8da2cf8f4db1f2949e6ccebb80283fef615461e728b0b9e004",
       "width": 210,
       "height": 88,
       "ports": [
@@ -4759,7 +4759,7 @@
       "category": "设备",
       "search": "syringe pump 注射泵 微量注射泵 精密进样泵",
       "svg": "syringe-pump.svg",
-      "sha256": "58fd2558782119cbb385aaf65ae1188ef29f8ec49693d45af43c5dd8398c2209",
+      "sha256": "f26bb968498e121a961eebf903567a233f86884538e633b42fdfaa1379c40207",
       "width": 180,
       "height": 110,
       "ports": [
@@ -5024,9 +5024,9 @@
       "id": "studio:test-tube-rack",
       "name": "试管架",
       "category": "支撑与夹持",
-      "search": "test tube rack 试管架 四孔试管架 木质试管架",
+      "search": "test tube rack 试管架 四孔 六孔 八孔 十孔 十二孔 多孔试管架 木质试管架",
       "svg": "test-tube-rack.svg",
-      "sha256": "1385853e9f61cc36179a2763d09efebbf94a7631609fa27fede9aa51fe95055f",
+      "sha256": "99cfb50cb3de887f86925b5cee3ce8a1986edf2af91d288395c8857d8925248c",
       "width": 160,
       "height": 106,
       "ports": [
@@ -5068,7 +5068,425 @@
         }
       ],
       "boreCount": -1,
-      "neckCount": 0
+      "neckCount": 0,
+      "holeCount": 4,
+      "variants": [
+        {
+          "svg": "test-tube-rack.svg",
+          "sha256": "99cfb50cb3de887f86925b5cee3ce8a1986edf2af91d288395c8857d8925248c",
+          "width": 160,
+          "height": 106,
+          "ports": [
+            {
+              "id": "rack-40",
+              "x": 36,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-73",
+              "x": 65,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-106",
+              "x": 95,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-139",
+              "x": 124,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            }
+          ],
+          "boreCount": -1,
+          "neckCount": 0,
+          "holeCount": 4
+        },
+        {
+          "svg": "test-tube-rack-holes-6.svg",
+          "sha256": "df974028e77c52eae7ab1e362cf84b188a5bc44160740ea4ce1e7b8d03e6ce65",
+          "width": 218,
+          "height": 106,
+          "ports": [
+            {
+              "id": "rack-1",
+              "x": 36,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-2",
+              "x": 65,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-3",
+              "x": 94,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-4",
+              "x": 123,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-5",
+              "x": 152,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-6",
+              "x": 181,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            }
+          ],
+          "boreCount": -1,
+          "neckCount": 0,
+          "holeCount": 6
+        },
+        {
+          "svg": "test-tube-rack-holes-8.svg",
+          "sha256": "9a4fd9db0005a1b4c9d90eb54e903b26ed26f5bd60db89927c3f4d366b4da124",
+          "width": 276,
+          "height": 106,
+          "ports": [
+            {
+              "id": "rack-1",
+              "x": 36,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-2",
+              "x": 65,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-3",
+              "x": 94,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-4",
+              "x": 123,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-5",
+              "x": 152,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-6",
+              "x": 181,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-7",
+              "x": 210,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-8",
+              "x": 239,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            }
+          ],
+          "boreCount": -1,
+          "neckCount": 0,
+          "holeCount": 8
+        },
+        {
+          "svg": "test-tube-rack-holes-10.svg",
+          "sha256": "b79f3f7b9ce6af3954a7fd610eb9c3cd655bc0c6a9be9a6fcd8d85e98ca2859c",
+          "width": 334,
+          "height": 106,
+          "ports": [
+            {
+              "id": "rack-1",
+              "x": 36,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-2",
+              "x": 65,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-3",
+              "x": 94,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-4",
+              "x": 123,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-5",
+              "x": 152,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-6",
+              "x": 181,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-7",
+              "x": 210,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-8",
+              "x": 239,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-9",
+              "x": 268,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-10",
+              "x": 297,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            }
+          ],
+          "boreCount": -1,
+          "neckCount": 0,
+          "holeCount": 10
+        },
+        {
+          "svg": "test-tube-rack-holes-12.svg",
+          "sha256": "c2737f0bee870edd21082deaab659e23e17a48061a5b966eb0d9cc90c7a89a1d",
+          "width": 392,
+          "height": 106,
+          "ports": [
+            {
+              "id": "rack-1",
+              "x": 36,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-2",
+              "x": 65,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-3",
+              "x": 94,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-4",
+              "x": 123,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-5",
+              "x": 152,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-6",
+              "x": 181,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-7",
+              "x": 210,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-8",
+              "x": 239,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-9",
+              "x": 268,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-10",
+              "x": 297,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-11",
+              "x": 326,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            },
+            {
+              "id": "rack-12",
+              "x": 355,
+              "y": 20,
+              "dx": 0,
+              "dy": -1,
+              "type": "rack",
+              "diameter": 18
+            }
+          ],
+          "boreCount": -1,
+          "neckCount": 0,
+          "holeCount": 12
+        }
+      ]
     },
     {
       "id": "studio:test-tube-holder",
@@ -5741,7 +6159,7 @@
       "category": "设备",
       "search": "balance electronic scale 电子天平 分析天平 精密称量天平",
       "svg": "balance.svg",
-      "sha256": "4f85dfcf2012d1823940da8ce6c972c1a2e62d186c9d28e992e9ea3dc342a41d",
+      "sha256": "c9d67d41809fa24c2b0beca2740fd3e122e1f7703452ce3b1b1a260406b63163",
       "width": 196,
       "height": 56,
       "ports": [
@@ -5764,7 +6182,7 @@
       "category": "测量",
       "search": "digital thermometer 数字温度计 数显温度探针 测温仪",
       "svg": "digital-thermometer.svg",
-      "sha256": "793a86c940a8744e82d4782c06b85aa7949b36c7291f8df06ba37bd3a3360572",
+      "sha256": "1fd9d4280917639331932830ac572006c514e5c593d30417d5c819d357e0414a",
       "width": 64,
       "height": 200,
       "ports": [
@@ -5845,7 +6263,7 @@
       "category": "测量",
       "search": "ph probe ph electrode meter pH探头 酸度计电极 pH计",
       "svg": "ph-probe.svg",
-      "sha256": "6f5fe2dca035e5c5baff44f53cd7e656ce442fa97dd0bccdc1ff4d2687986597",
+      "sha256": "1414510f3e1cfe1717faf4e9450fdee3ce808208bc884b229e887a1d86244665",
       "width": 132,
       "height": 176,
       "ports": [
@@ -5952,7 +6370,7 @@
       "category": "电学",
       "search": "multimeter 数字万用表 万用表 电表",
       "svg": "multimeter.svg",
-      "sha256": "56b989c6cf83f3545ae70dffe2064fc94b9f161fd03f92ec47f70951472fef04",
+      "sha256": "b23fe2573b97641193cae7817361ed6508ffdfdfaf1d1578d71dbdc27babe791",
       "width": 116,
       "height": 196,
       "ports": [
@@ -6022,7 +6440,7 @@
       "category": "测量",
       "search": "calibration weight brass weight 砝码 托盘天平砝码 金属砝码",
       "svg": "calibration-weights.svg",
-      "sha256": "6a1c139157913b1fa52758b0791a7827a3a971fad277000c9d3154e9d965ea9d",
+      "sha256": "6202766375226431e6e37f6ac555a3f1dadc9ee82b69cc517177a22cd1dc33c7",
       "width": 96,
       "height": 136,
       "ports": [
@@ -6174,7 +6592,7 @@
       "category": "电学",
       "search": "digital ammeter 数字电流表",
       "svg": "digital-ammeter.svg",
-      "sha256": "ee025988f9504017e223d7340b6851181a66be5faefd946a1182c8320d67825d",
+      "sha256": "abbe8a948161142aefbf69731466c138c81841ebdb0babb67aebfe5fd6c5ef28",
       "width": 164,
       "height": 112,
       "ports": [
@@ -6206,7 +6624,7 @@
       "category": "电学",
       "search": "digital voltmeter 数字电压表",
       "svg": "digital-voltmeter.svg",
-      "sha256": "98a4d5bb829370bbab230d8f4cd979d4d91f518b495486de256e346a0260e808",
+      "sha256": "d6f33b194d661da6536cc233f7670e5902364416d9ea56843c7ce995f1ccf608",
       "width": 164,
       "height": 112,
       "ports": [

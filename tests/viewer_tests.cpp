@@ -4,12 +4,16 @@
 #include <QJsonDocument>
 #include <QSignalSpy>
 #include <QScreen>
+#include <QTemporaryDir>
 #include <QtTest>
 
 class ViewerTests : public QObject {
     Q_OBJECT
   private slots:
     void nativeCanvas() {
+        QTemporaryDir isolatedData;
+        if (!qEnvironmentVariableIsSet("CHEM_DATA_DIR") && isolatedData.isValid())
+            qputenv("CHEM_DATA_DIR", isolatedData.path().toUtf8());
         chem::initializeChemistry();
         chem::MoleculeView view;
         view.resize(960, 650);

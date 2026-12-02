@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="92" viewBox="0 0 140 92">
+<title>擦镜纸（镜头纸本）</title>
+
+      <rect x="16" y="25" width="110" height="55" rx="2.5" fill="#E5E7EB" stroke="#333333" stroke-width="2.0"/>
+      <path d="M28 25 L124 25 L121 15 Q74 10 28 20 Z" fill="#FFFFFF" stroke="#B8BCC2" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="16" y="25" width="106" height="51" rx="2" fill="#FFFFFF" stroke="#333333" stroke-width="2.0"/>
+      <line x1="20" y1="78" x2="124" y2="78" stroke="#B8BCC2" stroke-width="1.2"/>
+      <rect x="14" y="23" width="20" height="57" rx="2" fill="#C8CDD3" stroke="#333333" stroke-width="2.0"/>
+      <line x1="21" y1="34" x2="21" y2="43" stroke="#333333" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="21" y1="59" x2="21" y2="68" stroke="#333333" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="44" y="37" width="68" height="28" rx="2.5" fill="#F3F4F6" stroke="#B8BCC2" stroke-width="1.3"/>
+      <text x="78" y="55" data-field="label" data-max-width="62" fill="#333333" stroke="none" font-family="Segoe UI, Microsoft YaHei UI, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">擦镜纸</text>
+</svg>

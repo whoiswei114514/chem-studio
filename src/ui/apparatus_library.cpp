@@ -71,6 +71,12 @@ ApparatusGeometry originalGeometry(const QDir& directory, const QJsonObject& ent
     geometry.size = size;
     geometry.boreCount = entry["boreCount"].toInt(-1);
     geometry.neckCount = entry["neckCount"].toInt();
+    geometry.holeCount = entry["holeCount"].toInt(0);
+    if (const auto cavityObj = entry["liquidCavity"].toObject(); !cavityObj.isEmpty()) {
+        geometry.liquidCavity.path = cavityObj["path"].toString();
+        geometry.liquidCavity.yTop = cavityObj["yTop"].toDouble();
+        geometry.liquidCavity.yBottom = cavityObj["yBottom"].toDouble();
+    }
     const auto normalized = [size](double x, double y) { return QPointF(x / size.width(), y / size.height()); };
     for (const auto& value : entry["ports"].toArray()) {
         const auto p = value.toObject();

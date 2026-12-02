@@ -12,8 +12,8 @@
       <rect x="152" y="68" width="10" height="36" rx="3" fill="#3A3E44" stroke="#333333" stroke-width="1.8"/>
   <rect x="26" y="154" width="152" height="50" rx="4" fill="#E5E7EB" stroke="#333333" stroke-width="2.0"/>
       <rect x="36" y="162" width="76" height="34" rx="3" fill="#E6EEF2" stroke="#333333" stroke-width="1.6"/>
-      <text x="74" y="176" font-size="10" font-family="Consolas, monospace" fill="#B8292F" text-anchor="middle">PV 950°C</text>
-      <text x="74" y="190" font-size="8.5" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">SV 950°C</text>
+      <text x="74" y="176" data-field="display" data-max-width="68" font-size="10" font-family="Consolas, monospace" fill="#B8292F" text-anchor="middle">PV 950°C</text>
+      <text x="74" y="190" data-field="display2" data-max-width="68" font-size="8.5" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">SV 950°C</text>
       <circle cx="132" cy="179" r="5" fill="#B8292F" stroke="#333333" stroke-width="1.4"/>
       <rect x="148" y="168" width="20" height="22" rx="2" fill="#3A3E44" stroke="#333333" stroke-width="1.6"/>
 </svg>

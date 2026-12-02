@@ -36,7 +36,7 @@
 
 ## 保存与输出
 
-保存 `.chem` 文件可以保留可编辑项目。PNG 适合通用粘贴，SVG 适合矢量排版，PDF 适合打印。工具栏会按当前页面提供适用格式；分子页面还可以导出 MOL 和 SMILES。
+保存 `.chem` 文件可以保留可编辑项目。PNG 适合通用粘贴，SVG 适合矢量排版，PDF 适合打印。工具栏会按当前页面提供适用格式；分子页面还可以导出 MOL 和 SMILES。也支持命令行无头导出：`ChemStudio.exe --open <file.chem> [--export-png <out.png> [--scale 1..8]] [--export-svg <out.svg>]`。
 
 Office 插入面向已安装的桌面版 Word、PowerPoint、Excel。应先打开目标文档，确认要插入的位置，再执行插入。不同 Office 版本对矢量图和剪贴板格式的支持可能不同，文件导出也可用于手动插入。
 

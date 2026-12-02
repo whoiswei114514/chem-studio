@@ -673,6 +673,301 @@ class DrawingTests : public QObject {
         view.restore(original);
         QCOMPARE(view.state(), original);
     }
+
+    void flipSelectionAndFlippedAssembly() {
+        chem::DrawingView view;
+        view.scene()->setProperty("precise", true);
+        auto findKind = [&view](const QString& kind) -> chem::DrawingItem* {
+            for (auto* it : view.scene()->items())
+                if (auto* d = dynamic_cast<chem::DrawingItem*>(it); d && d->kind == kind)
+                    return d;
+            return nullptr;
+        };
+
+        // 1. bio:glass-atomizer horizontal/vertical flip, reset, undo/redo, JSON round-trip
+        view.addApparatus("bio:glass-atomizer", {120, 140});
+        auto* atomizer = findKind("bio:glass-atomizer");
+        QVERIFY(atomizer && atomizer->renderer && atomizer->renderer->isValid());
+        QVERIFY(!atomizer->flipX && !atomizer->flipY);
+        const auto atomInitState = view.state();
+        view.flipSelection(true);
+        QVERIFY(atomizer->flipX && !atomizer->flipY);
+        QVERIFY(atomizer->transform().m11() < 0.0);
+        const auto atomFlippedH = view.state();
+        view.flipSelection(false);
+        QVERIFY(atomizer->flipX && atomizer->flipY);
+        QVERIFY(atomizer->transform().m22() < 0.0);
+        view.undoStack.undo();
+        atomizer = findKind("bio:glass-atomizer");
+        QVERIFY(atomizer && atomizer->flipX && !atomizer->flipY);
+        QCOMPARE(view.state(), atomFlippedH);
+        view.undoStack.undo();
+        QCOMPARE(view.state(), atomInitState);
+        view.undoStack.redo();
+        atomizer = findKind("bio:glass-atomizer");
+        QVERIFY(atomizer && atomizer->flipX && !atomizer->flipY);
+        view.scene()->clearSelection();
+        atomizer->setSelected(true);
+        view.resetSelectionTransform();
+        QVERIFY(!atomizer->flipX && !atomizer->flipY);
+
+        // 2. bio:hair-dryer setFlipped + JSON round-trip
+        view.restore({});
+        view.undoStack.clear();
+        view.addApparatus("bio:hair-dryer", {200, 160});
+        auto* dryer = findKind("bio:hair-dryer");
+        QVERIFY(dryer && dryer->renderer && dryer->renderer->isValid());
+        dryer->setFlipped(true, false);
+        QVERIFY(dryer->flipX && !dryer->flipY);
+        QVERIFY(dryer->transform().m11() < 0.0);
+        const auto dryerState = view.state();
+        QVERIFY(dryerState[0].toObject()["flipX"].toBool());
+        QVERIFY(!dryerState[0].toObject()["flipY"].toBool());
+        view.restore(dryerState);
+        auto* restoredDryer = findKind("bio:hair-dryer");
+        QVERIFY(restoredDryer && restoredDryer->flipX && !restoredDryer->flipY);
+
+        // 3. Mirrored portPosition / portDirection and matePorts assembly snapping when flipped
+        view.restore({});
+        view.undoStack.clear();
+        view.addApparatus("lab:plain-distillation-head", {300, 220});
+        auto* head = findKind("lab:plain-distillation-head");
+        QVERIFY(head);
+        const auto unflippedSidePos = head->portPosition("side");
+        const auto unflippedSideDir = head->portDirection("side");
+        QVERIFY(unflippedSideDir.x() > 0.5);
+        view.flipSelection(true);
+        QVERIFY(head->flipX);
+        const auto flippedSidePos = head->portPosition("side");
+        const auto flippedSideDir = head->portDirection("side");
+        QVERIFY(flippedSideDir.x() < -0.5);
+        QVERIFY(std::abs((flippedSidePos.x() - head->x()) - (-unflippedSidePos.x() + head->x())) > 1.0);
+
+        view.addApparatus("studio:liebig-condenser", {120, 260});
+        auto* cond = findKind("studio:liebig-condenser");
+        QVERIFY(cond);
+        QVERIFY(view.connectItems(head->id, "side", cond->id, "inlet"));
+        const double jointOverlap = QLineF(cond->portPosition("inlet"), head->portPosition("side")).length();
+        QVERIFY2(jointOverlap >= 18.0 && jointOverlap <= 26.0, qPrintable(QString::number(jointOverlap)));
+        QVERIFY(QPointF::dotProduct(cond->portDirection("inlet"), head->portDirection("side")) < -0.99);
+        QVERIFY(cond->portPosition("inlet").x() < head->portPosition("outlet").x());
+        const auto snappedState = view.state();
+        view.restore(snappedState);
+        QCOMPARE(view.state(), snappedState);
+
+        head = findKind("lab:plain-distillation-head");
+        QVERIFY(head && head->flipX);
+        view.scene()->clearSelection();
+        head->setSelected(true);
+        view.resetSelectionTransform();
+        QVERIFY(!head->flipX && !head->flipY);
+    }
+
+    void pureVectorDynamicLiquidAndTwoPhase() {
+        chem::DrawingView view;
+        view.scene()->setProperty("precise", true);
+
+        for (const QString& kind : QStringList{"studio:test-tube", "lab:graduated-test-tube",
+                                               "studio:conical-flask", "bio:online-cuvette"}) {
+            view.restore({});
+            view.undoStack.clear();
+            view.addApparatus(kind, {200, 200});
+            auto* item = dynamic_cast<chem::DrawingItem*>(view.scene()->selectedItems().front());
+            QVERIFY2(item && item->supportsLiquid(), qPrintable(kind));
+            const auto initialState = view.state();
+            view.setSelectionLiquid(0.65, QColor("#A63A2B"), {});
+            QVERIFY(std::abs(item->liquidLevel - 0.65) < 1e-6);
+            QCOMPARE(item->liquidColor, QColor("#A63A2B"));
+            QVERIFY(item->artwork.contains("data-role=\"dynamic-liquid\""));
+            QVERIFY(item->artwork.toUpper().contains("#A63A2B"));
+            QVERIFY(!item->artwork.contains("<clipPath") && !item->artwork.contains("<image") &&
+                    !item->artwork.contains("<linearGradient"));
+            const auto exported = view.svgData();
+            QVERIFY(QSvgRenderer(exported).isValid());
+            QVERIFY(exported.toUpper().contains("#A63A2B"));
+            QVERIFY(!exported.contains("<clipPath") && !exported.contains("<image") && !exported.contains("<linearGradient"));
+
+            const auto liquidState = view.state();
+            view.undoStack.undo();
+            QCOMPARE(view.state(), initialState);
+            view.undoStack.redo();
+            QCOMPARE(view.state(), liquidState);
+            view.restore(liquidState);
+            QCOMPARE(view.state(), liquidState);
+        }
+
+        // Two-phase liquid on studio:separatory-funnel
+        view.restore({});
+        view.undoStack.clear();
+        view.addApparatus("studio:separatory-funnel", {260, 180});
+        auto* funnel = dynamic_cast<chem::DrawingItem*>(view.scene()->selectedItems().front());
+        QVERIFY(funnel && funnel->supportsLiquid());
+        view.setSelectionLiquid(0.75, QColor("#8CC8E8"), QColor("#F7E396"));
+        QVERIFY(funnel->artwork.contains("data-role=\"dynamic-liquid\""));
+        QVERIFY(funnel->artwork.toUpper().contains("#8CC8E8"));
+        QVERIFY(funnel->artwork.toUpper().contains("#F7E396"));
+        const auto funnelSvg = view.svgData();
+        QVERIFY(QSvgRenderer(funnelSvg).isValid());
+        QVERIFY(funnelSvg.toUpper().contains("#8CC8E8") && funnelSvg.toUpper().contains("#F7E396"));
+        QVERIFY(!funnelSvg.contains("<clipPath") && !funnelSvg.contains("<image") && !funnelSvg.contains("<linearGradient"));
+        const auto funnelState = view.state();
+        view.restore(funnelState);
+        QCOMPARE(view.state(), funnelState);
+    }
+
+    void dynamicTextOverridesAndSteam() {
+        chem::DrawingView view;
+        view.scene()->setProperty("precise", true);
+        auto findKind = [&view](const QString& kind) -> chem::DrawingItem* {
+            for (auto* it : view.scene()->items())
+                if (auto* d = dynamic_cast<chem::DrawingItem*>(it); d && d->kind == kind)
+                    return d;
+            return nullptr;
+        };
+
+        // 1. studio:water-bath -> 100.0 °C
+        view.addApparatus("studio:water-bath", {120, 140});
+        auto* wb = findKind("studio:water-bath");
+        QVERIFY(wb && wb->availableTextFields().contains("display"));
+        const auto wbInit = view.state();
+        view.setSelectionTextOverride("display", QStringLiteral("100.0 °C"));
+        QCOMPARE(wb->textFieldValue("display"), QStringLiteral("100.0 °C"));
+        QVERIFY(wb->artwork.contains(QStringLiteral("100.0 °C").toUtf8()));
+        QVERIFY(view.svgData().contains("100.0"));
+        view.undoStack.undo();
+        QCOMPARE(view.state(), wbInit);
+        view.undoStack.redo();
+        const auto wbEdited = view.state();
+        view.restore(wbEdited);
+        QCOMPARE(view.state(), wbEdited);
+
+        // 2. lab:multi-hole-water-bath -> steamEnabled = true
+        view.restore({});
+        view.undoStack.clear();
+        view.addApparatus("lab:multi-hole-water-bath", {140, 140});
+        auto* mwb = findKind("lab:multi-hole-water-bath");
+        QVERIFY(mwb && mwb->supportsSteam() && !mwb->steamEnabled);
+        QVERIFY(mwb->artwork.contains("data-role=\"steam\"") && mwb->artwork.contains("display=\"none\""));
+        view.setSelectionSteamEnabled(true);
+        QVERIFY(mwb->steamEnabled);
+        QVERIFY(mwb->artwork.contains("data-role=\"steam\"") && !mwb->artwork.contains("display=\"none\""));
+        const auto mwbSteamState = view.state();
+        view.undoStack.undo();
+        mwb = findKind("lab:multi-hole-water-bath");
+        QVERIFY(mwb && !mwb->steamEnabled);
+        view.undoStack.redo();
+        QCOMPARE(view.state(), mwbSteamState);
+        view.restore(mwbSteamState);
+        QCOMPARE(view.state(), mwbSteamState);
+
+        // 3. lab:visible-spectrophotometer-722 & bio:online-spectrophotometer
+        view.restore({});
+        view.addApparatus("lab:visible-spectrophotometer-722", {100, 100});
+        auto* spec722 = findKind("lab:visible-spectrophotometer-722");
+        QVERIFY(spec722 && spec722->availableTextFields().contains("display") &&
+                spec722->availableTextFields().contains("display2"));
+        view.setSelectionTextOverride("display", QStringLiteral("540 nm"));
+        view.setSelectionTextOverride("display2", QStringLiteral("A = 0.428"));
+        QVERIFY(spec722->artwork.contains("540 nm") && spec722->artwork.contains("A = 0.428"));
+        QVERIFY(view.svgData().contains("540 nm") && view.svgData().contains("A = 0.428"));
+        view.setSelectionTextOverride("display", QStringLiteral("580 nm"));
+        QVERIFY(view.svgData().contains("580 nm"));
+        const auto s722State = view.state();
+        view.restore(s722State);
+        QCOMPARE(view.state(), s722State);
+
+        view.restore({});
+        view.addApparatus("bio:online-spectrophotometer", {100, 100});
+        auto* bioSpec = findKind("bio:online-spectrophotometer");
+        QVERIFY(bioSpec && bioSpec->availableTextFields().contains("display"));
+        view.setSelectionTextOverride("display", QStringLiteral("650 nm"));
+        QVERIFY(bioSpec->artwork.contains("650 nm") && view.svgData().contains("650 nm"));
+        const auto bioSpecState = view.state();
+        view.restore(bioSpecState);
+        QCOMPARE(view.state(), bioSpecState);
+
+        // 4. lab:clear-reagent-bottle -> DNS 试剂
+        view.restore({});
+        view.addApparatus("lab:clear-reagent-bottle", {100, 100});
+        auto* bottle = findKind("lab:clear-reagent-bottle");
+        QVERIFY(bottle && bottle->availableTextFields().contains("label"));
+        view.setSelectionTextOverride("label", QStringLiteral("DNS 试剂"));
+        QCOMPARE(bottle->textFieldValue("label"), QStringLiteral("DNS 试剂"));
+        QVERIFY(bottle->artwork.contains(QStringLiteral("DNS 试剂").toUtf8()));
+        QVERIFY(QSvgRenderer(view.svgData()).isValid());
+        const auto bottleState = view.state();
+        view.restore(bottleState);
+        QCOMPARE(view.state(), bottleState);
+    }
+
+    void parameterizedHoleCountVariants() {
+        chem::DrawingView view;
+        view.scene()->setProperty("precise", true);
+        auto findKind = [&view](const QString& kind) -> chem::DrawingItem* {
+            for (auto* it : view.scene()->items())
+                if (auto* d = dynamic_cast<chem::DrawingItem*>(it); d && d->kind == kind)
+                    return d;
+            return nullptr;
+        };
+
+        // 1. studio:test-tube-rack (4 -> 8 -> 12)
+        view.addApparatus("studio:test-tube-rack", {100, 100});
+        auto* rack = findKind("studio:test-tube-rack");
+        QVERIFY(rack && rack->availableHoleCounts() == (QVector<int>{4, 6, 8, 10, 12}));
+        QCOMPARE(rack->holeCount, 4);
+        view.setSelectionHoleCount(8);
+        QCOMPARE(rack->holeCount, 8);
+        for (int i = 1; i <= 8; ++i)
+            QVERIFY(rack->ports.contains(QString("rack-%1").arg(i)));
+        view.setSelectionHoleCount(12);
+        QCOMPARE(rack->holeCount, 12);
+        for (int i = 1; i <= 12; ++i)
+            QVERIFY(rack->ports.contains(QString("rack-%1").arg(i)));
+        const auto rack12 = view.state();
+        view.undoStack.undo();
+        rack = findKind("studio:test-tube-rack");
+        QVERIFY(rack && rack->holeCount == 8);
+        view.undoStack.redo();
+        QCOMPARE(view.state(), rack12);
+
+        // 2. lab:multi-hole-water-bath (2 -> 4 -> 6)
+        view.restore({});
+        view.addApparatus("lab:multi-hole-water-bath", {100, 100});
+        auto* bath = findKind("lab:multi-hole-water-bath");
+        QVERIFY(bath && bath->availableHoleCounts() == (QVector<int>{2, 4, 6}));
+        view.setSelectionHoleCount(2);
+        QCOMPARE(bath->holeCount, 2);
+        QVERIFY(bath->ports.contains("hole-1") && bath->ports.contains("hole-2") && !bath->ports.contains("hole-3"));
+        view.setSelectionHoleCount(4);
+        QCOMPARE(bath->holeCount, 4);
+        QVERIFY(bath->ports.contains("hole-4"));
+        view.setSelectionHoleCount(6);
+        QCOMPARE(bath->holeCount, 6);
+        QVERIFY(bath->ports.contains("hole-6"));
+        const auto bath6 = view.state();
+        view.restore(bath6);
+        QCOMPARE(view.state(), bath6);
+
+        // 3. lab:cuvette-rack (4 -> 6)
+        view.restore({});
+        view.addApparatus("lab:cuvette-rack", {100, 100});
+        auto* cuvetteRack = findKind("lab:cuvette-rack");
+        QVERIFY(cuvetteRack && cuvetteRack->availableHoleCounts() == (QVector<int>{4, 6}));
+        QCOMPARE(cuvetteRack->holeCount, 4);
+        view.setSelectionHoleCount(6);
+        QCOMPARE(cuvetteRack->holeCount, 6);
+        QVERIFY(cuvetteRack->ports.contains("rack-6"));
+
+        // 4. lab:funnel-stand (2 -> 4)
+        view.restore({});
+        view.addApparatus("lab:funnel-stand", {100, 100});
+        auto* stand = findKind("lab:funnel-stand");
+        QVERIFY(stand && stand->availableHoleCounts() == (QVector<int>{2, 4}));
+        QCOMPARE(stand->holeCount, 2);
+        view.setSelectionHoleCount(4);
+        QCOMPARE(stand->holeCount, 4);
+        QVERIFY(stand->ports.contains("funnel-3") && stand->ports.contains("funnel-4"));
+    }
 };
 QTEST_MAIN(DrawingTests)
 #include "ui_tests.moc"

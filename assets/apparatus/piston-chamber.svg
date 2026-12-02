@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="196" viewBox="0 0 160 196">
 <title>活塞气室</title>
-<path d="M32 96 H128 V172 H32 Z" fill="#DCF0F7" stroke="none"/>
-  <line x1="32" y1="96" x2="128" y2="96" stroke="#7ECAE6" stroke-width="2.0"/>
-  <rect x="4" y="135" width="29" height="10" fill="#DCF0F7" stroke="none"/>
+<g data-role="default-liquid">
+    <path d="M32 96 H128 V172 H32 Z" fill="#DCF0F7" stroke="none"/>
+    <line x1="32" y1="96" x2="128" y2="96" stroke="#7ECAE6" stroke-width="2.0"/>
+    <rect x="4" y="135" width="29" height="10" fill="#DCF0F7" stroke="none"/>
+  </g>
   <path d="M18 14 H32 V134 H18 Z M18 146 H32 V172 H128 V14 H142 V186 H18 Z" fill="#C8CDD3" stroke="none"/>
   <path d="M4 134 H32 V14 H18 V134 M18 146 V186 H142 V14 H128 V172 H32 V146 H4" fill="none" stroke="#333333" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="32" y="86" width="96" height="10" fill="#7C828A" stroke="#333333" stroke-width="2.6"/>

@@ -59,8 +59,10 @@ function registerContainers(register) {
     register('displacement-beaker', '溢流杯', 'displacement beaker', {
       width: 160, height: 172,
       svg:
-        `<path d="M23 58 H132 V152 Q132 164 120 164 H35 Q23 164 23 152 Z" fill="${C.liquid}" stroke="none"/>\n` +
-        `  <line x1="25" y1="58" x2="132" y2="58" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+        `<g data-role="default-liquid">\n` +
+        `    <path d="M23 58 H132 V152 Q132 164 120 164 H35 Q23 164 23 152 Z" fill="${C.liquid}" stroke="none"/>\n` +
+        `    <line x1="25" y1="58" x2="132" y2="58" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+        `  </g>\n` +
         `  <path d="M12 14 L23 24 V152 Q23 164 36 164 H120 Q132 164 132 152 V60 L150 71 M156 63 L132 48 V21 Q132 16 136 14" fill="none" ${glassStroke}/>\n` +
         `  ${gradTicks(122, 66, 144, 6, 2, 10, { dir: -1 })}`,
       ports: [
@@ -73,8 +75,10 @@ function registerContainers(register) {
     register('eureka', '排水罐', 'eureka', {
       width: 160, height: 172,
       svg:
-        `<path d="M18 66 H112 V154 Q112 162 104 162 H26 Q18 162 18 154 Z" fill="${C.liquid}" stroke="none"/>\n` +
-        `  <line x1="20" y1="66" x2="112" y2="66" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+        `<g data-role="default-liquid">\n` +
+        `    <path d="M18 66 H112 V154 Q112 162 104 162 H26 Q18 162 18 154 Z" fill="${C.liquid}" stroke="none"/>\n` +
+        `    <line x1="20" y1="66" x2="112" y2="66" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+        `  </g>\n` +
         `  <path d="M16 14 V154 Q16 164 26 164 H104 Q114 164 114 154 V66 L146 98 M152 92 L114 54 V14" fill="none" ${glassStroke}/>`,
       ports: [
         { id: 'mouth', x: 65, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 98, depth: 25, target: [65, 138], edge: [16, 14, 114, 14] },
@@ -87,8 +91,10 @@ function registerContainers(register) {
     register('tank', '水槽', 'tank', {
       width: 160, height: 154, search: 'tank',
       svg:
-        `<path d="M18 76 H142 V142 H18 Z" fill="${C.liquid}" stroke="none"/>\n` +
-        `  <line x1="18" y1="76" x2="142" y2="76" stroke="${C.liquidLine}" stroke-width="2.2"/>\n` +
+        `<g data-role="default-liquid">\n` +
+        `    <path d="M18 76 H142 V142 H18 Z" fill="${C.liquid}" stroke="none"/>\n` +
+        `    <line x1="18" y1="76" x2="142" y2="76" stroke="${C.liquidLine}" stroke-width="2.2"/>\n` +
+        `  </g>\n` +
         `  <path d="M16 14 V144 H144 V14" fill="none" ${glassStroke}/>`,
       ports: [
         { id: 'mouth', x: 80, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 128, depth: 25, target: [80, 120], edge: [16, 14, 144, 14] },
@@ -100,8 +106,10 @@ function registerContainers(register) {
     register('tlc-chamber', '展开缸', 'tlc chamber', {
       width: 150, height: 176,
       svg:
-        `<path d="M21 134 H129 V158 Q129 164 123 164 H27 Q21 164 21 158 Z" fill="${C.liquid}" stroke="none"/>\n` +
-        `  <line x1="21" y1="134" x2="129" y2="134" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+        `<g data-role="default-liquid">\n` +
+        `    <path d="M21 134 H129 V158 Q129 164 123 164 H27 Q21 164 21 158 Z" fill="${C.liquid}" stroke="none"/>\n` +
+        `    <line x1="21" y1="134" x2="129" y2="134" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+        `  </g>\n` +
         `  <path d="M14 14 Q19 16 19 22 V158 Q19 165 26 165 H124 Q131 165 131 158 V22 Q131 16 136 14" fill="none" ${glassStroke}/>`,
       ports: [
         { id: 'mouth', x: 75, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 122, depth: 25, target: [75, 134], edge: [14, 14, 136, 14] },
@@ -114,8 +122,10 @@ function registerContainers(register) {
   register('calorimetry-cup', '量热杯', '容器', {
     width: 144, height: 172, search: 'calorimetry cup',
     svg:
-      `<path d="M35 86 H109 L103 154 H41 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="35" y1="86" x2="109" y2="86" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M35 86 H109 L103 154 H41 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="35" y1="86" x2="109" y2="86" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `  </g>\n` +
       `  <path d="M16 14 H26 L36 154 H108 L118 14 H128 L125 32 H120 L112 164 H32 L24 32 H19 Z" fill="${C.chassisBot}" stroke="${C.inner}" stroke-width="2.4" stroke-linejoin="round"/>\n` +
       `  <path d="M16 14 L24 156 Q25 164 33 164 H111 Q119 164 120 156 L128 14" fill="none" stroke="${C.stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
     ports: [
@@ -473,9 +483,11 @@ function registerContainers(register) {
   register('pycnometer', '比重瓶', '容器', {
     width: 100, height: 200, neckCount: 1,
     svg:
-      `<path d="M36 104 H64 C88 134 92 174 72 190 H28 C8 174 12 134 36 104 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="36" y1="104" x2="64" y2="104" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
-      `  <rect x="46" y="10" width="8" height="72" fill="${C.liquid}" stroke="none"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M36 104 H64 C88 134 92 174 72 190 H28 C8 174 12 134 36 104 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="36" y1="104" x2="64" y2="104" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `    <rect x="46" y="10" width="8" height="72" fill="${C.liquid}" stroke="none"/>\n` +
+      `  </g>\n` +
       `  <path d="M34 54 L39 84 V92 L12 142 Q6 172 24 190 H76 Q94 172 88 142 L61 92 V84 L66 54" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <path d="M43 10 V48 L36 54 H64 L57 48 V10" fill="none" stroke="${C.stroke}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <line x1="40" y1="84" x2="60" y2="84" stroke="${C.stroke}" stroke-width="3.2" stroke-linecap="round"/>`,
@@ -501,8 +513,10 @@ function registerContainers(register) {
   register('reagent-bottle', '试剂瓶', '容器', {
     width: 112, height: 196,
     svg:
-      `<path d="M12 114 H100 V184 H12 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="12" y1="114" x2="100" y2="114" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M12 114 H100 V184 H12 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="12" y1="114" x2="100" y2="114" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `  </g>\n` +
       `  <path d="M36 22 Q40 24 41 30 V54 Q12 56 12 72 V184 H100 V72 Q100 56 71 54 V30 Q72 24 76 22" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <rect x="28" y="10" width="56" height="8" rx="1.5" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="3.4"/>\n` +
       `  <path d="M40 18 L43 44 H69 L72 18" fill="none" stroke="${C.stroke}" stroke-width="3.2" stroke-linejoin="round"/>`,
@@ -515,8 +529,10 @@ function registerContainers(register) {
   register('bottle', '玻璃瓶', '容器', {
     width: 84, height: 206,
     svg:
-      `<path d="M14 114 H70 V186 Q60 198 48 190 Q42 198 36 190 Q24 198 14 186 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="14" y1="114" x2="70" y2="114" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M14 114 H70 V186 Q60 198 48 190 Q42 198 36 190 Q24 198 14 186 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="14" y1="114" x2="70" y2="114" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `  </g>\n` +
       `  <path d="M32 22 V34 Q14 48 14 72 V184 Q20 198 34 192 Q42 200 50 192 Q64 198 70 184 V72 Q70 48 52 34 V22" fill="none" stroke="${C.stroke}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <rect x="26" y="8" width="32" height="14" rx="3" fill="${C.steelBlue}" stroke="${C.stroke}" stroke-width="2.6"/>\n` +
       `  <rect x="24" y="21" width="36" height="5" rx="2" fill="#FFFFFF" stroke="${C.stroke}" stroke-width="2.0"/>`,
@@ -542,8 +558,10 @@ function registerContainers(register) {
   register('wash-bottle', '洗瓶', '容器', {
     width: 120, height: 204,
     svg:
-      `<path d="M38 122 H106 V182 Q106 192 96 192 H48 Q38 192 38 182 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="38" y1="122" x2="106" y2="122" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M38 122 H106 V182 Q106 192 96 192 H48 Q38 192 38 182 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="38" y1="122" x2="106" y2="122" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `  </g>\n` +
       `  <path d="M72 178 V14 Q72 8 64 14 L8 53" fill="none" stroke="${C.stroke}" stroke-width="9.0" stroke-linecap="butt" stroke-linejoin="round"/>\n` +
       `  <path d="M72 178 V14 Q72 8 64 14 L8 53" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="round"/>\n` +
       `  <path d="M56 58 V66 Q36 74 36 92 V182 Q36 194 48 194 H96 Q108 194 108 182 V92 Q108 74 88 66 V58" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>\n` +
@@ -622,9 +640,12 @@ function registerTubing(register) {
   {
     const d = 'M22 134 V68 Q22 16 74 16 H90 Q142 16 142 68 V134';
     const svg =
-      `${openTubeWall(d, 20, C.liquid, 'butt')}\n` +
-      `  <line x1="16" y1="126" x2="28" y2="126" stroke="${C.liquidLine}" stroke-width="1.6"/>\n` +
-      `  <line x1="136" y1="126" x2="148" y2="126" stroke="${C.liquidLine}" stroke-width="1.6"/>`;
+      `${openTubeWall(d, 20, '#FFFFFF', 'butt')}\n` +
+      `  <g data-role="default-liquid">\n` +
+      `    <path d="${d}" fill="none" stroke="${C.liquid}" stroke-width="12.8" stroke-linecap="butt" stroke-linejoin="round"/>\n` +
+      `    <line x1="16" y1="126" x2="28" y2="126" stroke="${C.liquidLine}" stroke-width="1.6"/>\n` +
+      `    <line x1="136" y1="126" x2="148" y2="126" stroke="${C.liquidLine}" stroke-width="1.6"/>\n` +
+      `  </g>`;
     register('salt-bridge', '盐桥', '导管', {
       width: 164, height: 148, svg,
       ports: endsToPorts([[22, 134, 0, 1], [142, 134, 0, 1]], 20, 8.2, 'tube'),
@@ -917,8 +938,10 @@ function registerFunnels(register) {
   register('thistle-tube', '长颈漏斗', '过滤与分液', {
     width: 64, height: 256,
     svg:
-      `<path d="M9 40 H55 C53 54 41 60 37 64 V248 H27 V64 C23 60 11 54 9 40 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="9" y1="40" x2="55" y2="40" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M9 40 H55 C53 54 41 60 37 64 V248 H27 V64 C23 60 11 54 9 40 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="9" y1="40" x2="55" y2="40" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `  </g>\n` +
       `  <path d="M16 10 L23 21 C7 28 7 58 27 64 V248 M48 10 L41 21 C57 28 57 58 37 64 V248" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>`,
     ports: [
       { id: 'mouth', x: 32, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 32, edge: [16, 10, 48, 10] },
@@ -1086,8 +1109,10 @@ function registerTransferAndSyringes(register) {
   {
     const cx = 24;
     const svg =
-      `<path d="M16 142 H32 L28 182 L26 208 H22 L20 182 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="16" y1="142" x2="32" y2="142" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M16 142 H32 L28 182 L26 208 H22 L20 182 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="16" y1="142" x2="32" y2="142" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `  </g>\n` +
       `  <path d="M16 64 V182 L22 208 M26 208 L32 182 V64" fill="none" stroke="${C.stroke}" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <path d="M16 58 C12 28 16 10 24 10 C32 10 36 28 32 58 Z" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="2.6" stroke-linejoin="round"/>\n` +
       `  <rect x="13" y="56" width="22" height="8" rx="3" fill="${C.bezel}" stroke="${C.stroke}" stroke-width="2.4"/>`;
@@ -1100,7 +1125,9 @@ function registerTransferAndSyringes(register) {
   {
     const cx = 22;
     const svg =
-      `<path d="M17 156 H27 L25 186 L24 208 H20 L19 186 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M17 156 H27 L25 186 L24 208 H20 L19 186 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `  </g>\n` +
       `  <path d="M16 62 C11 32 14 10 22 10 C30 10 33 32 28 62 L27 180 L24 208 M20 208 L17 180 Z" fill="none" stroke="${C.stroke}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  ${gradTicks(26, 78, 152, 6, 2, 5, { dir: -1 })}`;
     register('plastic-pipette', '塑料滴管', '移液与注射', {
@@ -1113,8 +1140,10 @@ function registerTransferAndSyringes(register) {
   register('pipette-bottle', '滴瓶', '移液与注射', {
     width: 84, height: 200,
     svg:
-      `<path d="M12 128 H72 V186 Q72 190 66 190 H18 Q12 190 12 186 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="12" y1="128" x2="72" y2="128" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M12 128 H72 V186 Q72 190 66 190 H18 Q12 190 12 186 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="12" y1="128" x2="72" y2="128" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `  </g>\n` +
       `  <path d="M31 12 L29 48 C15 62 12 78 12 96 V186 Q12 190 18 190 H66 Q72 190 72 186 V96 C72 78 69 62 55 48 L53 12" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <line x1="29" y1="48" x2="55" y2="48" stroke="${C.inner}" stroke-width="1.6"/>`,
     ports: [{ id: 'base', x: 42, y: 192, dx: 0, dy: 1, type: 'base', diameter: 0 }],
@@ -1124,8 +1153,10 @@ function registerTransferAndSyringes(register) {
   {
     const cx = 28;
     const svg =
-      `<rect x="19" y="122" width="18" height="44" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="19" y1="122" x2="37" y2="122" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <rect x="19" y="122" width="18" height="44" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="19" y1="122" x2="37" y2="122" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `  </g>\n` +
       `  <rect x="21" y="14" width="14" height="100" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.4"/>\n` +
       `  <line x1="14" y1="12" x2="42" y2="12" stroke="${C.stroke}" stroke-width="4.2" stroke-linecap="round"/>\n` +
       `  <line x1="8" y1="54" x2="48" y2="54" stroke="${C.stroke}" stroke-width="4.2" stroke-linecap="round"/>\n` +
@@ -1144,8 +1175,10 @@ function registerTransferAndSyringes(register) {
   {
     const cx = 30;
     const svg =
-      `<rect x="17" y="172" width="26" height="24" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="17" y1="172" x2="43" y2="172" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <rect x="17" y="172" width="26" height="24" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="17" y1="172" x2="43" y2="172" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `  </g>\n` +
       `  <rect x="20" y="14" width="20" height="128" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="2.6"/>\n` +
       `  <line x1="12" y1="12" x2="48" y2="12" stroke="${C.stroke}" stroke-width="4.4" stroke-linecap="round"/>\n` +
       `  <path d="M17 142 Q30 148 43 142" fill="none" stroke="${C.stroke}" stroke-width="3.0" stroke-linecap="round"/>\n` +
@@ -1238,8 +1271,10 @@ function registerStoppersAndMisc(register) {
   register('spe-cartridge', '固相萃取柱', '实验小工具', {
     width: 44, height: 196,
     svg:
-      `<path d="M16 108 H28 V144 L25 150 V184 H19 V150 L16 144 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="16" y1="108" x2="28" y2="108" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M16 108 H28 V144 L25 150 V184 H19 V150 L16 144 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="16" y1="108" x2="28" y2="108" stroke="${C.liquidLine}" stroke-width="1.8"/>\n` +
+      `  </g>\n` +
       `  <path d="M11 14 H16 V144 L18 150 V184 M26 184 V150 L28 144 V14 H33" fill="none" stroke="${C.stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
     ports: [
       { id: 'mouth', x: 22, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 14, depth: 24, target: [22, 130], edge: [11, 14, 33, 14] },
@@ -1251,9 +1286,11 @@ function registerStoppersAndMisc(register) {
   register('piston-chamber', '活塞气室', '设备', {
     width: 160, height: 196,
     svg:
-      `<path d="M32 96 H128 V172 H32 Z" fill="${C.liquid}" stroke="none"/>\n` +
-      `  <line x1="32" y1="96" x2="128" y2="96" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
-      `  <rect x="4" y="135" width="29" height="10" fill="${C.liquid}" stroke="none"/>\n` +
+      `<g data-role="default-liquid">\n` +
+      `    <path d="M32 96 H128 V172 H32 Z" fill="${C.liquid}" stroke="none"/>\n` +
+      `    <line x1="32" y1="96" x2="128" y2="96" stroke="${C.liquidLine}" stroke-width="2.0"/>\n` +
+      `    <rect x="4" y="135" width="29" height="10" fill="${C.liquid}" stroke="none"/>\n` +
+      `  </g>\n` +
       `  <path d="M18 14 H32 V134 H18 Z M18 146 H32 V172 H128 V14 H142 V186 H18 Z" fill="${C.chassisBot}" stroke="none"/>\n` +
       `  <path d="M4 134 H32 V14 H18 V134 M18 146 V186 H142 V14 H128 V172 H32 V146 H4" fill="none" stroke="${C.stroke}" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <rect x="32" y="86" width="96" height="10" fill="${C.metalDark}" stroke="${C.stroke}" stroke-width="2.6"/>\n` +

@@ -60,7 +60,7 @@
       "merged": true,
       "notes": "双通道数字存储示波器：背光暗底网格波形屏、垂直/水平/触发旋钮及 CH1/CH2/EXT BNC 接口。",
       "origin": "authored",
-      "sha256": "eb8abed8ffe1e180c27278fefa037680dc22cd85af27d6864ae11e3457c71fb9"
+      "sha256": "2507d78161f9daaa15db96c44de10a291707d741aae7ca4e57356afafced3216"
     },
     {
       "id": "physics:function-generator",
@@ -116,7 +116,7 @@
       "merged": true,
       "notes": "双通道 DDS 函数/信号发生器：高对比频率/幅值背光屏、波形切换键、大调谐编码器与 CH1/CH2/SYNC BNC 口。",
       "origin": "authored",
-      "sha256": "19a80bf28b613267acb8d9112c3e45093c15fe92863817372f0ec234c0cc45ab"
+      "sha256": "bc76602d5ff218ff7dc17b2c8e0081c0c5273a0b0c466d0bc82e8d4902722714"
     },
     {
       "id": "physics:oscilloscope-probe",
@@ -246,7 +246,7 @@
       "merged": true,
       "notes": "双路独立/跟踪可调直流稳压电源：双通道数显表、恒压/恒流指示、独立电压/限流旋钮及保护接地端子。",
       "origin": "authored",
-      "sha256": "ac1d20f0d1dc9d59c71194291c3791477e4ec9a163f37a51e5e8126564b9bbe4"
+      "sha256": "593626200211bfa3803a70976738105c99959c1a51b78dc96911e4fe234855cc"
     },
     {
       "id": "physics:frequency-counter",
@@ -293,7 +293,7 @@
       "merged": true,
       "notes": "高分辨率数字频率计：双通道 BNC 输入、闸门时间与衰减控制键。",
       "origin": "authored",
-      "sha256": "76a504f6989683ab5ccaedff4db856b03fb0d458b16b1ee7c14a51ce45a3af01"
+      "sha256": "4eae38acd93d63d08459c7f53d6627ec786549e179e375a4eeab5d8c3c09e04e"
     },
     {
       "id": "physics:lcr-meter",
@@ -358,7 +358,7 @@
       "merged": true,
       "notes": "四端开尔文测量台式 LCR 数字电桥：HCUR/HPOT/LPOT/LCUR BNC 端口及测试频率切换面板。",
       "origin": "authored",
-      "sha256": "3e88efadbf9b2773c3eddd2bac6d51426cdf7eaeadde07a13d5e243e3108cd91"
+      "sha256": "94c3c421357842c94bcf4b51fc176cccb73f22dfa48eaafc1c67ad05bd8624c6"
     },
     {
       "id": "physics:ac-millivoltmeter",
@@ -2573,7 +2573,7 @@
       "merged": true,
       "notes": "数字力学传感器：测力拉压挂钩、去皮归零键、实时示数屏及信号输出插头。",
       "origin": "authored",
-      "sha256": "1846d31dc0e8f7ef16a1ee2341ebd7e4601a8e04966bbc08b6e250c2278ec7cf"
+      "sha256": "4878fc0066bb8315d8de0e33905f3e4cc1407cc761a1f2eddfcb4b7af952e0f2"
     },
     {
       "id": "physics:air-track",
@@ -2749,7 +2749,7 @@
       "merged": true,
       "notes": "多功能数字毫秒计时器：双通道光电门输入及外触发端口。",
       "origin": "authored",
-      "sha256": "44bf719ecff08deaf1a4c1d99f4a8ed301e271e21889ae480dbab550d12db73a"
+      "sha256": "e9ff96a66d5cba4d64d39079371db21358cbbbbd875cc26f2e078e1f4af0d32e"
     },
     {
       "id": "physics:single-pendulum",
@@ -3419,7 +3419,7 @@
       "merged": true,
       "notes": "真有效值数字万用表：高对比度 OLED 读数屏、多档位旋转波段开关与 10A/COM/VΩmA 安全插孔。",
       "origin": "authored",
-      "sha256": "d7436564cd87d066c2419a893d9124c8dbe55c8c6957cafebf35a239a0c7788e"
+      "sha256": "1c1bb1260987b7b0dff5dc296ed8f7077393eba25545b17a7d86dc1f550ea66a"
     },
     {
       "id": "physics:logic-analyzer",

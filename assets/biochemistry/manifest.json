@@ -31,7 +31,7 @@
         60,
         62
       ],
-      "sha256": "84cb71ffb60b8a9938c46ef179f66763f083e30d77f4e0ae6d97275ba64b5729"
+      "sha256": "30f6469e3d2b582ef5ac6e6afd8931af43a1e0e29a7e5a38b3a0cb3f45afc5f5"
     },
     {
       "id": "bio:glass-pipette-rack",
@@ -137,7 +137,7 @@
         60,
         62
       ],
-      "sha256": "5e697af4a588c482225c60e9e66fc99177ea9e598d9ffc1b51de9c966ad5af6c"
+      "sha256": "53d2a3be21fb0853904d83b144076b660c2a6a476b10e0fdf7d24d066b778e82"
     },
     {
       "id": "bio:two-pan-balance",
@@ -736,7 +736,7 @@
       "lecturePdfPages": [
         55
       ],
-      "sha256": "d131bb15aafe1227ece084ed0b365a0dfec98222a0faed4993248ff091d14486"
+      "sha256": "66c05465f2a2583ccd7f8617dd1ef44c475c8d7bd2f90f79f4d505d9a31363b0"
     },
     {
       "id": "bio:nucleic-acid-spin-column",
@@ -855,7 +855,7 @@
       "author": "Chem Studio contributors",
       "origin": "authored",
       "notes": "PCR 基因扩增热循环仪：带压紧旋钮的热盖、实时温度循环曲线触控屏与通风散热槽。",
-      "sha256": "fdb1ea7da81a8f4831c994308a22d042d386938ed51244074accfed0d13a7b4a"
+      "sha256": "4e05075bc4d93ea7297289183385a81fb09220a6cb6a950d80f490d2e5c6bdea"
     },
     {
       "id": "bio:microplate-reader",
@@ -872,7 +872,7 @@
       "author": "Chem Studio contributors",
       "origin": "authored",
       "notes": "微孔板酶标仪：带读数光路窗口、伸出式 96 孔板载物托盘及吸光度液晶屏幕。",
-      "sha256": "42bacb2ca8cb2ebe319af4da5832ff266c843fc96df4e73ec095f1c8a80d1563"
+      "sha256": "d0063b34ff38ac0dad515f33c3019708db19fd02ad0f8b9cb320f898fafb3a7a"
     },
     {
       "id": "bio:microplate-96",
@@ -940,7 +940,7 @@
       "author": "Chem Studio contributors",
       "origin": "authored",
       "notes": "干式恒温金属浴：铝制多管加热模块、透明防尘保温盖与温度/定时数字显示屏。",
-      "sha256": "9914dc6196a546add57d6b31c51e3b0351fcec6ee7500acf12fdcfc4c4324668"
+      "sha256": "b6cc11bbcb721bd4a617e8147f9f91fa072d42f9ae33061d7925182960498eb0"
     },
     {
       "id": "bio:vertical-electrophoresis-tank",
@@ -1112,7 +1112,7 @@
       "author": "Chem Studio contributors",
       "origin": "authored",
       "notes": "斜颈 T-75 细胞培养瓶：带透气滤膜螺旋盖、透明聚苯乙烯扁平瓶身、体积刻度线与培养基液面。",
-      "sha256": "5b6ec3764b0bb81ba1ff5b4a757743b096a94432d11536dee3b1f52d24141f6b"
+      "sha256": "fabe177517bbad6b51af289fe6fad260f7b9d39a51d66761ef83198799a3b2f6"
     },
     {
       "id": "bio:fermenter-bioreactor",
@@ -1129,7 +1129,7 @@
       "author": "Chem Studio contributors",
       "origin": "authored",
       "notes": "小型台式搅拌生物发酵罐：硼硅玻璃反应釜、不锈钢顶盖电机、涡轮搅拌桨、pH/溶氧电极、蠕动泵头与多参数监控屏。",
-      "sha256": "96f50a88245c663d62fee9db10e481f18d4baa8a38f9cc781e432715dc9704ce"
+      "sha256": "462fbdeed192b4d763af3caa9bd6a1ada189c9cd492510fdaf6ff02b49c0b19d"
     },
     {
       "id": "bio:online-spectrophotometer",
@@ -1166,7 +1166,7 @@
         40,
         62
       ],
-      "sha256": "16934bed4d19b83292a5fe01656df6ef337830b8e9bdbf6d4e023fc986922c52"
+      "sha256": "db3e7379f949b5259505855c585c545f07a3d6ab87657ac374b762f8902120a7"
     },
     {
       "id": "bio:online-centrifuge",
@@ -1201,7 +1201,7 @@
         65,
         69
       ],
-      "sha256": "b906c872c67888348081287b615108c7c3dede7947db4898e6a92e6e96b4683c"
+      "sha256": "46a99473bf087ad4b5981008c90bcf9d64c35c7050f99799d8ba200b9c5c9509"
     },
     {
       "id": "bio:online-cuvette",
@@ -1228,7 +1228,7 @@
         12,
         26
       ],
-      "sha256": "60512840dbc5e8997e9ac5d918d188d5fa899686db2852bd8ae85a5e92482834"
+      "sha256": "7dd46b17636befd7e8e9b7bf813e19939f2269a5542613f24ba86549b65b39d4"
     },
     {
       "id": "bio:online-micropipette",
@@ -1286,7 +1286,7 @@
         65,
         70
       ],
-      "sha256": "865df88f2e152913351c9cdcc8d5e9ac3ea8a3a2e64deaa108918193a97e1c18"
+      "sha256": "e5991a069dbc8d4ebcddd5079df5fb349ec758d192b9148ffe412ecda58663eb"
     },
     {
       "id": "bio:online-tip-box",
@@ -1334,7 +1334,7 @@
         55,
         69
       ],
-      "sha256": "326790a2eb00e7b82183e267ccb45269f73cdb1b3eef250ee26691330de9fe9d"
+      "sha256": "4951bab188d923433af24f2351f0c763aeb3b4bd14cd052b2f6b91ca7107a8b1"
     },
     {
       "id": "bio:online-freezer",
@@ -1361,7 +1361,7 @@
         50,
         69
       ],
-      "sha256": "45a934efbd9d5394b37c54bf95dbb43142280d3ab02219647c87e963d5a326fe"
+      "sha256": "159bdc6ed6c5ee326d7b631cf84170a24f17f426bd1a14d7e8f5aa0a4dcdd79c"
     },
     {
       "id": "bio:online-autoclave",
@@ -1384,7 +1384,7 @@
       "lecturePdfPages": [
         69
       ],
-      "sha256": "a4dde69b3eafb2aa0d85fcad0b0df6a9c42fe501f60ba4c71692fc8db30398ec"
+      "sha256": "c3cc9d5a180779dc282f7e66cb008600a6a6f65b15452dd1283ae6f26a70c7b5"
     }
   ]
 }

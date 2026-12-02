@@ -29,10 +29,12 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
+#include <QProcess>
 #include <QPushButton>
 #include <QScreen>
 #include <QSet>
 #include <QSignalSpy>
+#include <QSpinBox>
 #include <QStackedWidget>
 #include <QTabBar>
 #include <QTableWidget>
@@ -702,6 +704,148 @@ class ButtonAuditTests : public QObject {
             QCOMPARE(probe->probeAttenuation, gain);
             QVERIFY(window->drawing->svgData().contains((">" + QString::number(gain) + "X<").toUtf8()));
         }
+        window->drawing->scene()->setProperty("precise", false);
+    }
+
+    void p1FeaturesAndHeadlessCliExportAudit() {
+        window->showPage(2);
+        auto* page = window->pages->widget(2);
+        auto* flipHBtn = findToolByTooltip(page, QStringLiteral("水平翻转"));
+        auto* flipVBtn = findToolByTooltip(page, QStringLiteral("垂直翻转"));
+        auto* resetBtn = window->findChild<QToolButton*>("drawingResetTransform");
+        auto* steamBox = window->findChild<QCheckBox*>("drawingSteam");
+        auto* liquidSpin = window->findChild<QSpinBox*>("drawingLiquidLevel");
+        auto* liquidColorBtn = window->findChild<QToolButton*>("drawingLiquidColor");
+        auto* textOverrideBtn = window->findChild<QToolButton*>("drawingTextOverride");
+        auto* necksCombo = window->findChild<QComboBox*>("drawingNecks");
+        QVERIFY(flipHBtn && flipVBtn && resetBtn && steamBox && liquidSpin && liquidColorBtn && textOverrideBtn && necksCombo);
+
+        // 1. GUI Flip buttons & reset on bio:glass-atomizer / bio:hair-dryer
+        window->drawing->restore({});
+        window->drawing->scene()->setProperty("precise", true);
+        window->drawing->addApparatus("bio:glass-atomizer", {160, 140});
+        auto* atomizer = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(atomizer);
+        flipHBtn->click();
+        QVERIFY(atomizer->flipX && !atomizer->flipY);
+        flipVBtn->click();
+        QVERIFY(atomizer->flipX && atomizer->flipY);
+        resetBtn->click();
+        QVERIFY(!atomizer->flipX && !atomizer->flipY);
+
+        window->drawing->restore({});
+        window->drawing->addApparatus("bio:hair-dryer", {180, 140});
+        auto* dryer = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(dryer);
+        flipHBtn->click();
+        QVERIFY(dryer->flipX);
+
+        // 2. Steam toggle + holeCount switching via UI controls
+        window->drawing->restore({});
+        window->drawing->addApparatus("lab:multi-hole-water-bath", {140, 140});
+        auto* bath = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(bath && steamBox->isVisible() && !steamBox->isChecked());
+        QCOMPARE(necksCombo->count(), 3);
+        steamBox->click();
+        QVERIFY(bath->steamEnabled);
+        necksCombo->setCurrentIndex(necksCombo->findData(6));
+        QCOMPARE(bath->holeCount, 6);
+        QVERIFY(bath->ports.contains("hole-6"));
+
+        window->drawing->restore({});
+        window->drawing->addApparatus("studio:test-tube-rack", {120, 120});
+        auto* rack = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(rack && necksCombo->count() == 5);
+        necksCombo->setCurrentIndex(necksCombo->findData(8));
+        QCOMPARE(rack->holeCount, 8);
+        necksCombo->setCurrentIndex(necksCombo->findData(12));
+        QCOMPARE(rack->holeCount, 12);
+
+        // 3. Liquid level spinbox & liquid color preset menu + textOverride button visibility
+        window->drawing->restore({});
+        window->drawing->addApparatus("lab:graduated-test-tube", {160, 100});
+        auto* tube = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(tube && liquidSpin->isVisible() && liquidColorBtn->isVisible() && textOverrideBtn->isVisible());
+        liquidSpin->setValue(65);
+        QVERIFY(std::abs(tube->liquidLevel - 0.65) < 1e-6);
+        QVERIFY(liquidColorBtn->menu() && !liquidColorBtn->menu()->actions().isEmpty());
+        QAction* dnsRedAction = nullptr;
+        for (auto* act : liquidColorBtn->menu()->actions()) {
+            if (act->text().contains("#A63A2B"))
+                dnsRedAction = act;
+        }
+        QVERIFY(dnsRedAction);
+        dnsRedAction->trigger();
+        QCOMPARE(tube->liquidColor, QColor("#A63A2B"));
+        QVERIFY(tube->artwork.contains("data-role=\"dynamic-liquid\""));
+
+        // 4. Headless CLI Export (--open ... --export-png ... --scale 3 --export-svg ...) & CJK+Latin text
+        window->drawing->restore({});
+        window->drawing->scene()->setProperty("precise", true);
+        window->drawing->addApparatus("studio:test-tube-rack", {40, 140});
+        auto* cliRack = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(cliRack && cliRack->setHoleCount(6));
+        const QStringList dnsColors{"#DCF0F7", "#F7E396", "#E8922D", "#C24C29", "#A63A2B", "#8E2E22"};
+        for (int i = 0; i < 6; ++i) {
+            const QString port = QString("rack-%1").arg(i + 1);
+            const auto hole = cliRack->portPosition(port);
+            window->drawing->addApparatus("lab:graduated-test-tube", {hole.x() - 27.0, cliRack->y() + 89.5 - 197.0});
+            auto* t = singleSelectedDrawingItem(window->drawing);
+            QVERIFY(t);
+            t->setLiquid(0.55 + i * 0.04, QColor(dnsColors[i]));
+            t->setTextOverride("label", QString::number(i + 1));
+        }
+        window->drawing->addApparatus("lab:multi-hole-water-bath", {310, 115});
+        auto* cliBath = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(cliBath);
+        cliBath->setSteamEnabled(true);
+        cliBath->setTextOverride("display", QStringLiteral("100.0 °C"));
+        window->drawing->addApparatus("lab:visible-spectrophotometer-722", {600, 95});
+        auto* cliSpec = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(cliSpec);
+        cliSpec->setTextOverride("display", QStringLiteral("540 nm"));
+        cliSpec->setTextOverride("display2", QStringLiteral("A = 0.428"));
+        window->drawing->addApparatus("lab:covered-chromatography-jar", {900, 40});
+        auto* cliJar = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(cliJar);
+        cliJar->setLiquid(0.24, QColor("#F7E396"));
+        window->drawing->addApparatus("lab:developed-chromatogram", {1110, 68});
+        const QString sampleLabel = QStringLiteral("DNS 显色 100℃ 5 min / OD540 (0.1 mol/L NaOH, nm)");
+        QVERIFY(window->drawing->addText(sampleLabel, {40, 290}));
+
+        QTemporaryDir cliTempDir;
+        QVERIFY(cliTempDir.isValid());
+        const QString chemPath = cliTempDir.filePath("dns-folin-audit.chem");
+        QVERIFY(chem::saveProject(chemPath, window->state()));
+
+        const QString outDir = screenshotDir.isEmpty() ? cliTempDir.path() : screenshotDir;
+        QVERIFY(QDir().mkpath(outDir));
+        const QString pngOut = QDir(outDir).filePath("cli-export-v7.png");
+        const QString svgOut = QDir(outDir).filePath("cli-export-v7.svg");
+
+        const QString exePath = QDir(QCoreApplication::applicationDirPath()).filePath("ChemStudio.exe");
+        QVERIFY2(QFile::exists(exePath), qPrintable(exePath));
+        QProcess proc;
+        proc.start(exePath, {"--open", chemPath, "--export-png", pngOut, "--scale", "3", "--export-svg", svgOut});
+        QVERIFY(proc.waitForStarted(5000));
+        QVERIFY(proc.waitForFinished(30000));
+        QCOMPARE(proc.exitStatus(), QProcess::NormalExit);
+        QCOMPARE(proc.exitCode(), 0);
+
+        QImage exportedPng(pngOut);
+        QVERIFY(!exportedPng.isNull() && exportedPng.width() >= 1000 && exportedPng.height() >= 400);
+        QFile svgFile(svgOut);
+        QVERIFY(svgFile.open(QIODevice::ReadOnly));
+        const QByteArray exportedSvg = svgFile.readAll();
+        QVERIFY(QSvgRenderer(exportedSvg).isValid());
+        bool hasSampleLabel = false;
+        for (auto* it : window->drawing->scene()->items())
+            if (auto* d = dynamic_cast<DrawingItem*>(it); d && d->kind == "label" && d->label == sampleLabel)
+                hasSampleLabel = true;
+        QVERIFY(hasSampleLabel);
+        QVERIFY(exportedSvg.contains("DNS") && exportedSvg.contains("OD540") &&
+                exportedSvg.contains("mol/L NaOH") && exportedSvg.contains("100.0"));
+        QVERIFY(!exportedSvg.contains("<clipPath") && !exportedSvg.contains("<image") && !exportedSvg.contains("<linearGradient"));
         window->drawing->scene()->setProperty("precise", false);
     }
 
@@ -1415,6 +1559,139 @@ class ButtonAuditTests : public QObject {
         const QPixmap v6Shot = captureCurrentWindow(2);
         QVERIFY(!v6Shot.isNull());
         QVERIFY(v6Shot.save(QDir(screenshotDir).filePath("mixed-apparatus-canvas-v6.png")));
+
+        // Capture Round 7 v7 Peer Collaboration showcase canvas (clean enough for docs/images/drawing.png)
+        window->drawing->restore({});
+        window->drawing->scene()->setProperty("precise", true);
+
+        // Row 1 Left: 10-hole test-tube-rack holding DNS-gradient graduated test tubes
+        window->drawing->addApparatus("studio:test-tube-rack", {30, 165});
+        auto* v7Rack = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Rack && v7Rack->setHoleCount(10));
+        const QStringList v7Dns{"#DCF0F7", "#EEF4B8", "#F7E396", "#F3C86A", "#E8922D",
+                              "#D86E29", "#C24C29", "#A63A2B", "#8E2E22", "#732219"};
+        for (int i = 0; i < 10; ++i) {
+            const QPointF hole = v7Rack->portPosition(QString("rack-%1").arg(i + 1));
+            window->drawing->addApparatus("lab:graduated-test-tube", {hole.x() - 27.0, v7Rack->y() + 89.5 - 197.0});
+            auto* gt = singleSelectedDrawingItem(window->drawing);
+            QVERIFY(gt && gt->supportsLiquid());
+            gt->setLiquid(0.52 + i * 0.02, QColor(v7Dns[i]));
+            gt->setTextOverride("label", QString::number(i + 1));
+        }
+
+        // Row 1 Middle & Right: multi-hole water bath (4-hole + steam + 100.0 C), 722 spec, chromatography & UV cabinet
+        window->drawing->addApparatus("lab:multi-hole-water-bath", {390, 145});
+        auto* v7Bath = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Bath && v7Bath->supportsSteam());
+        v7Bath->setHoleCount(4);
+        v7Bath->setSteamEnabled(true);
+        v7Bath->setTextOverride("display", QStringLiteral("100.0 °C"));
+
+        window->drawing->addApparatus("lab:visible-spectrophotometer-722", {665, 123});
+        auto* v7Spec722 = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Spec722);
+        v7Spec722->setTextOverride("display", QStringLiteral("540 nm"));
+        v7Spec722->setTextOverride("display2", QStringLiteral("A = 0.428"));
+
+        window->drawing->addApparatus("lab:covered-chromatography-jar", {960, 65});
+        auto* v7Jar = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Jar && v7Jar->supportsLiquid());
+        v7Jar->setLiquid(0.24, QColor("#F7E396"));
+
+        for (const auto& spec : QList<QPair<QString, QPointF>>{
+                 {"lab:rolled-chromatography-paper", {1160, 89}},
+                 {"lab:developed-chromatogram", {1315, 93}},
+                 {"lab:uv-analyzer-cabinet", {1550, 69}},
+             }) {
+            window->drawing->addApparatus(spec.first, spec.second);
+            auto* added = singleSelectedDrawingItem(window->drawing);
+            QVERIFY2(added && added->renderer && added->renderer->isValid(), qPrintable(spec.first));
+        }
+
+        // Row 2: 2-phase separatory funnel, funnel stand + filter funnel, homogenizer, pH card, clamps/ring, flipped bio, 4-neck RBF
+        window->drawing->addApparatus("studio:separatory-funnel", {40, 315});
+        auto* v7Sep = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Sep && v7Sep->supportsLiquid());
+        v7Sep->setLiquid(0.75, QColor("#8CC8E8"), QColor("#F7E396"));
+
+        window->drawing->addApparatus("lab:funnel-stand", {180, 360});
+        window->drawing->addApparatus("studio:filter-funnel", {188, 322});
+        window->drawing->addApparatus("lab:glass-tissue-homogenizer", {425, 325});
+        window->drawing->addApparatus("lab:ph-test-paper-box-card", {535, 415});
+        window->drawing->addApparatus("lab:three-prong-clamp", {775, 335});
+        window->drawing->addApparatus("lab:bosshead-clamp", {825, 410});
+        window->drawing->addApparatus("lab:cork-flask-ring", {808, 505});
+
+        window->drawing->addApparatus("bio:glass-atomizer", {1015, 318});
+        auto* v7Atom = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Atom);
+        v7Atom->setScale(0.78);
+        v7Atom->setFlipped(true, false);
+
+        window->drawing->addApparatus("bio:hair-dryer", {1285, 318});
+        auto* v7Dryer = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Dryer);
+        v7Dryer->setScale(0.78);
+        v7Dryer->setFlipped(true, false);
+
+        window->drawing->addApparatus("studio:round-bottom-flask", {1585, 355});
+        auto* v7FourNeck = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7FourNeck && v7FourNeck->setNeckCount(4));
+
+        // Row 3 Left: 3-neck RBF + Liebig opposite-side condenser distillation rig
+        window->drawing->addApparatus("studio:round-bottom-flask", {70, 745});
+        auto* v7Flask = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Flask && v7Flask->setNeckCount(3));
+        window->drawing->addApparatus("lab:plain-distillation-head", {70, 595});
+        auto* v7Head = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(window->drawing->connectItems(v7Flask->id, "mouth-2", v7Head->id, "outlet"));
+        window->drawing->addApparatus("studio:liebig-condenser", {270, 640});
+        auto* v7Cond = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(window->drawing->connectItems(v7Head->id, "side", v7Cond->id, "inlet"));
+        window->drawing->addApparatus("lab:vacuum-receiver-adapter", {490, 745});
+        auto* v7Recv = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(window->drawing->connectItems(v7Cond->id, "outlet", v7Recv->id, "inlet"));
+        window->drawing->addApparatus("lab:ground-conical-flask", {500, 875});
+        auto* v7RecFlask = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(window->drawing->connectItems(v7Recv->id, "outlet", v7RecFlask->id, "mouth"));
+
+        // Row 3 Center-Right: Suction filtration rig (pump + hose + side-arm flask + rubber cone + Buchner funnel)
+        window->drawing->addApparatus("studio:conical-flask-with-side-arm", {760, 765});
+        auto* v7Suction = singleSelectedDrawingItem(window->drawing);
+        window->drawing->addApparatus("lab:buchner-rubber-cone", {760, 720});
+        auto* v7Cone = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Suction && v7Cone && window->drawing->connectItems(v7Cone->id, "plug", v7Suction->id, "mouth"));
+        window->drawing->addApparatus("bio:buchner-funnel", {760, 560});
+        auto* v7Buchner = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Buchner && window->drawing->connectItems(v7Buchner->id, "outlet", v7Cone->id, "mouth"));
+        window->drawing->addApparatus("lab:circulating-water-vacuum-pump", {985, 785});
+        auto* v7Pump = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Pump && window->drawing->connectItems(v7Suction->id, "outlet", v7Pump->id, "inlet-1",
+                                                         DrawingView::ConnectionMode::Hose));
+
+        // Row 3 Far-Right: Boiling water bath & labeled reagent bottle
+        window->drawing->addApparatus("lab:boiling-water-bath", {1310, 800});
+        auto* v7Boil = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Boil && v7Boil->supportsSteam());
+        window->drawing->addApparatus("lab:clear-reagent-bottle", {1605, 786});
+        auto* v7Bottle = singleSelectedDrawingItem(window->drawing);
+        QVERIFY(v7Bottle && v7Bottle->supportsLiquid());
+        v7Bottle->setLiquid(0.68, QColor("#F7E396"));
+        v7Bottle->setTextOverride("label", QStringLiteral("DNS 试剂"));
+
+        window->drawing->scene()->clearSelection();
+        window->drawing->scene()->setProperty("precise", false);
+        window->drawing->fitCanvas();
+        QTest::qWait(220);
+        const auto v7Svg = window->drawing->svgData();
+        QVERIFY(QSvgRenderer(v7Svg).isValid());
+        QVERIFY(!v7Svg.contains("<clipPath") && !v7Svg.contains("<image") &&
+                !v7Svg.contains("<linearGradient") && !v7Svg.contains("<radialGradient"));
+        const auto v7Upper = v7Svg.toUpper();
+        QVERIFY(!v7Upper.contains("#294454") && !v7Upper.contains("#258F89") && !v7Upper.contains("#0F172A"));
+        const QPixmap v7Shot = captureCurrentWindow(2);
+        QVERIFY(!v7Shot.isNull());
+        QVERIFY(v7Shot.save(QDir(screenshotDir).filePath("mixed-apparatus-canvas-v7.png")));
     }
 
     void cleanupTestCase() {

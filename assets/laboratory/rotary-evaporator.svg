@@ -10,7 +10,7 @@
   <rect x="22" y="182" width="106" height="60" rx="6" fill="#F3F4F6" stroke="#333333" stroke-width="2.6"/>
       <rect x="28" y="176" width="94" height="8" rx="2" fill="#E5E7EB" stroke="#333333" stroke-width="2.0"/>
       <rect x="36" y="194" width="50" height="24" rx="3" fill="#E6EEF2" stroke="#3A3E44" stroke-width="1.8"/>
-      <text x="61" y="209" font-size="9.5" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">45.0 °C</text>
+      <text x="61" y="209" data-field="display" data-max-width="44" font-size="9.5" font-family="Consolas, monospace" fill="#22252A" text-anchor="middle">45.0 °C</text>
       <circle cx="104" cy="206" r="8" fill="#E5E7EB" stroke="#333333" stroke-width="1.8"/>
       <line x1="104" y1="206" x2="108" y2="201" stroke="#3A3E44" stroke-width="2.0" stroke-linecap="round"/>
       <rect x="22" y="226" width="106" height="5" fill="#C8CDD3"/>
@@ -26,7 +26,7 @@
       <g transform="translate(148, 99) rotate(-35)">
         <rect x="-24" y="-17" width="48" height="34" rx="5" fill="#F3F4F6" stroke="#333333" stroke-width="2.4"/>
         <rect x="-18" y="-11" width="36" height="14" rx="2" fill="#E6EEF2"/>
-        <text x="0" y="-1.5" font-size="7.5" font-family="Consolas, monospace" fill="#2D6DA3" text-anchor="middle">120 rpm</text>
+        <text x="0" y="-1.5" data-field="display2" data-max-width="32" font-size="7.5" font-family="Consolas, monospace" fill="#2D6DA3" text-anchor="middle">120 rpm</text>
         <circle cx="-12" cy="9" r="3.5" fill="#3E74B4" stroke="#333333" stroke-width="1.2"/>
         <rect x="0" y="6" width="14" height="6" rx="1.5" fill="#3A3E44"/>
       </g>

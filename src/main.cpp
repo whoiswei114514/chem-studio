@@ -16,7 +16,12 @@ int main(int argc, char** argv) {
     app.setOrganizationName("ChemStudio");
     app.setApplicationVersion(CHEM_VERSION);
     app.setStyle("Fusion");
-    app.setFont(QFont("Microsoft YaHei UI", 10));
+    QFont appFont("Microsoft YaHei UI", 10);
+    if (QGuiApplication::platformName() == QLatin1String("offscreen")) {
+        appFont.setHintingPreference(QFont::PreferNoHinting);
+        appFont.setStyleStrategy(QFont::PreferAntialias);
+    }
+    app.setFont(appFont);
     const QDir bundle(QCoreApplication::applicationDirPath());
     if (bundle.exists("openbabel/data")) {
         const auto data = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
@@ -33,8 +38,29 @@ int main(int argc, char** argv) {
     }
     QLocale::setDefault(QLocale(QLocale::Chinese, QLocale::China));
     const QStringList args = app.arguments();
+    auto argValue = [&args](const QString& flag) -> QString {
+        const int idx = args.indexOf(flag);
+        return (idx >= 0 && idx + 1 < args.size()) ? args[idx + 1] : QString();
+    };
+    const QString openPath = argValue("--open");
+    const QString exportPngPath = argValue("--export-png");
+    const QString exportSvgPath = argValue("--export-svg");
+    bool okScale = false;
+    int exportScale = argValue("--scale").toInt(&okScale);
+    exportScale = okScale ? qBound(1, exportScale, 8) : 2;
+    const bool headlessExport = !exportPngPath.isEmpty() || !exportSvgPath.isEmpty();
     bool snapshot = args.contains("--screenshots");
-    chem::MainWindow window(snapshot);
+    chem::MainWindow window(snapshot || headlessExport);
+    if (headlessExport) {
+        if (!openPath.isEmpty() && !window.openProjectFile(openPath))
+            return 1;
+        bool ok = true;
+        if (!exportPngPath.isEmpty())
+            ok = ok && window.exportDrawingPng(exportPngPath, exportScale);
+        if (!exportSvgPath.isEmpty())
+            ok = ok && window.exportDrawingSvg(exportSvgPath);
+        return ok ? 0 : 1;
+    }
     const int sizeIndex = args.indexOf("--size");
     if (sizeIndex >= 0 && sizeIndex + 1 < args.size()) {
         const auto dimensions = args[sizeIndex + 1].split('x');
@@ -45,6 +71,8 @@ int main(int argc, char** argv) {
         window.resize(window.size().boundedTo(available).expandedTo(window.minimumSize()));
     }
     window.show();
+    if (!openPath.isEmpty())
+        window.openProjectFile(openPath);
     const int pageIndex = args.indexOf("--page");
     if (pageIndex >= 0 && pageIndex + 1 < args.size())
         window.showPage(qBound(0, args[pageIndex + 1].toInt(), 5));

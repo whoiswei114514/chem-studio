@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="84" height="200" viewBox="0 0 84 200">
 <title>滴瓶</title>
-<path d="M12 128 H72 V186 Q72 190 66 190 H18 Q12 190 12 186 Z" fill="#DCF0F7" stroke="none"/>
-  <line x1="12" y1="128" x2="72" y2="128" stroke="#7ECAE6" stroke-width="2.0"/>
+<g data-role="default-liquid">
+    <path d="M12 128 H72 V186 Q72 190 66 190 H18 Q12 190 12 186 Z" fill="#DCF0F7" stroke="none"/>
+    <line x1="12" y1="128" x2="72" y2="128" stroke="#7ECAE6" stroke-width="2.0"/>
+  </g>
   <path d="M31 12 L29 48 C15 62 12 78 12 96 V186 Q12 190 18 190 H66 Q72 190 72 186 V96 C72 78 69 62 55 48 L53 12" fill="none" stroke="#333333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <line x1="29" y1="48" x2="55" y2="48" stroke="#4A4F55" stroke-width="1.6"/>
 </svg>

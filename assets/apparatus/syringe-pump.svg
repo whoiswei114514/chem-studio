@@ -5,7 +5,7 @@
       <rect x="20" y="50" width="146" height="46" rx="3" fill="#E5E7EB" stroke="none"/>
       <rect x="26" y="58" width="70" height="24" rx="2.5" fill="#3A3E44" stroke="#333333" stroke-width="1.5"/>
       <rect x="29" y="61" width="64" height="18" rx="1.5" fill="#E6EEF2" stroke="none"/>
-      <text x="61" y="73" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="8.2" font-weight="700" text-anchor="middle">1.00 mL/h</text>
+      <text data-field="display" data-max-width="58" x="61" y="73" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="8.2" font-weight="700" text-anchor="middle">1.00 mL/h</text>
       <circle cx="114" cy="70" r="4" fill="#5F9A6E" stroke="#333333" stroke-width="1.2"/>
       <circle cx="130" cy="70" r="4" fill="#3E74B4" stroke="#333333" stroke-width="1.2"/>
       <circle cx="146" cy="70" r="4" fill="#E4A838" stroke="#333333" stroke-width="1.2"/>

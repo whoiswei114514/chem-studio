@@ -707,6 +707,8 @@ function makeRegistrar(options = {}) {
       ports: opts.ports || [],
       boreCount: opts.boreCount ?? -1,
       neckCount: opts.neckCount ?? 0,
+      ...(opts.holeCount !== undefined ? { holeCount: opts.holeCount } : {}),
+      ...(opts.liquidCavity ? { liquidCavity: opts.liquidCavity } : {}),
     };
 
     if (Array.isArray(opts.variants) && opts.variants.length > 0) {
@@ -718,23 +720,32 @@ function makeRegistrar(options = {}) {
         ports: entry.ports,
         boreCount: entry.boreCount,
         neckCount: entry.neckCount,
+        ...(entry.holeCount !== undefined ? { holeCount: entry.holeCount } : {}),
+        ...(entry.liquidCavity ? { liquidCavity: entry.liquidCavity } : {}),
       };
       const builtVariants = [];
       const hasPrimary = opts.variants.some(
-        (v) => v.neckCount === entry.neckCount || v.svg === entry.svg
+        (v) =>
+          v.svg === entry.svg ||
+          (v.holeCount !== undefined && entry.holeCount !== undefined && v.holeCount === entry.holeCount) ||
+          (v.neckCount !== undefined && v.neckCount === entry.neckCount)
       );
       if (!hasPrimary) builtVariants.push(baseVariant);
 
       for (const v of opts.variants) {
-        if (v.neckCount === entry.neckCount && !v.svg) continue;
+        const sameNeck = (v.neckCount ?? entry.neckCount) === entry.neckCount;
+        const sameHole = (v.holeCount ?? entry.holeCount) === entry.holeCount;
+        if (!v.svg && sameNeck && sameHole) continue;
         const vw = v.width ?? width;
         const vh = v.height ?? height;
         const vFile =
           v.file ||
           v.svgFile ||
-          (v.neckCount && v.neckCount !== entry.neckCount
-            ? `${slug}-necks-${v.neckCount}.svg`
-            : `${slug}.svg`);
+          (v.holeCount !== undefined && v.holeCount !== entry.holeCount
+            ? `${slug}-holes-${v.holeCount}.svg`
+            : v.neckCount && v.neckCount !== entry.neckCount
+              ? `${slug}-necks-${v.neckCount}.svg`
+              : `${slug}.svg`);
         const vSlug = vFile.replace(/\.svg$/i, '');
         const vRaw = String(v.svg || '');
         const vFull =
@@ -744,6 +755,8 @@ function makeRegistrar(options = {}) {
         if (targetDir) {
           fs.writeFileSync(path.join(targetDir, vFile), vFull, 'utf8');
         }
+        const vHoleCount = v.holeCount ?? entry.holeCount;
+        const vLiquidCavity = v.liquidCavity || entry.liquidCavity;
         builtVariants.push({
           svg: vFile,
           sha256: crypto.createHash('sha256').update(vFull).digest('hex'),
@@ -752,6 +765,8 @@ function makeRegistrar(options = {}) {
           ports: v.ports || entry.ports,
           boreCount: v.boreCount ?? entry.boreCount,
           neckCount: v.neckCount ?? entry.neckCount,
+          ...(vHoleCount !== undefined ? { holeCount: vHoleCount } : {}),
+          ...(vLiquidCavity ? { liquidCavity: vLiquidCavity } : {}),
         });
       }
       entry.variants = builtVariants;

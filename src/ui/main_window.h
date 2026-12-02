@@ -26,6 +26,9 @@ class MainWindow : public QMainWindow {
     explicit MainWindow(bool automated = false);
     void captureScreenshots(const QString& directory);
     void showPage(int index);
+    bool openProjectFile(const QString& path);
+    bool exportDrawingPng(const QString& path, int scale = 2);
+    bool exportDrawingSvg(const QString& path);
 
   protected:
     void closeEvent(QCloseEvent* event) override;

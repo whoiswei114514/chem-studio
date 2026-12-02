@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
+#include <QGuiApplication>
 #include <QInputDialog>
 #include <QFileDialog>
 #include <QFontMetricsF>
@@ -35,6 +36,10 @@
 #include <QFocusEvent>
 #include <QIcon>
 #include <QResizeEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QScopedValueRollback>
 #include <QSignalBlocker>
@@ -65,6 +70,889 @@ QImage rasterArtwork(QSvgRenderer* renderer, QSizeF size) {
     renderer->render(&painter, QRectF(QPointF(), size));
     painter.end();
     return image;
+}
+
+void svgArcTo(QPainterPath& path, QPointF p1, double rx, double ry, double angleDeg, bool largeArc, bool sweep, QPointF p2) {
+    if (QLineF(p1, p2).length() < 1e-6)
+        return;
+    if (rx == 0.0 || ry == 0.0) {
+        path.lineTo(p2);
+        return;
+    }
+    rx = std::abs(rx);
+    ry = std::abs(ry);
+    constexpr double pi = 3.14159265358979323846;
+    const double phi = angleDeg * pi / 180.0;
+    const double cphi = std::cos(phi);
+    const double sphi = std::sin(phi);
+    const double dx2 = (p1.x() - p2.x()) * 0.5;
+    const double dy2 = (p1.y() - p2.y()) * 0.5;
+    const double x1p = cphi * dx2 + sphi * dy2;
+    const double y1p = -sphi * dx2 + cphi * dy2;
+    double rx2 = rx * rx;
+    double ry2 = ry * ry;
+    const double x1p2 = x1p * x1p;
+    const double y1p2 = y1p * y1p;
+    const double lambda = x1p2 / rx2 + y1p2 / ry2;
+    if (lambda > 1.0) {
+        const double scale = std::sqrt(lambda);
+        rx *= scale;
+        ry *= scale;
+        rx2 = rx * rx;
+        ry2 = ry * ry;
+    }
+    const double num = std::max(0.0, rx2 * ry2 - rx2 * y1p2 - ry2 * x1p2);
+    const double den = rx2 * y1p2 + ry2 * x1p2;
+    const double coef = (den > 1e-12 ? std::sqrt(num / den) : 0.0) * (largeArc == sweep ? -1.0 : 1.0);
+    const double cxp = coef * (rx * y1p / ry);
+    const double cyp = coef * (-ry * x1p / rx);
+    const double cx = cphi * cxp - sphi * cyp + (p1.x() + p2.x()) * 0.5;
+    const double cy = sphi * cxp + cphi * cyp + (p1.y() + p2.y()) * 0.5;
+    auto vecAngle = [](double ux, double uy, double vx, double vy) {
+        const double dot = ux * vx + uy * vy;
+        const double len = std::sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy));
+        if (len < 1e-12)
+            return 0.0;
+        double ang = std::acos(qBound(-1.0, dot / len, 1.0));
+        if (ux * vy - uy * vx < 0.0)
+            ang = -ang;
+        return ang;
+    };
+    const double ux = (x1p - cxp) / rx;
+    const double uy = (y1p - cyp) / ry;
+    const double theta1 = vecAngle(1.0, 0.0, ux, uy);
+    double dtheta = vecAngle(ux, uy, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+    if (!sweep && dtheta > 0.0)
+        dtheta -= 2.0 * pi;
+    if (sweep && dtheta < 0.0)
+        dtheta += 2.0 * pi;
+    const int segs = std::max(1, int(std::ceil(std::abs(dtheta) / (pi * 0.5))));
+    const double delta = dtheta / segs;
+    for (int k = 0; k < segs; ++k) {
+        const double t1 = theta1 + k * delta;
+        const double t2 = t1 + delta;
+        const double alpha = (4.0 / 3.0) * std::tan((t2 - t1) * 0.25);
+        const double c1 = std::cos(t1), s1 = std::sin(t1);
+        const double c2 = std::cos(t2), s2 = std::sin(t2);
+        auto pt = [&](double x, double y) -> QPointF {
+            const double px = x * rx;
+            const double py = y * ry;
+            return {cphi * px - sphi * py + cx, sphi * px + cphi * py + cy};
+        };
+        path.cubicTo(pt(c1 - alpha * s1, s1 + alpha * c1),
+                     pt(c2 + alpha * s2, s2 - alpha * c2),
+                     pt(c2, s2));
+    }
+}
+
+QPainterPath parseSvgPath(const QString& d) {
+    QPainterPath path;
+    path.setFillRule(Qt::WindingFill);
+    const int n = d.size();
+    int idx = 0;
+    auto skipSep = [&]() {
+        while (idx < n && (d[idx].isSpace() || d[idx] == ','))
+            ++idx;
+    };
+    auto hasNum = [&]() -> bool {
+        skipSep();
+        if (idx >= n)
+            return false;
+        const QChar c = d[idx];
+        return c.isDigit() || c == '+' || c == '-' || c == '.';
+    };
+    auto readNum = [&](bool* ok = nullptr) -> double {
+        skipSep();
+        const int start = idx;
+        if (idx < n && (d[idx] == '+' || d[idx] == '-'))
+            ++idx;
+        while (idx < n && d[idx].isDigit())
+            ++idx;
+        if (idx < n && d[idx] == '.') {
+            ++idx;
+            while (idx < n && d[idx].isDigit())
+                ++idx;
+        }
+        if (idx < n && (d[idx] == 'e' || d[idx] == 'E')) {
+            int expPos = idx + 1;
+            if (expPos < n && (d[expPos] == '+' || d[expPos] == '-'))
+                ++expPos;
+            int digStart = expPos;
+            while (expPos < n && d[expPos].isDigit())
+                ++expPos;
+            if (expPos > digStart)
+                idx = expPos;
+        }
+        if (idx == start) {
+            if (ok) *ok = false;
+            return 0.0;
+        }
+        return d.mid(start, idx - start).toDouble(ok);
+    };
+    auto readFlag = [&](bool* ok = nullptr) -> bool {
+        skipSep();
+        if (idx < n && (d[idx] == '0' || d[idx] == '1')) {
+            const bool v = d[idx] == '1';
+            ++idx;
+            if (ok) *ok = true;
+            return v;
+        }
+        if (ok) *ok = false;
+        return false;
+    };
+
+    QPointF curr(0, 0), subStart(0, 0), lastCtrl(0, 0);
+    QChar cmd, prevCmd;
+    while (idx < n) {
+        skipSep();
+        if (idx >= n)
+            break;
+        if (d[idx].isLetter()) {
+            cmd = d[idx++];
+        } else if (cmd.isNull()) {
+            break;
+        }
+        const bool rel = cmd.isLower();
+        const QChar up = cmd.toUpper();
+        if (up == 'Z') {
+            path.closeSubpath();
+            curr = subStart;
+            lastCtrl = curr;
+            prevCmd = cmd;
+            cmd = QChar();
+            continue;
+        }
+        bool firstInSeq = true;
+        while (hasNum()) {
+            bool ok = true;
+            if (up == 'M') {
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                QPointF p = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                if (firstInSeq) {
+                    path.moveTo(p);
+                    subStart = p;
+                    cmd = rel ? 'l' : 'L';
+                    firstInSeq = false;
+                } else {
+                    path.lineTo(p);
+                }
+                curr = p;
+                lastCtrl = curr;
+            } else if (up == 'L') {
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                curr = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                path.lineTo(curr);
+                lastCtrl = curr;
+            } else if (up == 'H') {
+                double x = readNum(&ok);
+                if (!ok) break;
+                curr.setX(rel ? curr.x() + x : x);
+                path.lineTo(curr);
+                lastCtrl = curr;
+            } else if (up == 'V') {
+                double y = readNum(&ok);
+                if (!ok) break;
+                curr.setY(rel ? curr.y() + y : y);
+                path.lineTo(curr);
+                lastCtrl = curr;
+            } else if (up == 'C') {
+                double x1 = readNum(&ok), y1 = readNum(&ok);
+                double x2 = readNum(&ok), y2 = readNum(&ok);
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                QPointF c1 = rel ? curr + QPointF(x1, y1) : QPointF(x1, y1);
+                QPointF c2 = rel ? curr + QPointF(x2, y2) : QPointF(x2, y2);
+                QPointF p = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                path.cubicTo(c1, c2, p);
+                lastCtrl = c2;
+                curr = p;
+            } else if (up == 'S') {
+                double x2 = readNum(&ok), y2 = readNum(&ok);
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                QPointF c1 = (prevCmd == 'C' || prevCmd == 'c' || prevCmd == 'S' || prevCmd == 's')
+                                 ? curr + (curr - lastCtrl)
+                                 : curr;
+                QPointF c2 = rel ? curr + QPointF(x2, y2) : QPointF(x2, y2);
+                QPointF p = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                path.cubicTo(c1, c2, p);
+                lastCtrl = c2;
+                curr = p;
+            } else if (up == 'Q') {
+                double x1 = readNum(&ok), y1 = readNum(&ok);
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                QPointF c = rel ? curr + QPointF(x1, y1) : QPointF(x1, y1);
+                QPointF p = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                path.quadTo(c, p);
+                lastCtrl = c;
+                curr = p;
+            } else if (up == 'T') {
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                QPointF c = (prevCmd == 'Q' || prevCmd == 'q' || prevCmd == 'T' || prevCmd == 't')
+                                ? curr + (curr - lastCtrl)
+                                : curr;
+                QPointF p = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                path.quadTo(c, p);
+                lastCtrl = c;
+                curr = p;
+            } else if (up == 'A') {
+                double rx = readNum(&ok), ry = readNum(&ok), rot = readNum(&ok);
+                bool largeArc = readFlag(&ok), sweep = readFlag(&ok);
+                double x = readNum(&ok), y = readNum(&ok);
+                if (!ok) break;
+                QPointF p = rel ? curr + QPointF(x, y) : QPointF(x, y);
+                svgArcTo(path, curr, rx, ry, rot, largeArc, sweep, p);
+                curr = p;
+                lastCtrl = curr;
+            } else {
+                break;
+            }
+            prevCmd = up;
+        }
+    }
+    return path;
+}
+
+struct VesselCavity {
+    QPainterPath path;
+    double yTop = 0;
+    double yBottom = 0;
+    bool valid() const { return !path.isEmpty() && yBottom > yTop; }
+};
+
+QString normalizeVesselId(const QString& kind) {
+    if (kind.startsWith(QLatin1String("studio:")))
+        return kind.mid(7);
+    if (kind == QLatin1String("flask"))
+        return QStringLiteral("conical-flask");
+    if (kind == QLatin1String("round-flask"))
+        return QStringLiteral("round-bottom-flask");
+    if (kind == QLatin1String("volumetric"))
+        return QStringLiteral("volumetric-flask");
+    return kind;
+}
+
+VesselCavity vesselLiquidCavity(const DrawingItem& item) {
+    if (!item.cavityPath.isEmpty() && item.cavityYBottom > item.cavityYTop) {
+        VesselCavity custom;
+        custom.path = parseSvgPath(item.cavityPath);
+        custom.path.closeSubpath();
+        custom.path.setFillRule(Qt::WindingFill);
+        custom.yTop = item.cavityYTop;
+        custom.yBottom = item.cavityYBottom;
+        return custom;
+    }
+    const QString bare = normalizeVesselId(item.kind);
+    auto makeFromPath = [&](double refW, double refH, const QString& d, double yTop, double yBottom) {
+        VesselCavity vc;
+        vc.path = parseSvgPath(d);
+        vc.path.closeSubpath();
+        vc.path.setFillRule(Qt::WindingFill);
+        if (item.size.isValid() && refW > 0 && refH > 0 &&
+            (std::abs(item.size.width() - refW) > 0.5 || std::abs(item.size.height() - refH) > 0.5)) {
+            const double sx = item.size.width() / refW;
+            const double sy = item.size.height() / refH;
+            vc.path = QTransform::fromScale(sx, sy).map(vc.path);
+            vc.yTop = yTop * sy;
+            vc.yBottom = yBottom * sy;
+        } else {
+            vc.yTop = yTop;
+            vc.yBottom = yBottom;
+        }
+        return vc;
+    };
+    struct CavityDef {
+        const char* id;
+        double w, h, yTop, yBottom;
+        const char* d;
+    };
+    static const CavityDef defs[] = {
+        {"beaker", 150, 172, 34, 161.5, "M25.5 24 V152 Q25.5 161.5 36 161.5 H122 Q132.5 161.5 132.5 152 V24 Z"},
+        {"displacement-beaker", 160, 172, 58, 161.5, "M25.5 56 H129.5 V151 Q129.5 161.5 119 161.5 H36 Q25.5 161.5 25.5 151 Z"},
+        {"eureka", 160, 172, 66, 161.5, "M18.5 64 H111.5 V153 Q111.5 161.5 103 161.5 H27 Q18.5 161.5 18.5 153 Z"},
+        {"conical-flask", 140, 206, 64, 191.5, "M57.5 30 V56 L16.5 176 Q13 191.5 29 191.5 H111 Q127 191.5 123.5 176 L82.5 56 V30 Z"},
+        {"conical-flask-with-side-arm", 130, 206, 64, 191.5, "M50.5 30 V56 L13.5 176 Q10.5 191.5 26 191.5 H100 Q115.5 191.5 112.5 176 L75.5 56 V30 Z"},
+        {"volumetric-flask", 108, 244, 72, 231.5, "M46.5 40 V122 L14.5 182 Q7 201 12.5 217 Q18 231.5 33 231.5 H75 Q90 231.5 95.5 217 Q101 201 93.5 182 L61.5 122 V40 Z"},
+        {"test-tube", 48, 200, 36, 178.5, "M13.5 24 V168 A10.5 10.5 0 0 0 34.5 168 V24 Z"},
+        {"test-tube-with-side-arm", 76, 200, 58, 178.5, "M13.5 54 V168 A10.5 10.5 0 0 0 34.5 168 V54 Z"},
+        {"separatory-funnel", 106, 236, 42, 168, "M44.5 34 C9.5 50 13 88 47.5 168 H58.5 C93 88 96.5 50 61.5 34 Z"},
+        {"dropping-funnel", 92, 236, 48, 152, "M37.5 34 Q20.5 44 20.5 54 V134 Q20.5 144 41.5 152 H50.5 Q71.5 144 71.5 134 V54 Q71.5 44 54.5 34 Z"},
+        {"cylinder", 64, 250, 30, 215.5, "M18.5 24 V215.5 H45.5 V24 Z"},
+        {"burette", 46, 310, 30, 254, "M15 24 V246 L20.5 255 H25.5 L31 246 V24 Z"},
+        {"reagent-bottle", 112, 196, 64, 181.5, "M43.5 54 Q14.5 56 14.5 72 V181.5 H97.5 V72 Q97.5 56 68.5 54 Z"},
+        {"bottle", 84, 206, 58, 191, "M34.5 34 Q16.5 48 16.5 72 V185 Q24 196 36 189 Q42 196 48 189 Q60 196 67.5 185 V72 Q67.5 48 49.5 34 Z"},
+        {"wash-bottle", 120, 204, 82, 191.5, "M58.5 66 Q38.5 74 38.5 92 V182 Q38.5 191.5 48 191.5 H96 Q105.5 191.5 105.5 182 V92 Q105.5 74 85.5 66 Z"},
+        {"pipette-bottle", 84, 200, 68, 188, "M31.5 48 C17.5 62 14.5 78 14.5 96 V185.5 Q14.5 188 20 188 H64 Q69.5 188 69.5 185.5 V96 C69.5 78 66.5 62 52.5 48 Z"},
+        {"pycnometer", 100, 200, 94, 187.5, "M41.5 92 L14.5 142 Q9 172 26 187.5 H74 Q91 172 85.5 142 L58.5 92 Z"},
+        {"tank", 160, 154, 28, 141.5, "M18.5 22 V141.5 H141.5 V22 Z"},
+        {"tlc-chamber", 150, 176, 36, 162.5, "M21.5 30 V158 Q21.5 162.5 26 162.5 H124 Q128.5 162.5 128.5 158 V30 Z"},
+        {"water-bath", 210, 88, 20, 73.5, "M18.5 18 V73.5 H149.5 V18 Z"},
+        {"lab:ground-conical-flask", 114, 168, 52, 162.5, "M49 36 V44 L10.5 142 Q7 154 12 159.5 Q16.5 162.5 24 162.5 H90 Q97.5 162.5 102 159.5 Q107 154 103.5 142 L65 44 V36 Z"},
+        {"lab:pear-shaped-flask", 104, 160, 48, 153.5, "M44.5 34 V42 C44.5 54 8.5 76 8.5 108 C8.5 136 34 153.5 52 153.5 C70 153.5 95.5 136 95.5 108 C95.5 76 59.5 54 59.5 42 V34 Z"},
+        {"lab:kjeldahl-flask", 104, 224, 114, 217.5, "M44.5 90 V112 C44.5 126 10.5 142 10.5 174 C10.5 200 29 217.5 52 217.5 C75 217.5 93.5 200 93.5 174 C93.5 142 59.5 126 59.5 112 V90 Z"},
+        {"lab:clear-reagent-bottle", 94, 168, 46, 162.5, "M37 36 L7.5 66 Q5.5 69 5.5 74 V156 Q5.5 162.5 12 162.5 H82 Q88.5 162.5 88.5 156 V74 Q88.5 69 86.5 66 L57 36 Z"},
+        {"lab:amber-reagent-bottle", 94, 168, 46, 162.5, "M37 36 L7.5 66 Q5.5 69 5.5 74 V156 Q5.5 162.5 12 162.5 H82 Q88.5 162.5 88.5 156 V74 Q88.5 69 86.5 66 L57 36 Z"},
+        {"lab:nessler-tube", 52, 228, 36, 222, "M18 30 V217.5 Q18 222 22.5 222 H29.5 Q34 222 34 217.5 V30 Z"},
+        {"lab:acid-burette", 40, 340, 20, 273, "M16 16 V273 H24 V16 Z"},
+        {"lab:alkaline-burette", 40, 340, 20, 271, "M16 16 V271 H24 V16 Z"},
+        {"bio:online-cuvette", 56, 146, 24, 122, "M19 20 V122 H37 V20 Z"},
+        {"bio:online-microtube", 74, 124, 34, 112, "M25 29 V68 L33 106 Q37 113 41 106 L49 68 V29 Z"},
+        {"bio:graduated-centrifuge-tube", 84, 244, 42, 230, "M28 34 V174 L36 218 Q42 230 48 218 L56 174 V34 Z"},
+        {"bio:cell-culture-flask", 170, 190, 84, 173.5, "M73 48 L84 68 L42.5 94 V168 Q42.5 173.5 51 173.5 H121 Q129.5 173.5 129.5 168 V88 L106 62 L94 42 Z"},
+        {"bio:fermenter-bioreactor", 260, 280, 54, 167, "M55 48 V154 Q55 167 98 167 Q141 167 141 154 V48 Z"},
+    };
+    for (const auto& def : defs) {
+        if (bare == QLatin1String(def.id))
+            return makeFromPath(def.w, def.h, QString::fromLatin1(def.d), def.yTop, def.yBottom);
+    }
+    auto makeEllipseCavity = [&](double refW, double refH, QPointF center, double r, double yTop, double yBottom, double clipBottom = -1) {
+        VesselCavity vc;
+        vc.path.setFillRule(Qt::WindingFill);
+        vc.path.addEllipse(center, r, r);
+        if (clipBottom > 0) {
+            QPainterPath clip;
+            clip.addRect(QRectF(0, 0, refW, clipBottom));
+            vc.path = vc.path.intersected(clip);
+        }
+        if (item.size.isValid() && refW > 0 && refH > 0 &&
+            (std::abs(item.size.width() - refW) > 0.5 || std::abs(item.size.height() - refH) > 0.5)) {
+            const double sx = item.size.width() / refW;
+            const double sy = item.size.height() / refH;
+            vc.path = QTransform::fromScale(sx, sy).map(vc.path);
+            vc.yTop = yTop * sy;
+            vc.yBottom = yBottom * sy;
+        } else {
+            vc.yTop = yTop;
+            vc.yBottom = yBottom;
+        }
+        return vc;
+    };
+    if (bare == QLatin1String("round-bottom-flask"))
+        return makeEllipseCavity(160, 184, {80, 112}, 65.5, 52, 177.5);
+    if (bare == QLatin1String("boiling-flask"))
+        return makeEllipseCavity(150, 214, {75, 144}, 59.5, 88, 199.5, 199.5);
+    if (bare == QLatin1String("distillation-flask"))
+        return makeEllipseCavity(150, 214, {62, 154}, 51.5, 106, 205.5);
+    if (bare == QLatin1String("schlenk-flask"))
+        return makeEllipseCavity(154, 190, {60, 130.5}, 51.5, 82, 182);
+
+    if (bare == QLatin1String("lab:graduated-test-tube") ||
+        bare == QLatin1String("lab:stoppered-graduated-tube") ||
+        bare == QLatin1String("lab:covered-chromatography-jar") ||
+        bare == QLatin1String("lab:boiling-water-bath") ||
+        bare == QLatin1String("lab:silicone-oil-bath")) {
+        const double w = item.size.width() > 0 ? item.size.width() : 60.0;
+        const double h = item.size.height() > 0 ? item.size.height() : 160.0;
+        VesselCavity vc;
+        vc.path.addRoundedRect(QRectF(w * 0.22, h * 0.16, w * 0.56, h * 0.76), 6, 6);
+        vc.yTop = h * 0.20;
+        vc.yBottom = h * 0.90;
+        return vc;
+    }
+    return {};
+}
+
+QVector<QPair<double, double>> horizontalSliceSpans(const QPainterPath& cavity, double y) {
+    QVector<double> xs;
+    const auto polys = cavity.toSubpathPolygons(QTransform::fromScale(4.0, 4.0));
+    const double sy = y * 4.0;
+    for (const auto& poly : polys) {
+        if (poly.size() < 2)
+            continue;
+        for (int i = 0; i < poly.size(); ++i) {
+            const QPointF p1 = poly[i];
+            const QPointF p2 = poly[(i + 1) % poly.size()];
+            if ((p1.y() <= sy && p2.y() > sy) || (p2.y() <= sy && p1.y() > sy)) {
+                const double t = (sy - p1.y()) / (p2.y() - p1.y());
+                xs.append((p1.x() + t * (p2.x() - p1.x())) * 0.25);
+            }
+        }
+    }
+    std::sort(xs.begin(), xs.end());
+    QVector<QPair<double, double>> spans;
+    for (int i = 0; i + 1 < xs.size(); i += 2) {
+        if (xs[i + 1] - xs[i] > 1.0)
+            spans.append({xs[i], xs[i + 1]});
+    }
+    return spans;
+}
+
+QString painterPathToSvgD(const QPainterPath& path) {
+    QString d;
+    bool openSub = false;
+    auto fmt = [](double v) { return QString::number(v, 'f', 2); };
+    for (int i = 0; i < path.elementCount(); ++i) {
+        const auto el = path.elementAt(i);
+        if (el.type == QPainterPath::MoveToElement) {
+            if (openSub)
+                d += QLatin1String("Z ");
+            d += QStringLiteral("M%1 %2 ").arg(fmt(el.x), fmt(el.y));
+            openSub = true;
+        } else if (el.type == QPainterPath::LineToElement) {
+            d += QStringLiteral("L%1 %2 ").arg(fmt(el.x), fmt(el.y));
+        } else if (el.type == QPainterPath::CurveToElement && i + 2 < path.elementCount()) {
+            const auto c2 = path.elementAt(i + 1);
+            const auto end = path.elementAt(i + 2);
+            d += QStringLiteral("C%1 %2 %3 %4 %5 %6 ")
+                     .arg(fmt(el.x), fmt(el.y), fmt(c2.x), fmt(c2.y), fmt(end.x), fmt(end.y));
+            i += 2;
+        }
+    }
+    if (openSub)
+        d += QLatin1Char('Z');
+    return d.trimmed();
+}
+
+struct SvgTextField {
+    QString field;
+    QString defaultText;
+    QDomElement element;
+};
+
+bool looksLikeNumericReadout(const QDomElement& el) {
+    const QString text = el.text().trimmed();
+    if (text.isEmpty())
+        return false;
+    const QString fill = el.attribute(QStringLiteral("fill")).trimmed().toUpper();
+    if (fill == QLatin1String("#8C929A") || fill == QLatin1String("#FFFFFF"))
+        return false;
+    static const QRegularExpression reDigit(QStringLiteral("[0-9]"));
+    if (!reDigit.match(text).hasMatch())
+        return false;
+    if (text.size() <= 4 && (text == QLatin1String("100") || text == QLatin1String("0")))
+        return false;
+    return true;
+}
+
+QVector<SvgTextField> collectTextFields(const QDomDocument& doc) {
+    QVector<QDomElement> textElems;
+    auto walk = [&](auto& self, const QDomElement& el) -> void {
+        if (el.tagName() == QLatin1String("text"))
+            textElems.append(el);
+        for (QDomNode ch = el.firstChild(); !ch.isNull(); ch = ch.nextSibling())
+            if (ch.isElement())
+                self(self, ch.toElement());
+    };
+    if (!doc.documentElement().isNull())
+        walk(walk, doc.documentElement());
+
+    QVector<SvgTextField> fields;
+    auto hasField = [&](const QString& key) {
+        return std::any_of(fields.cbegin(), fields.cend(),
+                           [&](const auto& f) { return f.field == key; });
+    };
+    for (const auto& el : textElems) {
+        const QString f = el.attribute(QStringLiteral("data-field")).trimmed();
+        if (!f.isEmpty() && !hasField(f))
+            fields.append({f, el.text(), el});
+    }
+    if (!hasField(QStringLiteral("display"))) {
+        QVector<QDomElement> numericCandidates;
+        for (const auto& el : textElems) {
+            if (el.attribute(QStringLiteral("data-field")).trimmed().isEmpty() && looksLikeNumericReadout(el))
+                numericCandidates.append(el);
+        }
+        std::stable_sort(numericCandidates.begin(), numericCandidates.end(),
+                         [](const QDomElement& a, const QDomElement& b) {
+            const bool aMain = a.attribute(QStringLiteral("fill")).trimmed().toUpper() == QLatin1String("#22252A");
+            const bool bMain = b.attribute(QStringLiteral("fill")).trimmed().toUpper() == QLatin1String("#22252A");
+            if (aMain != bMain)
+                return aMain;
+            return a.attribute(QStringLiteral("font-size"), QStringLiteral("10")).toDouble() >
+                   b.attribute(QStringLiteral("font-size"), QStringLiteral("10")).toDouble();
+        });
+        if (!numericCandidates.isEmpty())
+            fields.append({QStringLiteral("display"), numericCandidates.front().text(), numericCandidates.front()});
+        if (numericCandidates.size() > 1 && !hasField(QStringLiteral("display2")))
+            fields.append({QStringLiteral("display2"), numericCandidates[1].text(), numericCandidates[1]});
+    }
+    return fields;
+}
+
+double maxAllowedTextWidth(const QDomDocument& doc, const QDomElement& textEl, QSizeF itemSize,
+                           const QString& origText, double origSize) {
+    const double explicitMax = textEl.attribute(QStringLiteral("data-max-width")).toDouble();
+    if (explicitMax > 0.0)
+        return explicitMax;
+    const double tx = textEl.attribute(QStringLiteral("x")).toDouble();
+    const double ty = textEl.attribute(QStringLiteral("y")).toDouble();
+    const QString anchor = textEl.attribute(QStringLiteral("text-anchor"), QStringLiteral("start")).trimmed();
+    const QPointF probe(tx, ty - origSize * 0.3);
+    double bestW = 0.0;
+    const auto rects = doc.elementsByTagName(QStringLiteral("rect"));
+    for (int i = 0; i < rects.count(); ++i) {
+        const auto r = rects.at(i).toElement();
+        const double rx = r.attribute(QStringLiteral("x")).toDouble();
+        const double ry = r.attribute(QStringLiteral("y")).toDouble();
+        const double rw = r.attribute(QStringLiteral("width")).toDouble();
+        const double rh = r.attribute(QStringLiteral("height")).toDouble();
+        if (rw < 12.0 || rh < 8.0)
+            continue;
+        if (itemSize.isValid() && rw >= itemSize.width() * 0.90)
+            continue;
+        if (QRectF(rx, ry, rw, rh).contains(probe)) {
+            double avail = rw - 4.0;
+            if (anchor == QLatin1String("start"))
+                avail = (rx + rw) - tx - 2.0;
+            else if (anchor == QLatin1String("end"))
+                avail = tx - rx - 2.0;
+            else if (anchor == QLatin1String("middle"))
+                avail = 2.0 * qMin(tx - rx, (rx + rw) - tx) - 4.0;
+            if (avail > 6.0 && (bestW <= 0.0 || avail < bestW))
+                bestW = avail;
+        }
+    }
+    if (bestW > 0.0)
+        return bestW;
+    QFont probeFont(QStringLiteral("Microsoft YaHei UI"));
+    probeFont.setPixelSize(qMax(10, qRound(origSize * 10.0)));
+    const double origAdvance = QFontMetricsF(probeFont).horizontalAdvance(origText) * 0.1;
+    return qMax(origAdvance * 1.05, origSize * 3.5);
+}
+
+bool isDefaultLiquidFillEl(const QDomElement& el) {
+    const QString tag = el.tagName();
+    if (tag != QLatin1String("path") && tag != QLatin1String("rect") &&
+        tag != QLatin1String("polygon") && tag != QLatin1String("circle") && tag != QLatin1String("ellipse"))
+        return false;
+    return el.attribute(QStringLiteral("fill")).trimmed().toUpper() == QLatin1String("#DCF0F7");
+}
+
+bool isDefaultMeniscusEl(const QDomElement& el, bool immediatelyAfterFill) {
+    const QString tag = el.tagName();
+    if (tag != QLatin1String("path") && tag != QLatin1String("line"))
+        return false;
+    const QString fill = el.attribute(QStringLiteral("fill")).trimmed().toLower();
+    if (!fill.isEmpty() && fill != QLatin1String("none"))
+        return false;
+    const QString stroke = el.attribute(QStringLiteral("stroke")).trimmed().toUpper();
+    if (stroke == QLatin1String("#7ECAE6"))
+        return true;
+    if (immediatelyAfterFill &&
+        (stroke == QLatin1String("#3A3E44") || stroke == QLatin1String("#4A4F55") ||
+         stroke == QLatin1String("#8C929A"))) {
+        const double sw = el.attribute(QStringLiteral("stroke-width"), QStringLiteral("1.5")).toDouble();
+        return sw <= 1.9;
+    }
+    return false;
+}
+
+QByteArray rebuiltSvgArtwork(const DrawingItem& item) {
+    if (item.baseArtwork.isEmpty())
+        return item.artwork;
+    const auto cavity = vesselLiquidCavity(item);
+    const bool applyDynamicLiquid = item.liquidLevel >= 0.0 && cavity.valid();
+    const bool flipTexts = (item.flipX || item.flipY) && item.baseArtwork.contains("<text");
+    if (!applyDynamicLiquid && item.textOverrides.isEmpty() && !item.steamEnabled && !flipTexts &&
+        !item.baseArtwork.contains("data-role=\"steam\"") && !item.baseArtwork.contains("data-role='steam'"))
+        return item.baseArtwork;
+
+    QDomDocument doc;
+    if (!doc.setContent(item.baseArtwork))
+        return item.baseArtwork;
+    QDomElement root = doc.documentElement();
+
+    // 1. Dynamic Liquid
+    if (applyDynamicLiquid) {
+        QDomElement anchorParent = root;
+        QDomElement anchorBefore;
+        bool foundAnchor = false;
+        auto scanAndStrip = [&](auto& self, QDomElement parent) -> void {
+            QVector<QDomElement> children;
+            for (QDomNode ch = parent.firstChild(); !ch.isNull(); ch = ch.nextSibling())
+                if (ch.isElement())
+                    children.append(ch.toElement());
+            bool prevWasLiquid = false;
+            for (int i = 0; i < children.size(); ++i) {
+                QDomElement el = children[i];
+                const QString role = el.attribute(QStringLiteral("data-role"));
+                if (role == QLatin1String("default-liquid") || role == QLatin1String("dynamic-liquid")) {
+                    if (!foundAnchor) {
+                        anchorParent = parent;
+                        anchorBefore = (i + 1 < children.size()) ? children[i + 1] : QDomElement();
+                        foundAnchor = true;
+                    }
+                    parent.removeChild(el);
+                    prevWasLiquid = false;
+                    continue;
+                }
+                if (isDefaultLiquidFillEl(el)) {
+                    if (!foundAnchor) {
+                        anchorParent = parent;
+                        anchorBefore = (i + 1 < children.size()) ? children[i + 1] : QDomElement();
+                        foundAnchor = true;
+                    }
+                    parent.removeChild(el);
+                    prevWasLiquid = true;
+                    continue;
+                }
+                if (isDefaultMeniscusEl(el, prevWasLiquid)) {
+                    if (anchorBefore == el)
+                        anchorBefore = (i + 1 < children.size()) ? children[i + 1] : QDomElement();
+                    parent.removeChild(el);
+                    prevWasLiquid = false;
+                    continue;
+                }
+                prevWasLiquid = false;
+                if (el.tagName() == QLatin1String("g"))
+                    self(self, el);
+            }
+        };
+        scanAndStrip(scanAndStrip, root);
+
+        if (!foundAnchor) {
+            auto findOutline = [&](auto& self, QDomElement parent) -> bool {
+                for (QDomNode ch = parent.firstChild(); !ch.isNull(); ch = ch.nextSibling()) {
+                    if (!ch.isElement()) continue;
+                    QDomElement el = ch.toElement();
+                    const QString tag = el.tagName();
+                    if (tag == QLatin1String("title") || tag == QLatin1String("defs"))
+                        continue;
+                    if (el.attribute(QStringLiteral("stroke")).trimmed().toUpper() == QLatin1String("#333333")) {
+                        anchorParent = parent;
+                        anchorBefore = el;
+                        return true;
+                    }
+                    if (tag == QLatin1String("g") && self(self, el))
+                        return true;
+                }
+                return false;
+            };
+            findOutline(findOutline, root);
+        }
+
+        const double lvl = qBound(0.0, item.liquidLevel, 1.0);
+        QDomElement liqGroup = doc.createElement(QStringLiteral("g"));
+        liqGroup.setAttribute(QStringLiteral("data-role"), QStringLiteral("dynamic-liquid"));
+        if (lvl > 0.001) {
+            const double fillY = cavity.yBottom - lvl * (cavity.yBottom - cavity.yTop);
+            const QRectF cb = cavity.path.boundingRect();
+            const QColor baseColor = item.liquidColor.isValid() ? item.liquidColor : QColor(QStringLiteral("#DCF0F7"));
+            auto meniscusColor = [](const QColor& c) {
+                if (c.name().compare(QLatin1String("#DCF0F7"), Qt::CaseInsensitive) == 0 ||
+                    (c.lightnessF() > 0.85 && c.hueF() >= 0.45 && c.hueF() <= 0.65))
+                    return QStringLiteral("#7ECAE6");
+                return c.darker(135).name();
+            };
+            auto appendBand = [&](double yHi, double yLo, const QColor& col) {
+                QPainterPath band;
+                band.addRect(QRectF(cb.left() - 10.0, yHi, cb.width() + 20.0, yLo - yHi));
+                const QPainterPath filled = cavity.path.intersected(band);
+                const QString dStr = painterPathToSvgD(filled);
+                if (!dStr.isEmpty()) {
+                    QDomElement p = doc.createElement(QStringLiteral("path"));
+                    p.setAttribute(QStringLiteral("d"), dStr);
+                    p.setAttribute(QStringLiteral("fill"), col.name());
+                    p.setAttribute(QStringLiteral("fill-rule"), QStringLiteral("evenodd"));
+                    p.setAttribute(QStringLiteral("stroke"), QStringLiteral("none"));
+                    liqGroup.appendChild(p);
+                }
+                const double probeY = qBound(cavity.yTop + 0.1, yHi, cavity.yBottom - 0.1);
+                for (const auto& span : horizontalSliceSpans(cavity.path, probeY)) {
+                    QDomElement line = doc.createElement(QStringLiteral("line"));
+                    line.setAttribute(QStringLiteral("x1"), QString::number(span.first + 0.4, 'f', 2));
+                    line.setAttribute(QStringLiteral("y1"), QString::number(yHi, 'f', 2));
+                    line.setAttribute(QStringLiteral("x2"), QString::number(span.second - 0.4, 'f', 2));
+                    line.setAttribute(QStringLiteral("y2"), QString::number(yHi, 'f', 2));
+                    line.setAttribute(QStringLiteral("stroke"), meniscusColor(col));
+                    line.setAttribute(QStringLiteral("stroke-width"), QStringLiteral("1.5"));
+                    line.setAttribute(QStringLiteral("stroke-linecap"), QStringLiteral("butt"));
+                    liqGroup.appendChild(line);
+                }
+            };
+            if (item.liquidPhase2Color.isValid()) {
+                const double midY = 0.5 * (fillY + cavity.yBottom);
+                appendBand(midY, cavity.yBottom + 4.0, baseColor);
+                appendBand(fillY, midY + 0.3, item.liquidPhase2Color);
+            } else {
+                appendBand(fillY, cavity.yBottom + 4.0, baseColor);
+            }
+        }
+        if (anchorBefore.isNull())
+            anchorParent.appendChild(liqGroup);
+        else
+            anchorParent.insertBefore(liqGroup, anchorBefore);
+    }
+
+    // 2. Dynamic Text Overrides
+    if (!item.textOverrides.isEmpty()) {
+        const auto fields = collectTextFields(doc);
+        for (auto it = item.textOverrides.cbegin(); it != item.textOverrides.cend(); ++it) {
+            const QString& key = it.key();
+            const QString& val = it.value();
+            bool matched = false;
+            auto walkUpdate = [&](auto& self, QDomElement el, bool explicitOnly) -> void {
+                if (el.tagName() == QLatin1String("text") &&
+                    el.attribute(QStringLiteral("data-field")).trimmed() == key) {
+                    const QString orig = el.text();
+                    const double origSize = el.attribute(QStringLiteral("font-size"), QStringLiteral("10")).toDouble();
+                    const double maxW = maxAllowedTextWidth(doc, el, item.size, orig, origSize);
+                    QFont f(QStringLiteral("Microsoft YaHei UI"));
+                    f.setPixelSize(qMax(10, qRound(origSize * 10.0)));
+                    const double newW = QFontMetricsF(f).horizontalAdvance(val) * 0.1;
+                    if (newW > maxW && maxW > 1.0)
+                        el.setAttribute(QStringLiteral("font-size"),
+                                        QString::number(qMax(3.2, origSize * (maxW / newW)), 'f', 2));
+                    while (el.hasChildNodes())
+                        el.removeChild(el.firstChild());
+                    el.appendChild(doc.createTextNode(val));
+                    matched = true;
+                }
+                for (QDomNode ch = el.firstChild(); !ch.isNull(); ch = ch.nextSibling())
+                    if (ch.isElement())
+                        self(self, ch.toElement(), explicitOnly);
+            };
+            walkUpdate(walkUpdate, root, true);
+            if (!matched) {
+                for (const auto& f : fields) {
+                    if (f.field == key) {
+                        QDomElement el = f.element;
+                        const QString orig = el.text();
+                        const double origSize = el.attribute(QStringLiteral("font-size"), QStringLiteral("10")).toDouble();
+                        const double maxW = maxAllowedTextWidth(doc, el, item.size, orig, origSize);
+                        QFont font(QStringLiteral("Microsoft YaHei UI"));
+                        font.setPixelSize(qMax(10, qRound(origSize * 10.0)));
+                        const double newW = QFontMetricsF(font).horizontalAdvance(val) * 0.1;
+                        if (newW > maxW && maxW > 1.0)
+                            el.setAttribute(QStringLiteral("font-size"),
+                                            QString::number(qMax(3.2, origSize * (maxW / newW)), 'f', 2));
+                        while (el.hasChildNodes())
+                            el.removeChild(el.firstChild());
+                        el.appendChild(doc.createTextNode(val));
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+            if (!matched && key == QLatin1String("label") && !val.trimmed().isEmpty()) {
+                const QRectF cRect = cavity.valid() ? cavity.path.boundingRect()
+                                                    : QRectF(item.size.width() * 0.18, item.size.height() * 0.40,
+                                                             item.size.width() * 0.64, item.size.height() * 0.36);
+                const double maxBadgeW = qBound(34.0, cRect.width() * 0.86, item.size.width() * 0.80);
+                double fontSize = 9.0;
+                QFont font(QStringLiteral("Microsoft YaHei UI"));
+                font.setBold(true);
+                font.setPixelSize(90);
+                const double rawW = QFontMetricsF(font).horizontalAdvance(val) * 0.1;
+                if (rawW > maxBadgeW - 10.0 && rawW > 1.0)
+                    fontSize = qMax(4.2, fontSize * ((maxBadgeW - 10.0) / rawW));
+                font.setPixelSize(qMax(10, qRound(fontSize * 10.0)));
+                const double textW = QFontMetricsF(font).horizontalAdvance(val) * 0.1;
+                const double boxW = qMin(maxBadgeW, qMax(26.0, textW + 10.0));
+                const double boxH = qMax(14.0, fontSize + 7.0);
+                const double cx = cRect.center().x();
+                const double cy = cRect.top() + cRect.height() * 0.56;
+                QDomElement badge = doc.createElement(QStringLiteral("g"));
+                badge.setAttribute(QStringLiteral("data-role"), QStringLiteral("dynamic-label"));
+                QDomElement bg = doc.createElement(QStringLiteral("rect"));
+                bg.setAttribute(QStringLiteral("x"), QString::number(cx - boxW * 0.5, 'f', 1));
+                bg.setAttribute(QStringLiteral("y"), QString::number(cy - boxH * 0.5, 'f', 1));
+                bg.setAttribute(QStringLiteral("width"), QString::number(boxW, 'f', 1));
+                bg.setAttribute(QStringLiteral("height"), QString::number(boxH, 'f', 1));
+                bg.setAttribute(QStringLiteral("rx"), QStringLiteral("3"));
+                bg.setAttribute(QStringLiteral("fill"), QStringLiteral("#FFFFFF"));
+                bg.setAttribute(QStringLiteral("stroke"), QStringLiteral("#333333"));
+                bg.setAttribute(QStringLiteral("stroke-width"), QStringLiteral("1.3"));
+                badge.appendChild(bg);
+                QDomElement txt = doc.createElement(QStringLiteral("text"));
+                txt.setAttribute(QStringLiteral("x"), QString::number(cx, 'f', 1));
+                txt.setAttribute(QStringLiteral("y"), QString::number(cy + fontSize * 0.35, 'f', 1));
+                txt.setAttribute(QStringLiteral("fill"), QStringLiteral("#22252A"));
+                txt.setAttribute(QStringLiteral("stroke"), QStringLiteral("none"));
+                txt.setAttribute(QStringLiteral("font-family"), QStringLiteral("Microsoft YaHei UI, Segoe UI, sans-serif"));
+                txt.setAttribute(QStringLiteral("font-size"), QString::number(fontSize, 'f', 1));
+                txt.setAttribute(QStringLiteral("font-weight"), QStringLiteral("700"));
+                txt.setAttribute(QStringLiteral("text-anchor"), QStringLiteral("middle"));
+                txt.appendChild(doc.createTextNode(val));
+                badge.appendChild(txt);
+                root.appendChild(badge);
+            }
+        }
+    }
+
+    // 3. Steam Toggle
+    bool hasSteamGroup = false;
+    auto toggleSteam = [&](auto& self, QDomElement el) -> void {
+        if (el.attribute(QStringLiteral("data-role")) == QLatin1String("steam")) {
+            hasSteamGroup = true;
+            if (item.steamEnabled) {
+                el.removeAttribute(QStringLiteral("display"));
+                el.removeAttribute(QStringLiteral("visibility"));
+                el.removeAttribute(QStringLiteral("opacity"));
+            } else {
+                el.setAttribute(QStringLiteral("display"), QStringLiteral("none"));
+            }
+        }
+        for (QDomNode ch = el.firstChild(); !ch.isNull(); ch = ch.nextSibling())
+            if (ch.isElement())
+                self(self, ch.toElement());
+    };
+    toggleSteam(toggleSteam, root);
+    if (!hasSteamGroup && item.steamEnabled && item.supportsSteam()) {
+        QDomElement steamG = doc.createElement(QStringLiteral("g"));
+        steamG.setAttribute(QStringLiteral("data-role"), QStringLiteral("steam"));
+        const double w = item.size.width() > 0 ? item.size.width() : 200.0;
+        const QString bare = normalizeVesselId(item.kind);
+        const double xStart = bare == QLatin1String("water-bath") ? w * 0.22 : w * 0.30;
+        const double xStep = bare == QLatin1String("water-bath") ? w * 0.17 : w * 0.19;
+        for (int i = 0; i < 3; ++i) {
+            const double x = xStart + i * xStep;
+            QDomElement p = doc.createElement(QStringLiteral("path"));
+            p.setAttribute(QStringLiteral("d"),
+                           QStringLiteral("M%1 13 Q%2 9 %1 6 Q%3 3 %1 0.8")
+                               .arg(QString::number(x, 'f', 1),
+                                    QString::number(x - 4.0, 'f', 1),
+                                    QString::number(x + 4.0, 'f', 1)));
+            p.setAttribute(QStringLiteral("fill"), QStringLiteral("none"));
+            p.setAttribute(QStringLiteral("stroke"), QStringLiteral("#8C929A"));
+            p.setAttribute(QStringLiteral("stroke-width"), QStringLiteral("1.6"));
+            p.setAttribute(QStringLiteral("stroke-linecap"), QStringLiteral("round"));
+            steamG.appendChild(p);
+        }
+        root.appendChild(steamG);
+    }
+
+    // 4. Keep SVG text elements readable when flipped
+    if (item.flipX || item.flipY) {
+        const int sx = item.flipX ? -1 : 1;
+        const int sy = item.flipY ? -1 : 1;
+        auto unmirrorTexts = [&](auto& self, QDomElement el) -> void {
+            if (el.tagName() == QLatin1String("text")) {
+                const double tx = el.attribute(QStringLiteral("x")).toDouble();
+                const double ty = el.attribute(QStringLiteral("y")).toDouble();
+                const double fs = el.attribute(QStringLiteral("font-size"), QStringLiteral("10")).toDouble();
+                const QString anchor = el.attribute(QStringLiteral("text-anchor"), QStringLiteral("start")).trimmed();
+                double cx = tx;
+                if (anchor != QLatin1String("middle")) {
+                    QFont f(QStringLiteral("Microsoft YaHei UI"));
+                    f.setPixelSize(qMax(10, qRound(fs * 10.0)));
+                    const double w = QFontMetricsF(f).horizontalAdvance(el.text()) * 0.1;
+                    if (anchor == QLatin1String("end"))
+                        cx = tx - w * 0.5;
+                    else
+                        cx = tx + w * 0.5;
+                }
+                const double cy = ty - fs * 0.35;
+                const QString xform = QStringLiteral("translate(%1 %2) scale(%3 %4) translate(%5 %6)")
+                                          .arg(QString::number(cx, 'f', 2), QString::number(cy, 'f', 2),
+                                               QString::number(sx), QString::number(sy),
+                                               QString::number(-cx, 'f', 2), QString::number(-cy, 'f', 2));
+                const QString existing = el.attribute(QStringLiteral("transform")).trimmed();
+                el.setAttribute(QStringLiteral("transform"),
+                                existing.isEmpty() ? xform : (existing + QLatin1Char(' ') + xform));
+            }
+            for (QDomNode ch = el.firstChild(); !ch.isNull(); ch = ch.nextSibling())
+                if (ch.isElement())
+                    self(self, ch.toElement());
+        };
+        unmirrorTexts(unmirrorTexts, root);
+    }
+
+    return doc.toByteArray(0);
 }
 QString portType(const DrawingItem* item, const QString& port) {
     return item->portTypes.value(port, port.startsWith("base") ? QString("base") :
@@ -355,9 +1243,15 @@ void DrawingItem::applyGeometry(const ApparatusGeometry& geometry, bool preserve
     const auto previousTargets = portTargets;
     prepareGeometryChange();
     size = geometry.size;
+    baseArtwork = geometry.svg;
     artwork = geometry.svg;
+    cavityPath = geometry.liquidCavity.path;
+    cavityYTop = geometry.liquidCavity.yTop;
+    cavityYBottom = geometry.liquidCavity.yBottom;
     renderer = std::make_shared<QSvgRenderer>(artwork);
     rasterizeExport = needsClippedExport(artwork);
+    boredArtwork = {};
+    renderedBores.clear();
     exportArtwork = {};
     ports = geometry.ports;
     portDirections = geometry.directions;
@@ -369,6 +1263,7 @@ void DrawingItem::applyGeometry(const ApparatusGeometry& geometry, bool preserve
     portTargets = geometry.targets;
     neckCount = geometry.neckCount;
     boreCount = geometry.boreCount;
+    holeCount = geometry.holeCount;
     if (boreCount >= 0)
         setBoreCount(boreCount);
     const QPointF origin(geometry.pivot.x() * size.width(), geometry.pivot.y() * size.height());
@@ -419,12 +1314,168 @@ bool DrawingItem::setNeckCount(int count) {
         return false;
     for (const auto& geometry : art->variants) {
         if (geometry.neckCount == count) {
-            if (neckCount != count)
+            if (neckCount != count) {
                 applyGeometry(geometry, true);
+                rebuildArtwork();
+            }
             return true;
         }
     }
     return false;
+}
+
+QVector<int> DrawingItem::availableHoleCounts() const {
+    const auto* art = findArtwork(kind);
+    if (!art)
+        return {};
+    bool hasHoleVariant = art->holeCount > 0;
+    for (const auto& v : art->variants)
+        if (v.holeCount > 0 || v.holeCount != art->holeCount)
+            hasHoleVariant = true;
+    if (!hasHoleVariant)
+        return {};
+    QVector<int> counts;
+    auto add = [&counts](int c) {
+        if (c >= 0 && !counts.contains(c))
+            counts.append(c);
+    };
+    add(art->holeCount);
+    for (const auto& v : art->variants)
+        add(v.holeCount);
+    std::sort(counts.begin(), counts.end());
+    return counts.size() > 1 ? counts : QVector<int>{};
+}
+
+bool DrawingItem::setHoleCount(int count) {
+    const auto* art = findArtwork(kind);
+    if (!art || count < 0)
+        return false;
+    const auto avail = availableHoleCounts();
+    if (count == holeCount)
+        return avail.contains(count) || count == art->holeCount;
+    const ApparatusGeometry* matched = nullptr;
+    if (art->holeCount == count)
+        matched = art;
+    for (const auto& v : art->variants) {
+        if (v.holeCount == count && (!matched || v.neckCount == neckCount))
+            matched = &v;
+    }
+    if (!matched)
+        return false;
+    applyGeometry(*matched, true);
+    holeCount = count;
+    rebuildArtwork();
+    return true;
+}
+
+bool DrawingItem::supportsSteam() const {
+    if (baseArtwork.contains("data-role=\"steam\"") || baseArtwork.contains("data-role='steam'"))
+        return true;
+    const QString bare = normalizeVesselId(kind);
+    return bare == QLatin1String("water-bath") ||
+           bare == QLatin1String("sand-bath") ||
+           bare == QLatin1String("lab:digital-water-bath") ||
+           bare == QLatin1String("lab:boiling-water-bath") ||
+           bare == QLatin1String("lab:silicone-oil-bath");
+}
+
+void DrawingItem::setSteamEnabled(bool enabled) {
+    if (steamEnabled == enabled)
+        return;
+    steamEnabled = enabled;
+    rebuildArtwork();
+}
+
+bool DrawingItem::supportsLiquid() const {
+    return vesselLiquidCavity(*this).valid();
+}
+
+void DrawingItem::setLiquid(double level, QColor color, QColor phase2Color) {
+    const double clamped = level < 0.0 ? -1.0 : qBound(0.0, level, 1.0);
+    liquidLevel = clamped;
+    liquidColor = color;
+    liquidPhase2Color = phase2Color;
+    rebuildArtwork();
+}
+
+QStringList DrawingItem::availableTextFields() const {
+    QStringList result;
+    if (!baseArtwork.isEmpty()) {
+        QDomDocument doc;
+        if (doc.setContent(baseArtwork)) {
+            for (const auto& f : collectTextFields(doc))
+                if (!result.contains(f.field))
+                    result.append(f.field);
+        }
+        if (!result.contains(QStringLiteral("label")))
+            result.append(QStringLiteral("label"));
+    }
+    return result;
+}
+
+QString DrawingItem::textFieldValue(const QString& field) const {
+    if (textOverrides.contains(field))
+        return textOverrides.value(field);
+    if (!baseArtwork.isEmpty()) {
+        QDomDocument doc;
+        if (doc.setContent(baseArtwork)) {
+            for (const auto& f : collectTextFields(doc))
+                if (f.field == field)
+                    return f.defaultText;
+        }
+    }
+    return {};
+}
+
+void DrawingItem::setTextOverride(const QString& field, const QString& text) {
+    if (field.isEmpty())
+        return;
+    if (field == QLatin1String("label") && text.trimmed().isEmpty()) {
+        bool hasExplicitLabelTag = false;
+        if (!baseArtwork.isEmpty()) {
+            QDomDocument doc;
+            if (doc.setContent(baseArtwork)) {
+                for (const auto& f : collectTextFields(doc))
+                    if (f.field == QLatin1String("label"))
+                        hasExplicitLabelTag = true;
+            }
+        }
+        if (!hasExplicitLabelTag)
+            textOverrides.remove(field);
+        else
+            textOverrides[field] = text;
+    } else {
+        textOverrides[field] = text;
+    }
+    rebuildArtwork();
+}
+
+void DrawingItem::setFlipped(bool horizontal, bool vertical) {
+    if (flipX == horizontal && flipY == vertical)
+        return;
+    flipX = horizontal;
+    flipY = vertical;
+    setStretch(stretchX, stretchY);
+    rebuildArtwork();
+}
+
+void DrawingItem::rebuildArtwork() {
+    if (baseArtwork.isEmpty())
+        return;
+    prepareGeometryChange();
+    artwork = rebuiltSvgArtwork(*this);
+    boredArtwork = {};
+    renderedBores.clear();
+    exportArtwork = {};
+    rasterizeExport = needsClippedExport(artwork);
+    if (colorCustomized) {
+        const auto savedInk = ink;
+        ink = Qt::black;
+        setInkColor(savedInk);
+    } else {
+        renderer = std::make_shared<QSvgRenderer>(artwork);
+        update();
+    }
 }
 bool DrawingItem::setBoreCount(int count) {
     if (boreCount < 0 || count < 0 || count > 2)
@@ -850,10 +1901,23 @@ void DrawingItem::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) 
     p->restore();
     if (!label.isEmpty()) {
         QFont font("Microsoft YaHei UI", kind == "label" ? 12 : 10);
+        if (QGuiApplication::platformName() == QLatin1String("offscreen")) {
+            font.setHintingPreference(QFont::PreferNoHinting);
+            font.setStyleStrategy(QFont::PreferAntialias);
+        }
+        p->save();
+        const QRectF textRect(QPointF(), size);
+        if (flipX || flipY) {
+            const QPointF c = textRect.center();
+            p->translate(c);
+            p->scale(flipX ? -1.0 : 1.0, flipY ? -1.0 : 1.0);
+            p->translate(-c);
+        }
         p->setFont(font);
         p->setPen(ink);
-        p->drawText(QRectF(QPointF(), size),
+        p->drawText(textRect,
                     (kind == "label" ? Qt::AlignLeft | Qt::AlignVCenter : Qt::AlignCenter) | Qt::TextWordWrap, label);
+        p->restore();
     }
     p->restore();
 }
@@ -918,7 +1982,7 @@ void DrawingItem::setStretch(double horizontal, double vertical) {
     transform.translate(origin.x(), origin.y());
     // Qt applies item rotation before the base transform; keep stretching in the item's axes.
     transform.rotate(rotation());
-    transform.scale(stretchX, stretchY);
+    transform.scale(flipX ? -stretchX : stretchX, flipY ? -stretchY : stretchY);
     transform.rotate(-rotation());
     transform.translate(-origin.x(), -origin.y());
     setTransform(transform);
@@ -965,6 +2029,9 @@ QJsonObject DrawingItem::json() const {
     customNames.sort();
     for (const auto& name : customNames)
         custom.append(name);
+    QJsonObject overridesJson;
+    for (auto it = textOverrides.cbegin(); it != textOverrides.cend(); ++it)
+        overridesJson[it.key()] = it.value();
     QJsonObject object{{"kind", kind},       {"id", id},
             {"label", label},     {"x", pos().x()},
             {"y", pos().y()},     {"w", size.width()},
@@ -976,9 +2043,15 @@ QJsonObject DrawingItem::json() const {
             {"portEdges", edges},
             {"portDepths", depths}, {"portTargets", targets}, {"boreCount", boreCount},
             {"portSchema", 7},
-            {"customPorts", custom}, {"neckCount", neckCount}, {"colorCustomized", colorCustomized},
+            {"customPorts", custom}, {"neckCount", neckCount}, {"holeCount", holeCount},
+            {"flipX", flipX}, {"flipY", flipY}, {"steamEnabled", steamEnabled},
+            {"liquidLevel", liquidLevel},
+            {"colorCustomized", colorCustomized},
             {"stretchX", stretchX}, {"stretchY", stretchY},
             {"pivot", QJsonArray{transformOriginPoint().x(), transformOriginPoint().y()}}};
+    if (liquidColor.isValid()) object["liquidColor"] = liquidColor.name();
+    if (liquidPhase2Color.isValid()) object["liquidPhase2Color"] = liquidPhase2Color.name();
+    if (!overridesJson.isEmpty()) object["textOverrides"] = overridesJson;
     if (kind == "physics:oscilloscope-probe") object["probeAttenuation"] = probeAttenuation;
     return object;
 }
@@ -991,6 +2064,8 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
     if (attenuation >= 1 && attenuation <= 1000) item->probeAttenuation = attenuation;
     if (o["neckCount"].toInt() > 0)
         item->setNeckCount(o["neckCount"].toInt());
+    if (o.contains("holeCount"))
+        item->setHoleCount(o["holeCount"].toInt());
     if (item->boreCount >= 0)
         item->setBoreCount(o["boreCount"].toInt(0));
     const bool migratePhysics = o["portSchema"].toInt() < 6 && item->kind.startsWith("physics:") && findArtwork(item->kind);
@@ -1000,7 +2075,10 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
     for (const auto& value : o["customPorts"].toArray())
         declaredCustom.insert(value.toString());
     if (o.contains("artwork") && !migratePhysics) {
-        item->artwork = o["artwork"].toString().toUtf8();
+        const auto savedArtwork = o["artwork"].toString().toUtf8();
+        if (item->baseArtwork.isEmpty())
+            item->baseArtwork = savedArtwork;
+        item->artwork = savedArtwork;
         item->renderer = item->artwork.isEmpty() ? nullptr : std::make_shared<QSvgRenderer>(item->artwork);
         item->rasterizeExport = needsClippedExport(item->artwork);
     }
@@ -1091,6 +2169,19 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
     const auto pivot = o["pivot"].toArray();
     item->setTransformOriginPoint(pivot.size() == 2 ? QPointF(pivot[0].toDouble(), pivot[1].toDouble()) :
                                                      QPointF(item->size.width() / 2, item->size.height() / 2));
+    item->flipX = o["flipX"].toBool(false);
+    item->flipY = o["flipY"].toBool(false);
+    item->steamEnabled = o["steamEnabled"].toBool(false);
+    item->liquidLevel = o["liquidLevel"].toDouble(-1.0);
+    if (o.contains("liquidColor"))
+        item->liquidColor = QColor(o["liquidColor"].toString());
+    if (o.contains("liquidPhase2Color"))
+        item->liquidPhase2Color = QColor(o["liquidPhase2Color"].toString());
+    if (o["textOverrides"].isObject()) {
+        const auto overrides = o["textOverrides"].toObject();
+        for (auto it = overrides.begin(); it != overrides.end(); ++it)
+            item->textOverrides[it.key()] = it.value().toString();
+    }
     item->setPos(o["x"].toDouble(), o["y"].toDouble());
     item->setRotation(o["rotation"].toDouble());
     item->setScale(qBound(minimumApparatusScale, o["scale"].toDouble(1), maximumApparatusScale));
@@ -1100,6 +2191,9 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
     if (color.isValid())
         item->ink = color;
     item->colorCustomized = o["colorCustomized"].toBool(item->ink != QColor("#334155"));
+    if (item->liquidLevel >= 0.0 || item->steamEnabled || !item->textOverrides.isEmpty() ||
+        item->flipX || item->flipY || (!item->baseArtwork.isEmpty() && !o.contains("artwork")))
+        item->rebuildArtwork();
     return item;
 }
 class DrawingConnection : public QGraphicsPathItem {
@@ -1905,6 +2999,135 @@ void DrawingView::setSelectionBoreCount(int count) {
     updateConnections(shape);
     commit(before, QStringLiteral("橡胶塞孔数"));
 }
+void DrawingView::setSelectionHoleCount(int count) {
+    const auto shapes = selectedShapes();
+    if (shapes.size() != 1)
+        return;
+    auto* shape = shapes.front();
+    if (!shape->availableHoleCounts().contains(count) || shape->holeCount == count)
+        return;
+    const auto before = state();
+    if (shape->setHoleCount(count)) {
+        for (auto* object : scene()->items()) {
+            auto* link = dynamic_cast<DrawingConnection*>(object);
+            if (link && ((link->from == shape->id && !shape->ports.contains(link->fromPort)) ||
+                         (link->to == shape->id && !shape->ports.contains(link->toPort))))
+                delete link;
+        }
+        updateConnections(shape);
+        emit selectionTransformChanged();
+        commit(before, QStringLiteral("更改孔数"));
+    }
+}
+void DrawingView::setSelectionSteamEnabled(bool enabled) {
+    QList<DrawingItem*> targets;
+    for (auto* shape : selectedShapes())
+        if (shape->supportsSteam() && shape->steamEnabled != enabled)
+            targets.append(shape);
+    if (targets.isEmpty())
+        return;
+    const auto before = state();
+    for (auto* shape : targets)
+        shape->setSteamEnabled(enabled);
+    commit(before, QStringLiteral("蒸汽开关"));
+    emit changed();
+}
+void DrawingView::setSelectionLiquid(double level, const QColor& color, const QColor& phase2Color) {
+    QList<DrawingItem*> targets;
+    for (auto* shape : selectedShapes())
+        if (shape->supportsLiquid())
+            targets.append(shape);
+    if (targets.isEmpty())
+        return;
+    const auto before = state();
+    for (auto* shape : targets)
+        shape->setLiquid(level, color, phase2Color);
+    commit(before, QStringLiteral("设置液位与液色"));
+    emit changed();
+}
+void DrawingView::setSelectionTextOverride(const QString& field, const QString& text) {
+    const auto shapes = selectedShapes();
+    if (shapes.size() != 1 || field.isEmpty())
+        return;
+    const auto before = state();
+    shapes.front()->setTextOverride(field, text);
+    commit(before, QStringLiteral("编辑读数 / 标签"));
+    emit changed();
+}
+bool DrawingView::editSelectionTextOverrides() {
+    const auto shapes = selectedShapes();
+    if (shapes.size() != 1)
+        return false;
+    auto* item = shapes.front();
+    QStringList fields = item->availableTextFields();
+    if (!fields.contains(QStringLiteral("label")))
+        fields.append(QStringLiteral("label"));
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("编辑读数 / 标签"));
+    auto* form = new QFormLayout(&dialog);
+    QMap<QString, QLineEdit*> editors;
+    auto fieldTitle = [](const QString& key) -> QString {
+        if (key == QLatin1String("display")) return QStringLiteral("主读数 (display)");
+        if (key == QLatin1String("display2")) return QStringLiteral("副读数 (display2)");
+        if (key == QLatin1String("label")) return QStringLiteral("标签 / 标注 (label)");
+        return key;
+    };
+    for (const auto& f : fields) {
+        auto* edit = new QLineEdit(item->textFieldValue(f), &dialog);
+        edit->setMinimumWidth(220);
+        form->addRow(fieldTitle(f), edit);
+        editors[f] = edit;
+    }
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    form->addRow(buttons);
+    if (dialog.exec() != QDialog::Accepted)
+        return false;
+    const auto before = state();
+    bool anyChanged = false;
+    for (const auto& f : fields) {
+        const QString next = editors[f]->text();
+        if (next != item->textFieldValue(f)) {
+            item->setTextOverride(f, next);
+            anyChanged = true;
+        }
+    }
+    if (anyChanged) {
+        commit(before, QStringLiteral("编辑读数 / 标签"));
+        emit changed();
+    }
+    return true;
+}
+void DrawingView::flipSelection(bool horizontal) {
+    const auto shapes = selectedShapes();
+    if (shapes.isEmpty())
+        return;
+    const auto before = state();
+    if (shapes.size() == 1) {
+        auto* item = shapes.front();
+        item->setFlipped(horizontal ? !item->flipX : item->flipX,
+                         horizontal ? item->flipY : !item->flipY);
+    } else {
+        QRectF groupBounds;
+        for (const auto* item : shapes)
+            groupBounds = groupBounds.united(item->mapRectToScene(item->visualRect()));
+        const QPointF groupCenter = groupBounds.center();
+        for (auto* item : shapes) {
+            const QPointF c = item->mapToScene(item->visualRect().center());
+            const QPointF nextCenter = horizontal
+                ? QPointF(2.0 * groupCenter.x() - c.x(), c.y())
+                : QPointF(c.x(), 2.0 * groupCenter.y() - c.y());
+            item->setFlipped(horizontal ? !item->flipX : item->flipX,
+                             horizontal ? item->flipY : !item->flipY);
+            const QPointF shifted = item->mapToScene(item->visualRect().center());
+            item->setPos(item->pos() + (nextCenter - shifted));
+        }
+    }
+    updateConnections();
+    commit(before, horizontal ? QStringLiteral("水平翻转") : QStringLiteral("垂直翻转"));
+    emit selectionTransformChanged();
+}
 double DrawingView::selectionInsertionDepth() const {
     const auto shapes = selectedShapes();
     if (shapes.size() != 1)
@@ -1967,11 +3190,15 @@ void DrawingView::resetSelectionTransform() {
         return;
     const auto before = state();
     auto* item = shapes.front();
+    item->flipX = false;
+    item->flipY = false;
     item->setStretch(1, 1);
     item->setScale(1);
     item->setRotation(0);
+    item->rebuildArtwork();
     updateConnections();
     commit(before, QStringLiteral("重置大小与角度"));
+    emit selectionTransformChanged();
 }
 bool DrawingView::snapSelectionToPort(double distance) {
     const auto selected = scene()->selectedItems();
@@ -2172,6 +3399,9 @@ void DrawingItem::setInkColor(QColor color) {
                     QVector<QDomElement> elements{svg.documentElement()};
                     for (int i = 0; i < elements.size(); ++i) {
                         auto node = elements[i];
+                        const QString role = node.attribute(QStringLiteral("data-role"));
+                        if (role == QLatin1String("dynamic-liquid") || role == QLatin1String("dynamic-label"))
+                            continue;
                         for (auto child = node.firstChildElement(); !child.isNull(); child = child.nextSiblingElement())
                             elements.append(child);
                         for (const auto* key : {"stroke", "fill"}) {
@@ -2492,6 +3722,18 @@ void DrawingView::contextMenuEvent(QContextMenuEvent* event) {
     }
     if (scene()->selectedItems().isEmpty())
         return;
+    if (scene()->selectedItems().size() == 1) {
+        if (auto* item = dynamic_cast<DrawingItem*>(scene()->selectedItems().front());
+            item && !item->availableTextFields().isEmpty()) {
+            connect(menu.addAction(QStringLiteral("编辑读数 / 标签")), &QAction::triggered, this,
+                    &DrawingView::editSelectionTextOverrides);
+        }
+    }
+    connect(menu.addAction(QStringLiteral("水平翻转")), &QAction::triggered, this,
+            [this] { flipSelection(true); });
+    connect(menu.addAction(QStringLiteral("垂直翻转")), &QAction::triggered, this,
+            [this] { flipSelection(false); });
+    menu.addSeparator();
     connect(menu.addAction(QStringLiteral("连接器材")), &QAction::triggered, this,
             &DrawingView::connectSelection);
     connect(menu.addAction(QStringLiteral("断开连接")), &QAction::triggered, this,

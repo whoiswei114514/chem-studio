@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="154" viewBox="0 0 160 154">
 <title>水槽</title>
-<path d="M18 76 H142 V142 H18 Z" fill="#DCF0F7" stroke="none"/>
-  <line x1="18" y1="76" x2="142" y2="76" stroke="#7ECAE6" stroke-width="2.2"/>
+<g data-role="default-liquid">
+    <path d="M18 76 H142 V142 H18 Z" fill="#DCF0F7" stroke="none"/>
+    <line x1="18" y1="76" x2="142" y2="76" stroke="#7ECAE6" stroke-width="2.2"/>
+  </g>
   <path d="M16 14 V144 H144 V14" fill="none" stroke="#333333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

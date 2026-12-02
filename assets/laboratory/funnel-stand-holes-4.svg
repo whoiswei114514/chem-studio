@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="294" height="192" viewBox="0 0 294 192">
+<title>漏斗架（双孔 / 四孔木质漏斗架）</title>
+
+          <rect x="26" y="34" width="12" height="134" rx="2" fill="#C98A54" stroke="#333333" stroke-width="2.2"/>
+          <rect x="28" y="38" width="2.5" height="126" fill="#E4B879" stroke="none"/>
+          <path d="M25 34 Q32 24 39 34 Z" fill="#C98A54" stroke="#333333" stroke-width="2.0" stroke-linejoin="round"/>
+          <circle cx="32" cy="60" r="3" fill="#9E6A2E" stroke="#333333" stroke-width="1.2"/>
+  
+          <rect x="256" y="34" width="12" height="134" rx="2" fill="#C98A54" stroke="#333333" stroke-width="2.2"/>
+          <rect x="258" y="38" width="2.5" height="126" fill="#E4B879" stroke="none"/>
+          <path d="M255 34 Q262 24 269 34 Z" fill="#C98A54" stroke="#333333" stroke-width="2.0" stroke-linejoin="round"/>
+          <circle cx="262" cy="60" r="3" fill="#9E6A2E" stroke="#333333" stroke-width="1.2"/>
+  
+        <rect x="18" y="52" width="258" height="16" rx="3" fill="#C98A54" stroke="#333333" stroke-width="2.2"/>
+        <line x1="22" y1="55.5" x2="272" y2="55.5" stroke="#E4B879" stroke-width="1.5" stroke-linecap="round"/>
+  
+          <path d="M58 52 H86 L81 66 H63 Z" fill="#9E6A2E" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M59 52 Q72 56.5 85 52" fill="none" stroke="#E4B879" stroke-width="1.4" stroke-linecap="round"/>
+  
+          <path d="M108 52 H136 L131 66 H113 Z" fill="#9E6A2E" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M109 52 Q122 56.5 135 52" fill="none" stroke="#E4B879" stroke-width="1.4" stroke-linecap="round"/>
+  
+          <path d="M158 52 H186 L181 66 H163 Z" fill="#9E6A2E" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M159 52 Q172 56.5 185 52" fill="none" stroke="#E4B879" stroke-width="1.4" stroke-linecap="round"/>
+  
+          <path d="M208 52 H236 L231 66 H213 Z" fill="#9E6A2E" stroke="#333333" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M209 52 Q222 56.5 235 52" fill="none" stroke="#E4B879" stroke-width="1.4" stroke-linecap="round"/>
+  
+        <rect x="14" y="168" width="266" height="16" rx="3" fill="#C98A54" stroke="#333333" stroke-width="2.2"/>
+        <line x1="19" y1="171.5" x2="275" y2="171.5" stroke="#E4B879" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="16" y="179" width="262" height="3.5" rx="1" fill="#9E6A2E" stroke="none"/>
+</svg>

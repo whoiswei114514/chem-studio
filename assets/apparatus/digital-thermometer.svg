@@ -4,6 +4,6 @@
 <rect x="29.5" y="72" width="5" height="118" rx="2.5" fill="#C8CDD3" stroke="#333333" stroke-width="1.8"/>
       <path d="M10 12 Q10 8 14 8 H50 Q54 8 54 12 V42 L42 64 V72 H22 V64 L10 42 Z" fill="#3A3E44" stroke="#333333" stroke-width="2.0" stroke-linejoin="round"/>
       <rect x="16" y="15" width="32" height="20" rx="2" fill="#E6EEF2" stroke="none"/>
-      <text x="32" y="28.5" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="8.5" font-weight="700" text-anchor="middle">20°C</text>
+      <text data-field="display" data-max-width="28" x="32" y="28.5" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="8.5" font-weight="700" text-anchor="middle">20°C</text>
       <circle cx="32" cy="49" r="5.5" fill="#D9463E" stroke="none"/>
 </svg>

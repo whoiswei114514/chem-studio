@@ -3,7 +3,7 @@
 <title>万用表</title>
 <rect x="12" y="10" width="92" height="176" rx="9" fill="#3A3E44" stroke="#333333" stroke-width="2.4"/>
       <rect x="20" y="20" width="76" height="36" rx="3" fill="#CBE590" stroke="#333333" stroke-width="1.6"/>
-      <text x="58" y="43" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="14" font-weight="700" text-anchor="middle">12 V</text>
+      <text data-field="display" data-max-width="68" x="58" y="43" fill="#22252A" stroke="none" font-family="Consolas, Segoe UI, monospace" font-size="14" font-weight="700" text-anchor="middle">12 V</text>
       <circle cx="32" cy="68" r="3" fill="#E4A838"/>
       <circle cx="46" cy="68" r="3" fill="#C8CDD3"/>
       <circle cx="70" cy="68" r="3" fill="#C8CDD3"/>

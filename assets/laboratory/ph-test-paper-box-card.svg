@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="136" viewBox="0 0 210 136">
+<title>广泛 pH 试纸盒与 1–14 标准比色卡</title>
+<rect x="24" y="102" width="14" height="22" rx="1" fill="#F7E39C" stroke="#333333" stroke-width="1.6"/>
+      <rect x="12" y="16" width="58" height="98" rx="4" fill="#F0C76B" stroke="#333333" stroke-width="2.4"/>
+      <rect x="12" y="16" width="58" height="22" rx="4" fill="#E4A838" stroke="#333333" stroke-width="2.4"/>
+      <rect x="18" y="48" width="46" height="28" rx="2.5" fill="#FFFFFF" stroke="#333333" stroke-width="1.6"/>
+      <text x="41" y="61" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">pH 1-14</text>
+      <text x="41" y="71" font-size="6.0" font-family="Segoe UI, sans-serif" fill="#4A4F55" text-anchor="middle">UNIVERSAL</text>
+  <rect x="78" y="16" width="120" height="106" rx="4" fill="#FFFFFF" stroke="#333333" stroke-width="2.4"/>
+      <text x="138" y="29" font-size="7.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">pH COLOR CHART 1-14</text>
+      <line x1="84" y1="33" x2="192" y2="33" stroke="#B8BCC2" stroke-width="1.0"/>
+  <rect x="86" y="38" width="12" height="24" rx="1.5" fill="#D13834" stroke="#333333" stroke-width="1.1"/>
+      <text x="92" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">1</text>
+      <rect x="101" y="38" width="12" height="24" rx="1.5" fill="#E05A33" stroke="#333333" stroke-width="1.1"/>
+      <text x="107" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">2</text>
+      <rect x="116" y="38" width="12" height="24" rx="1.5" fill="#EB8C34" stroke="#333333" stroke-width="1.1"/>
+      <text x="122" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">3</text>
+      <rect x="131" y="38" width="12" height="24" rx="1.5" fill="#F0B93C" stroke="#333333" stroke-width="1.1"/>
+      <text x="137" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">4</text>
+      <rect x="146" y="38" width="12" height="24" rx="1.5" fill="#E6D347" stroke="#333333" stroke-width="1.1"/>
+      <text x="152" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">5</text>
+      <rect x="161" y="38" width="12" height="24" rx="1.5" fill="#A5C64B" stroke="#333333" stroke-width="1.1"/>
+      <text x="167" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">6</text>
+      <rect x="176" y="38" width="12" height="24" rx="1.5" fill="#5F9A6E" stroke="#333333" stroke-width="1.1"/>
+      <text x="182" y="71" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">7</text>
+      <rect x="86" y="78" width="12" height="24" rx="1.5" fill="#48968A" stroke="#333333" stroke-width="1.1"/>
+      <text x="92" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">8</text>
+      <rect x="101" y="78" width="12" height="24" rx="1.5" fill="#3D83A8" stroke="#333333" stroke-width="1.1"/>
+      <text x="107" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">9</text>
+      <rect x="116" y="78" width="12" height="24" rx="1.5" fill="#3E74B4" stroke="#333333" stroke-width="1.1"/>
+      <text x="122" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">10</text>
+      <rect x="131" y="78" width="12" height="24" rx="1.5" fill="#4D5FA8" stroke="#333333" stroke-width="1.1"/>
+      <text x="137" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">11</text>
+      <rect x="146" y="78" width="12" height="24" rx="1.5" fill="#6B54A2" stroke="#333333" stroke-width="1.1"/>
+      <text x="152" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">12</text>
+      <rect x="161" y="78" width="12" height="24" rx="1.5" fill="#5A448E" stroke="#333333" stroke-width="1.1"/>
+      <text x="167" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">13</text>
+      <rect x="176" y="78" width="12" height="24" rx="1.5" fill="#4A3775" stroke="#333333" stroke-width="1.1"/>
+      <text x="182" y="111" font-size="6.6" font-weight="700" font-family="Segoe UI, sans-serif" fill="#333333" text-anchor="middle">14</text>
+</svg>

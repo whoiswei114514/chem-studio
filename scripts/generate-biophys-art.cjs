@@ -159,8 +159,10 @@ function oledScreen(x, y, w, h, innerSvg, opts = {}) {
     innerSvg;
 }
 
-function screenText(x, y, txt, size = 11, color = P.screenGreen, anchor = 'middle', bold = true) {
-  return `<text x="${fmt(x)}" y="${fmt(y)}" fill="${color}" stroke="none" font-family="${MONO}" font-size="${size}" font-weight="${bold ? '700' : '400'}" text-anchor="${anchor}">${txt}</text>`;
+function screenText(x, y, txt, size = 11, color = P.screenGreen, anchor = 'middle', bold = true, opts = {}) {
+  const df = opts.field ? ` data-field="${opts.field}"` : '';
+  const mw = opts.maxWidth ? ` data-max-width="${opts.maxWidth}"` : '';
+  return `<text${df}${mw} x="${fmt(x)}" y="${fmt(y)}" fill="${color}" stroke="none" font-family="${MONO}" font-size="${size}" font-weight="${bold ? '700' : '400'}" text-anchor="${anchor}">${txt}</text>`;
 }
 
 function labelText(x, y, txt, size = 8, color = P.slate, anchor = 'middle', bold = true) {
@@ -306,8 +308,10 @@ function buildBiochemistrySpecs() {
         ticks += `<line x1="56" y1="${y}" x2="${major ? 41 : 47}" y2="${y}" stroke="${P.slate}" stroke-width="${major ? 1.2 : 0.9}"/>`;
       }
       return `<path d="M26 30 V174 L35 220 Q42 234 49 220 L58 174 V30 Z" fill="url(#g-glass)" stroke="none"/>` +
-        `<path d="M28 148 H56 L49 218 Q42 231 35 218 Z" fill="url(#g-liquid)" stroke="none"/>` +
-        `<path d="M28 148 Q42 152 56 148" stroke="${P.tealDark}" stroke-width="1.3"/>` +
+        `<g data-role="default-liquid">` +
+          `<path d="M28 148 H56 L49 218 Q42 231 35 218 Z" fill="url(#g-liquid)" stroke="none"/>` +
+          `<path d="M28 148 Q42 152 56 148" stroke="${P.tealDark}" stroke-width="1.3"/>` +
+        `</g>` +
         `<path d="M26 30 V174 L35 220 Q42 234 49 220 L58 174 V30" fill="none" stroke="${P.ink}" stroke-width="2.6"/>` +
         `<rect x="23" y="10" width="38" height="18" rx="3" fill="url(#g-teal)" stroke="${P.ink}" stroke-width="2.2"/>` +
         `<rect x="21" y="25" width="42" height="5" rx="2" fill="#0F766E" stroke="${P.ink}" stroke-width="1.8"/>` +
@@ -401,7 +405,7 @@ function buildBiochemistrySpecs() {
         // Lower chassis (clean brushed aluminum without roof bar)
         `<rect x="20" y="172" width="184" height="40" rx="6" fill="url(#g-chassis)" stroke="${P.ink}" stroke-width="2.8"/>` +
         `<line x1="28" y1="175" x2="196" y2="175" stroke="${P.panelBg}" stroke-width="1.4"/>` +
-        oledScreen(34, 181, 102, 25, screenText(85, 198, '0.0000 g', 11, P.screenGreen, 'middle')) +
+        oledScreen(34, 181, 102, 25, screenText(85, 198, '0.0000 g', 11, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 88 })) +
         softButton(144, 184, 24, 18, 'TARE', '#3E74B4', '#FFFFFF') +
         softButton(173, 184, 20, 18, 'CAL', '#E3E6EB', P.ink);
     }, {
@@ -881,8 +885,8 @@ function buildBiochemistrySpecs() {
     'benchtop ph meter pH计 酸度计 玻璃电极 酸碱度', 268, 202, () => {
       return benchChassis(16, 74, 146, 108, { rx: 8, accentBar: true, footW: 16, footH: 6 }) +
         oledScreen(26, 90, 126, 46,
-          screenText(89, 112, 'pH  7.00', 13, P.screenGreen, 'middle') +
-          screenText(89, 128, 'ATC  25.0 °C   mV: 0', 7.3, P.screenCyan, 'middle')
+          screenText(89, 112, 'pH  7.00', 13, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 110 }) +
+          screenText(89, 128, 'ATC  25.0 °C   mV: 0', 7.3, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 112 })
         ) +
         softButton(28, 146, 36, 18, 'CAL', '#14B8A6', '#FFFFFF') +
         softButton(71, 146, 36, 18, 'READ', '#E2E8F0', P.ink) +
@@ -1007,8 +1011,8 @@ function buildBiochemistrySpecs() {
         // Touchscreen OLED showing thermal cycling curve
         oledScreen(36, 78, 122, 74,
           `<path d="M46 138 H62 V96 H84 V124 H104 V108 H126 V138 H144" fill="none" stroke="${P.screenGreen}" stroke-width="2"/>` +
-          screenText(97, 92, '95°C → 55°C → 72°C', 7.6, P.screenCyan, 'middle') +
-          screenText(97, 144, 'CYCLE 18 / 35', 7.8, P.screenAmber, 'middle')
+          screenText(97, 92, '95°C → 55°C → 72°C', 7.6, P.screenCyan, 'middle', true, { field: 'display', maxWidth: 106 }) +
+          screenText(97, 144, 'CYCLE 18 / 35', 7.8, P.screenAmber, 'middle', true, { field: 'display2', maxWidth: 106 })
         ) +
         // Right side vents + controls
         softButton(168, 82, 38, 18, 'RUN', '#14B8A6', '#FFFFFF') +
@@ -1024,8 +1028,8 @@ function buildBiochemistrySpecs() {
         // Optical head bay & recessed plate tray slot
         `<rect x="32" y="38" width="196" height="44" rx="4" fill="#F1F5F9" stroke="${P.slate}" stroke-width="1.5"/>` +
         oledScreen(40, 44, 114, 32,
-          screenText(97, 58, 'OD450: 0.842', 9.5, P.screenGreen, 'middle') +
-          screenText(97, 70, '96-WELL READ', 7, P.screenCyan, 'middle')
+          screenText(97, 58, 'OD450: 0.842', 9.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 98 }) +
+          screenText(97, 70, '96-WELL READ', 7, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 98 })
         ) +
         softButton(162, 46, 26, 26, 'READ', '#14B8A6', '#FFFFFF') +
         softButton(194, 46, 26, 26, 'OUT', '#E2E8F0', P.ink) +
@@ -1122,8 +1126,8 @@ function buildBiochemistrySpecs() {
         `<path d="M36 42 V24 Q36 18 44 18 H156 Q164 18 164 24 V42" fill="url(#g-glass)" stroke="${P.ink}" stroke-width="1.8"/>` +
         glassHighlight(44, 23, 140, 23, 2.0) +
         oledScreen(34, 82, 82, 34,
-          screenText(75, 100, '37.0 °C', 10.5, P.screenGreen, 'middle') +
-          screenText(75, 111, '00:15', 7.2, P.screenCyan, 'middle')
+          screenText(75, 100, '37.0 °C', 10.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 68 }) +
+          screenText(75, 111, '00:15', 7.2, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 68 })
         ) +
         softButton(124, 83, 20, 14, '+', '#E2E8F0', P.ink) +
         softButton(148, 83, 20, 14, '-', '#E2E8F0', P.ink) +
@@ -1325,8 +1329,10 @@ function buildBiochemistrySpecs() {
       }
       return `<!-- Canted neck + rectangular polystyrene flask body -->` +
         `<path d="M72 42 L84 68 L40 94 V168 Q40 176 50 176 H122 Q132 176 132 168 V88 L108 62 L94 34 Z" fill="url(#g-glass)" stroke="none"/>` +
-        `<path d="M43 136 H129 V168 Q129 173 121 173 H51 Q43 173 43 168 Z" fill="url(#g-liquid)" stroke="none"/>` +
-        `<path d="M43 136 Q86 139 129 136" stroke="${P.tealDark}" stroke-width="1.3"/>` +
+        `<g data-role="default-liquid">` +
+          `<path d="M43 136 H129 V168 Q129 173 121 173 H51 Q43 173 43 168 Z" fill="url(#g-liquid)" stroke="none"/>` +
+          `<path d="M43 136 Q86 139 129 136" stroke="${P.tealDark}" stroke-width="1.3"/>` +
+        `</g>` +
         `<path d="M72 42 L84 68 L40 94 V168 Q40 176 50 176 H122 Q132 176 132 168 V88 L108 62 L94 34" fill="none" stroke="${P.ink}" stroke-width="3.2"/>` +
         // Angled vented screw cap
         `<rect x="65" y="16" width="32" height="22" rx="3" transform="rotate(-22 81 27)" fill="url(#g-teal)" stroke="${P.ink}" stroke-width="2.4"/>` +
@@ -1358,8 +1364,8 @@ function buildBiochemistrySpecs() {
         glassHighlight(60, 56, 60, 152, 2.8) +
         // Controller OLED & peristaltic pumps
         oledScreen(34, 186, 128, 56,
-          screenText(98, 204, 'pH 7.02  DO 48%', 9, P.screenGreen, 'middle') +
-          screenText(98, 220, '37.0 °C  300 rpm', 8.5, P.screenCyan, 'middle') +
+          screenText(98, 204, 'pH 7.02  DO 48%', 9, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 112 }) +
+          screenText(98, 220, '37.0 °C  300 rpm', 8.5, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 112 }) +
           screenText(98, 234, 'AIR 1.5 vvm', 7.5, P.screenAmber, 'middle')
         ) +
         // Peristaltic pump heads on right
@@ -1386,8 +1392,8 @@ function buildBiochemistrySpecs() {
         labelText(68, 108, '10 mm CELL', 6.8, P.muted) +
         // Right OLED UV-Vis display + control keys
         oledScreen(120, 36, 112, 54,
-          screenText(126, 50, 'UV-VIS  280 nm', 7.5, P.screenCyan, 'start') +
-          screenText(176, 68, 'A = 0.642', 12, P.screenGreen, 'middle') +
+          screenText(126, 50, 'UV-VIS  280 nm', 7.5, P.screenCyan, 'start', true, { field: 'display', maxWidth: 98 }) +
+          screenText(176, 68, 'A = 0.642', 12, P.screenGreen, 'middle', true, { field: 'display2', maxWidth: 96 }) +
           screenText(176, 82, 'T = 22.8 %', 7.8, P.screenAmber, 'middle')
         ) +
         softButton(120, 98, 24, 16, 'λ', '#E2E8F0', P.ink) +
@@ -1420,8 +1426,8 @@ function buildBiochemistrySpecs() {
         `<rect x="97" y="108" width="16" height="10" rx="2" fill="url(#g-teal)" stroke="${P.ink}" stroke-width="1.2"/>` +
         // Front OLED + rotary dial + buttons
         oledScreen(34, 142, 98, 46,
-          screenText(83, 160, '14000 rpm', 10.5, P.screenGreen, 'middle') +
-          screenText(83, 177, '05:00  PULSE', 8, P.screenCyan, 'middle')
+          screenText(83, 160, '14000 rpm', 10.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 84 }) +
+          screenText(83, 177, '05:00  PULSE', 8, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 84 })
         ) +
         rotaryKnob(158, 165, 15, 25, { ticks: 7, teal: true }) +
         softButton(36, 198, 42, 18, 'OPEN', '#E2E8F0', P.ink) +
@@ -1444,8 +1450,10 @@ function buildBiochemistrySpecs() {
         `<line x1="18.5" y1="15" x2="18.5" y2="122" stroke="${P.muted}" stroke-width="0.8"/>` +
         `<line x1="37.5" y1="15" x2="37.5" y2="122" stroke="${P.muted}" stroke-width="0.8"/>` +
         // Sample liquid & curved meniscus inside optical window
-        `<rect x="19" y="54" width="18" height="68" fill="url(#g-liquid)" stroke="none"/>` +
-        `<path d="M19 54 Q28 57 37 54" stroke="${P.tealDark}" stroke-width="1.3"/>` +
+        `<g data-role="default-liquid">` +
+          `<rect x="19" y="54" width="18" height="68" fill="url(#g-liquid)" stroke="none"/>` +
+          `<path d="M19 54 Q28 57 37 54" stroke="${P.tealDark}" stroke-width="1.3"/>` +
+        `</g>` +
         // Thick optical fused base
         `<rect x="14" y="122" width="28" height="9" fill="#CBD5E1" fill-opacity="0.7" stroke="${P.slate}" stroke-width="1.0"/>` +
         // Open unsealed quartz glass walls
@@ -1501,8 +1509,10 @@ function buildBiochemistrySpecs() {
         // Cylindrical upper barrel tapering into sharp conical V-tip
         `<path d="M23 27 V68 L32 108 Q37 116 42 108 L51 68 V27 Z" fill="url(#g-glass)" stroke="none"/>` +
         // Liquid sample fill + meniscus
-        `<path d="M25 64 H49 L41 106 Q37 113 33 106 Z" fill="url(#g-liquid)" stroke="none"/>` +
-        `<path d="M25 64 Q37 67 49 64" stroke="${P.tealDark}" stroke-width="1.2"/>` +
+        `<g data-role="default-liquid">` +
+          `<path d="M25 64 H49 L41 106 Q37 113 33 106 Z" fill="url(#g-liquid)" stroke="none"/>` +
+          `<path d="M25 64 Q37 67 49 64" stroke="${P.tealDark}" stroke-width="1.2"/>` +
+        `</g>` +
         `<path d="M23 27 V68 L32 108 Q37 116 42 108 L51 68 V27" fill="none" stroke="${P.ink}" stroke-width="2.5"/>` +
         // Graduations right
         `<line x1="49" y1="40" x2="43" y2="40" stroke="${P.slate}" stroke-width="1.0"/>` +
@@ -1549,8 +1559,8 @@ function buildBiochemistrySpecs() {
       return benchChassis(22, 18, 166, 224, { rx: 8, accentBar: true, footW: 18, footH: 7 }) +
         // Top controller strip
         oledScreen(34, 32, 92, 32,
-          screenText(80, 46, '37.0 °C  HEAT', 8.5, P.screenGreen, 'middle') +
-          screenText(80, 58, 'RUN  48:00', 7, P.screenCyan, 'middle')
+          screenText(80, 46, '37.0 °C  HEAT', 8.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 78 }) +
+          screenText(80, 58, 'RUN  48:00', 7, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 78 })
         ) +
         rotaryKnob(154, 48, 12, -20, { ticks: 5, teal: true }) +
         // Outer insulated glass door frame
@@ -1579,8 +1589,8 @@ function buildBiochemistrySpecs() {
       return benchChassis(22, 14, 92, 250, { rx: 6, accentBar: true, footW: 16, footH: 7, footInset: 10 }) +
         // Top ultra-low temperature header OLED
         oledScreen(30, 28, 76, 32,
-          screenText(68, 43, '-80.0 °C', 10, P.screenCyan, 'middle') +
-          screenText(68, 54, 'LOCK  OK', 6.5, P.screenGreen, 'middle')
+          screenText(68, 43, '-80.0 °C', 10, P.screenCyan, 'middle', true, { field: 'display', maxWidth: 62 }) +
+          screenText(68, 54, 'LOCK  OK', 6.5, P.screenGreen, 'middle', true, { field: 'display2', maxWidth: 62 })
         ) +
         // Upper & lower insulated doors
         `<rect x="28" y="66" width="80" height="78" rx="3" fill="#FFFFFF" stroke="${P.slate}" stroke-width="1.5"/>` +
@@ -1610,8 +1620,8 @@ function buildBiochemistrySpecs() {
         `<rect x="66" y="10" width="44" height="6" rx="2" fill="${P.tealDark}" stroke="${P.ink}" stroke-width="1.6"/>` +
         // Upper OLED controller + round analog Bourdon pressure gauge
         oledScreen(34, 68, 66, 44,
-          screenText(67, 84, '121.0 °C', 9.5, P.screenGreen, 'middle') +
-          screenText(67, 100, '15m  0.12MPa', 6.8, P.screenAmber, 'middle')
+          screenText(67, 84, '121.0 °C', 9.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 52 }) +
+          screenText(67, 100, '15m  0.12MPa', 6.8, P.screenAmber, 'middle', true, { field: 'display2', maxWidth: 52 })
         ) +
         `<circle cx="124" cy="90" r="18" fill="#FFFFFF" stroke="${P.ink}" stroke-width="1.8"/>` +
         `<circle cx="124" cy="90" r="14" fill="none" stroke="${P.slate}" stroke-width="1.0"/>` +
@@ -1684,8 +1694,8 @@ function buildPhysicsSpecs() {
           `<line x1="98" y1="50" x2="98" y2="146" stroke="#9AB0B8" stroke-width="1"/>` +
           `<path d="M32 94 C41 64 50 64 59 94 S77 124 86 94 S104 64 113 94 S131 124 140 94 S154 66 164 84" fill="none" stroke="${P.teal}" stroke-width="2"/>` +
           `<path d="M32 122 H56 V92 H80 V122 H104 V92 H128 V122 H152 V92 H164" fill="none" stroke="${P.brass}" stroke-width="1.7"/>` +
-          screenText(35, 48, 'CH1 2.0V', 6.8, P.teal, 'start') +
-          screenText(98, 48, '1.00ms/div', 6.8, P.ink, 'middle') +
+          screenText(35, 48, 'CH1 2.0V', 6.8, P.teal, 'start', true, { field: 'display', maxWidth: 40 }) +
+          screenText(98, 48, '1.00ms/div', 6.8, P.ink, 'middle', true, { field: 'display2', maxWidth: 44 }) +
           screenText(161, 48, 'CH2 1.0V', 6.8, P.screenAmber, 'end')
         ) +
         softButton(30, 160, 28, 12, 'AUTO', '#14B8A6', '#FFFFFF') +
@@ -1716,8 +1726,8 @@ function buildPhysicsSpecs() {
     'function generator 信号源 函数发生器 正弦 方波 function signal generator', 300, 210, () => {
       return benchChassis(14, 18, 272, 168, { rx: 9, accentBar: true, footW: 22, footH: 7 }) +
         oledScreen(28, 36, 146, 78,
-          screenText(101, 63, '1.000 000 kHz', 12, P.screenGreen, 'middle') +
-          screenText(101, 84, '2.00 Vpp   SINE', 9, P.screenCyan, 'middle') +
+          screenText(101, 63, '1.000 000 kHz', 12, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 130 }) +
+          screenText(101, 84, '2.00 Vpp   SINE', 9, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 130 }) +
           screenText(101, 102, 'OFFSET: 0.00 V  CH1 ON', 7, P.screenAmber, 'middle')
         ) +
         softButton(30, 124, 30, 18, 'SINE', '#14B8A6', '#FFFFFF') +
@@ -1771,7 +1781,7 @@ function buildPhysicsSpecs() {
       return benchChassis(14, 18, 272, 168, { rx: 9, accentBar: true, footW: 22, footH: 7 }) +
         // CH1 panel
         oledScreen(28, 36, 112, 46,
-          screenText(84, 55, '12.00 V', 11.5, P.screenGreen, 'middle') +
+          screenText(84, 55, '12.00 V', 11.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 96 }) +
           screenText(84, 72, '0.250 A   CV', 8, P.screenCyan, 'middle')
         ) +
         rotaryKnob(56, 108, 12, -30, { ticks: 5 }) +
@@ -1780,7 +1790,7 @@ function buildPhysicsSpecs() {
         labelText(106, 129, 'CURR', 6.5, P.slate) +
         // CH2 panel
         oledScreen(160, 36, 112, 46,
-          screenText(216, 55, '12.00 V', 11.5, P.screenGreen, 'middle') +
+          screenText(216, 55, '12.00 V', 11.5, P.screenGreen, 'middle', true, { field: 'display2', maxWidth: 96 }) +
           screenText(216, 72, '0.250 A   CV', 8, P.screenCyan, 'middle')
         ) +
         rotaryKnob(194, 108, 12, -30, { ticks: 5 }) +
@@ -1808,8 +1818,8 @@ function buildPhysicsSpecs() {
     'frequency counter 频率 计数 测频仪 frequency counter', 280, 190, () => {
       return benchChassis(16, 20, 248, 148, { rx: 8, accentBar: true, footW: 20, footH: 7 }) +
         oledScreen(30, 38, 180, 48,
-          screenText(120, 62, '1.000 000 MHz', 12.5, P.screenGreen, 'middle') +
-          screenText(120, 77, 'GATE 1.0 s   CH A   AC  x1', 7.2, P.screenCyan, 'middle')
+          screenText(120, 62, '1.000 000 MHz', 12.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 164 }) +
+          screenText(120, 77, 'GATE 1.0 s   CH A   AC  x1', 7.2, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 164 })
         ) +
         rotaryKnob(234, 62, 14, 20, { ticks: 5, teal: true }) +
         labelText(234, 86, 'TRIG LVL', 6.5, P.slate) +
@@ -1832,8 +1842,8 @@ function buildPhysicsSpecs() {
     'lcr meter 电桥 电感 电容 阻抗 LCR bridge meter', 280, 200, () => {
       return benchChassis(16, 20, 248, 158, { rx: 8, accentBar: true, footW: 20, footH: 7 }) +
         oledScreen(30, 38, 180, 56,
-          screenText(120, 61, 'Cs  100.0 nF', 12.5, P.screenGreen, 'middle') +
-          screenText(120, 80, 'D 0.0020   1.00 kHz  1.0V', 7.5, P.screenCyan, 'middle')
+          screenText(120, 61, 'Cs  100.0 nF', 12.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 164 }) +
+          screenText(120, 80, 'D 0.0020   1.00 kHz  1.0V', 7.5, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 164 })
         ) +
         rotaryKnob(234, 66, 14, -20, { ticks: 5, teal: true }) +
         softButton(30, 104, 34, 18, 'L/C/R', '#14B8A6', '#FFFFFF') +
@@ -2224,8 +2234,8 @@ function buildPhysicsSpecs() {
         `<rect x="62" y="28" width="144" height="68" rx="9" fill="url(#g-chassis)" stroke="${P.ink}" stroke-width="2.8"/>` +
         `<line x1="72" y1="31" x2="196" y2="31" stroke="${P.panelBg}" stroke-width="1.5"/>` +
         oledScreen(82, 46, 74, 34,
-          screenText(119, 62, '+4.90 N', 10, P.screenGreen, 'middle') +
-          screenText(119, 73, '100 Hz  ZERO', 6.2, P.screenCyan, 'middle')
+          screenText(119, 62, '+4.90 N', 10, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 60 }) +
+          screenText(119, 73, '100 Hz  ZERO', 6.2, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 60 })
         ) +
         softButton(164, 52, 28, 22, 'TARE', '#3E74B4', '#FFFFFF') +
         // Signal cable + DIN connector right
@@ -2313,8 +2323,8 @@ function buildPhysicsSpecs() {
     'photogate timer 光电门 计时 计数 timer photogate 数字毫秒计', 280, 190, () => {
       return benchChassis(16, 20, 248, 148, { rx: 8, accentBar: true, footW: 20, footH: 7 }) +
         oledScreen(30, 38, 180, 48,
-          screenText(120, 62, '0.01234 s', 13, P.screenGreen, 'middle') +
-          screenText(120, 77, 'MODE: S2   MEM 01', 7.5, P.screenCyan, 'middle')
+          screenText(120, 62, '0.01234 s', 13, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 164 }) +
+          screenText(120, 77, 'MODE: S2   MEM 01', 7.5, P.screenCyan, 'middle', true, { field: 'display2', maxWidth: 164 })
         ) +
         rotaryKnob(234, 62, 14, -40, { ticks: 5, teal: true }) +
         labelText(234, 86, 'MODE', 6.8, P.slate) +
@@ -2722,9 +2732,9 @@ function buildPhysicsSpecs() {
         `<rect x="25" y="21" width="106" height="194" rx="8" fill="url(#g-chassis)" stroke="${P.ink}" stroke-width="1.8"/>` +
         // Backlit OLED measurement screen
         oledScreen(33, 28, 90, 48,
-          screenText(40, 42, 'AUTO  DC', 7, P.screenCyan, 'start') +
+          screenText(40, 42, 'AUTO  DC', 7, P.screenCyan, 'start', true, { field: 'display2', maxWidth: 50 }) +
           screenText(116, 42, 'HOLD', 6.5, P.screenAmber, 'end') +
-          screenText(78, 62, '4.982 V', 14.5, P.screenGreen, 'middle') +
+          screenText(78, 62, '4.982 V', 14.5, P.screenGreen, 'middle', true, { field: 'display', maxWidth: 76 }) +
           `<line x1="40" y1="69" x2="116" y2="69" stroke="${P.slate}" stroke-width="1.2"/>` +
           `<line x1="40" y1="69" x2="86" y2="69" stroke="${P.screenGreen}" stroke-width="2.2"/>`
         ) +

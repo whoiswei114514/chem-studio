@@ -346,7 +346,7 @@ class WorkspaceTests : public QObject {
         QVERIFY(visible().isEmpty());
         search->clear();
         domain->setCurrentIndex(domain->findData("biochemistry"));
-        QCOMPARE(visible().size(), 56);
+        QCOMPARE(visible().size(), 57);
         domain->setCurrentIndex(domain->findData("annotation"));
         QVERIFY(visible().size() >= 23);
         filterElectrical();

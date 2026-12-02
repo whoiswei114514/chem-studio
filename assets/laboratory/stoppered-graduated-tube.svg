@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="58" height="220" viewBox="0 0 58 220">
+<title>具塞刻度试管（10 mL / 25 mL）</title>
+<g data-role="default-liquid">
+      <path d="M18.5 124 H39.5 V200 A10.5 10.5 0 0 1 18.5 200 Z" fill="#DCF0F7" stroke="none"/>
+      <line x1="18.5" y1="124" x2="39.5" y2="124" stroke="#7ECAE6" stroke-width="1.8"/>
+    </g>
+  <path d="M21 26 L22 46 H36 L37 26" fill="#F3F4F6" stroke="#B8BCC2" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M16 14 C16 6 22 3 29 3 C36 3 42 6 42 14 C42 20 38 23 39 26 H19 C20 23 16 20 16 14 Z" fill="#FFFFFF" stroke="#333333" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="17" y="23.5" width="24" height="3" rx="1.2" fill="#F3F4F6" stroke="#333333" stroke-width="1.6"/>
+  <g><line x1="30.025" y1="68" x2="38" y2="68" stroke="#8C929A" stroke-width="1.4" stroke-linecap="round"/><line x1="32.5" y1="80.2" x2="38" y2="80.2" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="32.5" y1="92.4" x2="38" y2="92.4" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="32.5" y1="104.6" x2="38" y2="104.6" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="32.5" y1="116.8" x2="38" y2="116.8" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="30.025" y1="129" x2="38" y2="129" stroke="#8C929A" stroke-width="1.4" stroke-linecap="round"/><line x1="32.5" y1="141.2" x2="38" y2="141.2" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="32.5" y1="153.4" x2="38" y2="153.4" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="32.5" y1="165.6" x2="38" y2="165.6" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="32.5" y1="177.8" x2="38" y2="177.8" stroke="#8C929A" stroke-width="1" stroke-linecap="round"/><line x1="30.025" y1="190" x2="38" y2="190" stroke="#8C929A" stroke-width="1.4" stroke-linecap="round"/></g>
+  <text x="29" y="60" data-field="label" data-max-width="17" font-size="5.4" font-weight="700" font-family="Segoe UI, sans-serif" fill="#2E5A8F" text-anchor="middle">25 mL</text>
+  <path d="M18.5 48 V200 A10.5 10.5 0 0 0 39.5 200 V48" fill="none" stroke="#333333" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.5 26 L16.7 48 H18.5" fill="none" stroke="#333333" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41.5 26 L41.3 48 H39.5" fill="none" stroke="#333333" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20.7 49.4 Q29 52 37.3 49.4" fill="none" stroke="#DCE8EC" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="186" viewBox="0 0 210 186">
+<title>展开后层析图谱（多泳道 Rf 显色）</title>
+<rect x="14" y="12" width="182" height="162" rx="2" fill="#FFFFFF" stroke="#333333" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="22" y1="30" x2="188" y2="30" stroke="#2E5A8F" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <line x1="22" y1="146" x2="188" y2="146" stroke="#4A4F55" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="24" y="25" font-size="6.8" font-family="Segoe UI, sans-serif" fill="#2E5A8F" text-anchor="start">Front</text>
+      <text x="24" y="160" font-size="6.8" font-family="Segoe UI, sans-serif" fill="#4A4F55" text-anchor="start">Origin</text>
+      <text x="186" y="25" font-size="7.5" font-weight="700" font-family="Consolas, monospace" fill="#333333" text-anchor="end">Rf = a / b</text>
+      <circle cx="48" cy="146" r="2.0" fill="#B8BCC2" stroke="#333333" stroke-width="1.0"/>
+        <text x="48" y="162" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="#4A4F55" text-anchor="middle">1</text>
+      <ellipse cx="48" cy="92" rx="8" ry="5" fill="#8B5CF6" stroke="#333333" stroke-width="1.4"/>
+      <ellipse cx="48" cy="120" rx="7" ry="4.5" fill="#5F9A6E" stroke="#333333" stroke-width="1.4"/>
+      <circle cx="82" cy="146" r="2.0" fill="#B8BCC2" stroke="#333333" stroke-width="1.0"/>
+        <text x="82" y="162" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="#4A4F55" text-anchor="middle">2</text>
+      <ellipse cx="82" cy="74" rx="8.5" ry="5.5" fill="#5F9A6E" stroke="#333333" stroke-width="1.4"/>
+      <circle cx="116" cy="146" r="2.0" fill="#B8BCC2" stroke="#333333" stroke-width="1.0"/>
+        <text x="116" y="162" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="#4A4F55" text-anchor="middle">3</text>
+      <ellipse cx="116" cy="54" rx="8" ry="5" fill="#E4A838" stroke="#333333" stroke-width="1.4"/>
+      <ellipse cx="116" cy="94" rx="7.5" ry="5" fill="#8B5CF6" stroke="#333333" stroke-width="1.4"/>
+      <circle cx="150" cy="146" r="2.0" fill="#B8BCC2" stroke="#333333" stroke-width="1.0"/>
+        <text x="150" y="162" font-size="8.2" font-weight="700" font-family="Segoe UI, sans-serif" fill="#4A4F55" text-anchor="middle">4</text>
+      <ellipse cx="150" cy="50" rx="8.5" ry="5" fill="#5F9A6E" stroke="#333333" stroke-width="1.4"/>
+      <line x1="176" y1="30" x2="176" y2="146" stroke="#8C929A" stroke-width="1.2"/>
+      <line x1="173" y1="30" x2="179" y2="30" stroke="#8C929A" stroke-width="1.2"/>
+      <line x1="173" y1="146" x2="179" y2="146" stroke="#8C929A" stroke-width="1.2"/>
+      <text x="182" y="92" font-size="7" font-family="Consolas, monospace" fill="#4A4F55" text-anchor="middle">b</text>
+      <line x1="116" y1="54" x2="164" y2="54" stroke="#8C929A" stroke-width="1.0" stroke-dasharray="2 2"/>
+      <text x="166" y="102" font-size="7" font-family="Consolas, monospace" fill="#4A4F55" text-anchor="middle">a</text>
+</svg>
