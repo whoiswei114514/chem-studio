@@ -2,6 +2,12 @@
 
 ## 未发布 — 2026-12-02
 
+- **原生 C++ MCP 服务端（`chem-studio-mcp.exe`，混合实时桥接 + 无头回退模式）**：
+  - 新增零外部运行时依赖的 Stdio JSON-RPC 2.0 MCP 服务端 `chem-studio-mcp.exe`（自动适配标准换行 JSON 与 `Content-Length` 两种帧协议），严格隔离 Windows `stdout` / `stderr` 防止底层库输出污染协议通道。
+  - 在 `MainWindow` 中集成仅限当前用户的本地安全 `QLocalServer` 实时桥接（`CHEM_MCP_PIPE` 可覆盖）：桌面窗口运行时 MCP 自动实时操控当前画布并将整批编辑合并为单步可撤销记录；未开窗口或指定 `--headless` / `projectPath` 时自动无头执行。
+  - 暴露 **18 个工具与 2 个资源**，覆盖离线 BGE 语义/关键词器材检索、器材几何与端口检查、原子化画布操作（摆放、全部 P1 参数/液位/双相分液/翻转/蒸汽/文字覆写、端口对齐装配与插入深度、柔性探头端点调节、对齐分布与删除）、PNG/SVG/PDF 及 MCP `image` 预览导出、化学方程式配平与计量换算、元素周期表查询、以及 Open Babel SMILES/MOL 解析导出。
+  - 新增 `mcp_server` 端到端 CTest 测试套件及使用文档 `docs/MCP.md`。
+
 - **实验工作台交互能力升级（P1 引擎 + 无头 CLI 导出 + 生化/分析器材扩充）**：
   - **器材翻转与多孔参数化**：新增左右/上下镜像翻转（`flipX` / `flipY`，同步镜像端口坐标、端口法线朝向与拖拽手柄，并保持文字标注正向可读）；支持试管架（4–12 孔）、多孔水浴锅（2–6 孔）、比色皿架（4–6 孔）及漏斗架（2–4 孔）的 `holeCount` 参数化切换。
   - **纯矢量动态液位、双相分液与状态交互**：实现 `liquidLevel`、`liquidColor`、`liquidPhase2Color`（支持分液漏斗双相分层）、仪器屏幕与试剂瓶标签 `textOverrides` 动态覆写，以及沸水浴/多孔水浴 `steamEnabled` 蒸汽效果开关（全部采用无 `<clipPath>` / `<linearGradient>` / `<image>` 的纯矢量 SVG 重构管线）。

@@ -2,6 +2,8 @@
 #include "core/document.h"
 #include "core/runtime_paths.h"
 #include "drawing.h"
+#include "mcp/canvas_actions.h"
+#include "mcp/live_bridge.h"
 #include "apparatus_search.h"
 #include "molecule_view.h"
 #include "structure_editor.h"
@@ -376,6 +378,14 @@ MainWindow::MainWindow(bool automatic) : automated(automatic) {
         drawing->fitCanvas();
     });
     dirty = false;
+    if (!automated || qEnvironmentVariableIsSet("CHEM_MCP_ENABLE_BRIDGE")) {
+        liveBridge = new LiveBridgeServer(
+            [this](const QString& method, const QJsonObject& params, QString* error) {
+                return handleLiveBridgeRequest(method, params, error);
+            },
+            this);
+        liveBridge->start();
+    }
 }
 
 QWidget* MainWindow::editorPage() {
@@ -3065,5 +3075,185 @@ void MainWindow::captureScreenshots(const QString& directory) {
         ++*index;
     });
     timer->start();
+}
+
+QJsonObject MainWindow::handleLiveBridgeRequest(const QString& method, const QJsonObject& params, QString* error) {
+    if (method == QLatin1String("health")) {
+        const QJsonObject summary = drawing->inspectScene(false, false);
+        return {
+            {"version", QStringLiteral(CHEM_VERSION)},
+            {"pid", QCoreApplication::applicationPid()},
+            {"pipe", liveBridge ? liveBridge->pipeName() : QString()},
+            {"currentFile", currentFile},
+            {"title", projectName->text()},
+            {"page", pages->currentIndex()},
+            {"dirty", dirty},
+            {"itemCount", summary.value(QStringLiteral("itemCount"))},
+            {"connectionCount", summary.value(QStringLiteral("connectionCount"))},
+        };
+    }
+    if (method == QLatin1String("project_info")) {
+        const QJsonObject summary = drawing->inspectScene(false, false);
+        return {
+            {"title", projectName->text()},
+            {"currentFile", currentFile},
+            {"page", pages->currentIndex()},
+            {"dirty", dirty},
+            {"reaction", reactionInput->text()},
+            {"smiles", smilesInput->text()},
+            {"bounds", summary.value(QStringLiteral("bounds"))},
+            {"itemCount", summary.value(QStringLiteral("itemCount"))},
+            {"connectionCount", summary.value(QStringLiteral("connectionCount"))},
+        };
+    }
+    if (method == QLatin1String("project_open")) {
+        const QString path = params.value(QStringLiteral("path")).toString();
+        if (path.isEmpty() || !QFileInfo::exists(path)) {
+            if (error)
+                *error = QStringLiteral("项目文件不存在: %1").arg(path);
+            return {};
+        }
+        if (!openProjectFile(path)) {
+            if (error)
+                *error = status ? status->text() : QStringLiteral("打开项目失败");
+            return {};
+        }
+        if (params.contains(QStringLiteral("page")))
+            showPage(qBound(0, params.value(QStringLiteral("page")).toInt(), 5));
+        return handleLiveBridgeRequest(QStringLiteral("project_info"), {}, error);
+    }
+    if (method == QLatin1String("project_save")) {
+        QString targetPath = params.value(QStringLiteral("path")).toString().trimmed();
+        if (targetPath.isEmpty())
+            targetPath = currentFile;
+        if (targetPath.isEmpty()) {
+            if (error)
+                *error = QStringLiteral("请提供保存路径 path");
+            return {};
+        }
+        if (!targetPath.endsWith(QLatin1String(".chem"), Qt::CaseInsensitive))
+            targetPath += QLatin1String(".chem");
+        QDir().mkpath(QFileInfo(targetPath).absolutePath());
+        QString saveErr;
+        if (!saveProject(targetPath, state(), &saveErr)) {
+            if (error)
+                *error = saveErr;
+            return {};
+        }
+        currentFile = QFileInfo(targetPath).absoluteFilePath();
+        dirty = false;
+        report(QStringLiteral("项目已保存"));
+        return {
+            {"path", currentFile},
+            {"bytes", QFileInfo(currentFile).size()},
+            {"title", projectName->text()},
+        };
+    }
+    if (method == QLatin1String("project_new")) {
+        loading = true;
+        editor->clear();
+        const QString title = params.value(QStringLiteral("title")).toString().trimmed();
+        projectName->setText(title.isEmpty() ? QStringLiteral("未命名化学文稿") : title);
+        drawing->restore({});
+        drawing->undoStack.clear();
+        currentFile.clear();
+        reactionInput->setText(QStringLiteral("H2 + O2 -> H2O"));
+        smilesInput->setText(QStringLiteral("CCO"));
+        moleculeSourceMol.clear();
+        structureDocument = {};
+        moleculeSourceIsDrawing = false;
+        structureEditor->loadStructure(QString());
+        balanceReaction();
+        generateMolecule();
+        autosave->stop();
+        loading = false;
+        dirty = false;
+        showPage(qBound(0, params.value(QStringLiteral("page")).toInt(2), 5));
+        report(QStringLiteral("已通过 MCP 新建项目"));
+        return handleLiveBridgeRequest(QStringLiteral("project_info"), {}, error);
+    }
+    if (method == QLatin1String("drawing_inspect")) {
+        const bool includePorts = params.value(QStringLiteral("includePorts")).toBool(true);
+        const bool includeArtwork = params.value(QStringLiteral("includeArtwork")).toBool(false);
+        return drawing->inspectScene(includePorts, includeArtwork);
+    }
+    if (method == QLatin1String("drawing_clear")) {
+        if (params.value(QStringLiteral("loadExample")).toBool(false)) {
+            drawing->loadExample();
+        } else {
+            const auto before = drawing->state();
+            drawing->restore({});
+            drawing->commitSnapshot(before, QStringLiteral("MCP 清空画布"));
+        }
+        if (params.value(QStringLiteral("switchToDrawing")).toBool(true))
+            showPage(2);
+        markDirty();
+        return drawing->inspectScene(false, false);
+    }
+    if (method == QLatin1String("drawing_apply_operations")) {
+        QString opError;
+        const QJsonObject res = applyCanvasOperations(drawing, params, &opError);
+        if (!opError.isEmpty()) {
+            if (error)
+                *error = opError;
+            return {};
+        }
+        if (params.value(QStringLiteral("switchToDrawing")).toBool(true))
+            showPage(2);
+        markDirty();
+        return res;
+    }
+    if (method == QLatin1String("drawing_check_connection")) {
+        const QString modeStr = params.value(QStringLiteral("mode")).toString();
+        auto cmode = DrawingView::ConnectionMode::Automatic;
+        if (modeStr.compare(QLatin1String("hose"), Qt::CaseInsensitive) == 0)
+            cmode = DrawingView::ConnectionMode::Hose;
+        else if (modeStr.compare(QLatin1String("assembly"), Qt::CaseInsensitive) == 0)
+            cmode = DrawingView::ConnectionMode::Assembly;
+        return drawing->checkConnection(params.value(QStringLiteral("from")).toString(),
+                                        params.value(QStringLiteral("fromPort")).toString(),
+                                        params.value(QStringLiteral("to")).toString(),
+                                        params.value(QStringLiteral("toPort")).toString(),
+                                        cmode);
+    }
+    if (method == QLatin1String("drawing_export")) {
+        QString exportErr;
+        QByteArray pngBytes;
+        QJsonObject res = exportCanvas(drawing, params, QStringLiteral("live-gui"), &exportErr, &pngBytes);
+        if (!exportErr.isEmpty()) {
+            if (error)
+                *error = exportErr;
+            return {};
+        }
+        if (!pngBytes.isEmpty())
+            res[QStringLiteral("base64Png")] = QString::fromLatin1(pngBytes.toBase64());
+        return res;
+    }
+    if (method == QLatin1String("sync_reaction")) {
+        const QString eq = params.value(QStringLiteral("equation")).toString();
+        if (!eq.isEmpty()) {
+            reactionInput->setText(eq);
+            balanceReaction();
+            if (params.value(QStringLiteral("switchToPage")).toBool(false))
+                showPage(1);
+            markDirty();
+        }
+        return {{"synced", true}, {"reaction", reactionInput->text()}};
+    }
+    if (method == QLatin1String("sync_smiles")) {
+        const QString smi = params.value(QStringLiteral("smiles")).toString();
+        if (!smi.isEmpty()) {
+            smilesInput->setText(smi);
+            moleculeSourceIsDrawing = false;
+            generateMolecule(false);
+            if (params.value(QStringLiteral("switchToPage")).toBool(false))
+                showPage(3);
+            markDirty();
+        }
+        return {{"synced", true}, {"smiles", smilesInput->text()}};
+    }
+    if (error)
+        *error = QStringLiteral("不支持的 Live Bridge 方法: %1").arg(method);
+    return {};
 }
 } // namespace chem

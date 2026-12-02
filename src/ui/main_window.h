@@ -15,6 +15,7 @@ class QPushButton;
 class QTimer;
 namespace chem {
 class DrawingView;
+class LiveBridgeServer;
 class MoleculeView;
 class StructureEditor;
 class MainWindow : public QMainWindow {
@@ -79,6 +80,7 @@ class MainWindow : public QMainWindow {
     QJsonArray snippets;
     QTimer* autosave = nullptr;
     QLabel* elementDetail = nullptr;
+    LiveBridgeServer* liveBridge = nullptr;
     bool reactionValid = false;
     QWidget* editorPage();
     QWidget* reactionPage();
@@ -108,5 +110,6 @@ class MainWindow : public QMainWindow {
     void exportFile(const QString& format);
     bool writeExport(const QString& format, const QString& path);
     void report(const QString& message, bool error = false);
+    QJsonObject handleLiveBridgeRequest(const QString& method, const QJsonObject& params, QString* error);
 };
 } // namespace chem

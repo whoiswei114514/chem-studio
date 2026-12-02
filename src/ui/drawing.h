@@ -159,6 +159,15 @@ class DrawingView : public QGraphicsView {
                          ConnectionMode mode = ConnectionMode::Automatic) const;
     bool connectItems(const QString& from, const QString& fromPort, const QString& to, const QString& toPort,
                       ConnectionMode mode = ConnectionMode::Automatic);
+    DrawingItem* findItem(const QString& id) const;
+    QJsonObject inspectScene(bool includePorts = true, bool includeArtwork = false) const;
+    QJsonObject checkConnection(const QString& from, const QString& fromPort, const QString& to, const QString& toPort,
+                                ConnectionMode mode = ConnectionMode::Automatic) const;
+    int disconnectMatching(const QString& connectionId = {}, const QString& from = {}, const QString& fromPort = {},
+                           const QString& to = {}, const QString& toPort = {}, const QString& itemId = {});
+    void commitSnapshot(const QJsonArray& before, const QString& title, const QStringList& selection = {});
+    bool suppressCommits() const { return commitsSuppressed; }
+    void setSuppressCommits(bool suppressed) { commitsSuppressed = suppressed; }
     void setPort(const QString& itemId, const QString& port, QPointF point, QPointF direction);
     void updateConnections(DrawingItem* changedItem = nullptr);
     void setPanMode(bool enabled);
@@ -169,6 +178,7 @@ class DrawingView : public QGraphicsView {
     void setSelectionLabel(const QString& text);
     bool exportSvg(const QString& path);
     bool exportPng(const QString& path, int scale = 2);
+    bool exportPdf(const QString& path);
     void loadExample();
   signals:
     void changed();
@@ -217,6 +227,7 @@ class DrawingView : public QGraphicsView {
     bool fitting = false;
     bool extendingWorkspace = false;
     bool updatingConnections = false;
+    bool commitsSuppressed = false;
     QPointer<DrawingItem> draggedPortItem, portCandidate;
     QString draggedPort, candidatePort;
     QPointF portPointer, portDirectionAnchor;

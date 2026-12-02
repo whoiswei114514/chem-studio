@@ -36,6 +36,7 @@
 - **全新元素周期表**：覆盖全部 118 号元素完整物化数据与中文名称，支持 10 类元素分类高亮筛选与实时检索（序数、符号、中英文名称、分类），并在详情面板内置动态 **Bohr 电子层模型图**、结构化性质表以及一键「插入文稿」「复制信息」「计算摩尔质量」。
 - **化学工具与分子结构**：化学式排版、摩尔质量和元素组成、反应配平与化学计量；内置离线 Ketcher / Indigo 结构绘制画布及 SMILES / MOL 导入，支持二维结构与 Three.js 三维构象查看。
 - **报告输出与无头命令行导出**：按当前页面导出 PNG、SVG、PDF、HTML、LaTeX、MOL、SMILES、KET、RXN 等格式，保存 `.chem` 项目；提供 Word、PowerPoint、Excel 的插入入口。支持命令行无头导出：`ChemStudio.exe --open <file.chem> [--export-png <out.png> [--scale N]] [--export-svg <out.svg>]`（`--scale` 支持 `1–8`，默认 `2`，DirectWrite 高清中英文混排渲染）。
+- **原生 MCP 服务端（AI 协作绘图与计算）**：随软件附带 `chem-studio-mcp.exe`（标准 Stdio JSON-RPC 2.0，零外部运行时依赖），支持**实时画布桥接**（自动联动已打开的 `ChemStudio.exe` 窗口并可单步撤销）与**无头工作台回退**双模式，暴露 **18 个工具与 2 个资源**（离线语义检材、原子化画布装配/端口吸附/液位与文字覆写、反应配平与化学计量、Open Babel 分子解析及高清 PNG/SVG/PDF 导出），详见 [MCP 使用指南](docs/MCP.md)。
 
 器材图是用于报告的简化示意图；其中一部分是供自由排版的符号，不具有自动装配连接口。实际支持的导出格式取决于当前页面。
 
@@ -69,6 +70,7 @@ npm ci
 - [项目结构与器材扩展](docs/ARCHITECTURE.md)
 - [第三方依赖与许可](docs/THIRD_PARTY.md)
 - [结构绘制与文件](docs/STRUCTURE_EDITOR.md)
+- [MCP 服务端（AI 协作绘图）](docs/MCP.md)
 - [参与贡献](CONTRIBUTING.md)
 - [更新记录](CHANGELOG.md)
 

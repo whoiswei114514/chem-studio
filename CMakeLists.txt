@@ -14,7 +14,7 @@ set(CHEM_EDITOR_MODULES "${CHEM_NODE_MODULES}" CACHE PATH "Chemical editor Node 
 set(CHEM_WEBVIEW2_ROOT "${CHEM_DEPS_ROOT}/webview2" CACHE PATH "Extracted WebView2 SDK")
 option(CHEM_ENABLE_ASSET_TESTS "Run tests requiring locally licensed artwork packs" OFF)
 option(CHEM_ENABLE_DESKTOP_TESTS "Run Windows desktop tests (moves the mouse)" OFF)
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Xml Widgets Svg SvgWidgets PrintSupport Concurrent Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Xml Widgets Svg SvgWidgets PrintSupport Concurrent Network Test)
 find_path(OPENBABEL_INCLUDE_DIR openbabel/mol.h PATH_SUFFIXES openbabel3 REQUIRED)
 find_library(OPENBABEL_LIBRARY NAMES openbabel REQUIRED)
 add_library(openbabel INTERFACE)
@@ -133,6 +133,8 @@ add_executable(ChemStudio WIN32
   src/ui/apparatus_library.cpp src/ui/apparatus_library.h
   src/ui/molecule_view.cpp src/ui/molecule_view.h
   src/ui/structure_editor.cpp src/ui/structure_editor.h
+  src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
+  src/mcp/live_bridge.cpp src/mcp/live_bridge.h
   "${CMAKE_CURRENT_BINARY_DIR}/icons.qrc"
 )
 find_program(NODE_EXECUTABLE node REQUIRED)
@@ -150,17 +152,30 @@ add_dependencies(ChemStudio chem_viewer_assets chem_structure_assets)
 target_include_directories(ChemStudio SYSTEM PRIVATE "${CHEM_WEBVIEW2_ROOT}/build/native/include")
 target_compile_definitions(ChemStudio PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 configure_file("${CHEM_WEBVIEW2_ROOT}/build/native/x64/WebView2Loader.dll" "${CMAKE_CURRENT_BINARY_DIR}/WebView2Loader.dll" COPYONLY)
-target_link_libraries(ChemStudio PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent)
+target_link_libraries(ChemStudio PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Network)
 target_compile_definitions(ChemStudio PRIVATE CHEM_VERSION="${PROJECT_VERSION}" CHEM_DEPS_ROOT="${CHEM_DEPS_ROOT}")
+
+add_executable(chem-studio-mcp
+  src/mcp/mcp_main.cpp
+  src/mcp/mcp_server.cpp src/mcp/mcp_server.h
+  src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
+  src/mcp/live_bridge.cpp src/mcp/live_bridge.h
+  src/ui/drawing.cpp src/ui/drawing.h
+  src/ui/apparatus_library.cpp src/ui/apparatus_library.h
+)
+target_compile_definitions(chem-studio-mcp PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN CHEM_VERSION="${PROJECT_VERSION}" CHEM_DEPS_ROOT="${CHEM_DEPS_ROOT}")
+target_link_libraries(chem-studio-mcp PRIVATE chem_search Qt6::Widgets Qt6::Svg Qt6::PrintSupport Qt6::Network)
 if(MSVC)
   target_compile_options(chem_core PRIVATE /utf-8)
   target_compile_options(chem_search PRIVATE /utf-8)
   target_compile_options(chem_office PRIVATE /utf-8)
   target_compile_options(ChemStudio PRIVATE /utf-8)
+  target_compile_options(chem-studio-mcp PRIVATE /utf-8)
 else()
   target_compile_options(chem_core PRIVATE -Wall -Wextra)
   target_compile_options(chem_search PRIVATE -Wall -Wextra)
   target_compile_options(ChemStudio PRIVATE -Wall -Wextra)
+  target_compile_options(chem-studio-mcp PRIVATE -Wall -Wextra)
 endif()
 
 enable_testing()
@@ -185,9 +200,11 @@ set_tests_properties(connection_rules PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=of
 add_executable(chem_physics_tests tests/physics_workspace_review.cpp
   src/ui/main_window.cpp src/ui/main_window.h src/ui/drawing.cpp src/ui/drawing.h
   src/ui/apparatus_library.cpp src/ui/apparatus_library.h src/ui/molecule_view.cpp src/ui/molecule_view.h
-  src/ui/structure_editor.cpp src/ui/structure_editor.h "${CMAKE_CURRENT_BINARY_DIR}/icons.qrc")
+  src/ui/structure_editor.cpp src/ui/structure_editor.h
+  src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
+  src/mcp/live_bridge.cpp src/mcp/live_bridge.h "${CMAKE_CURRENT_BINARY_DIR}/icons.qrc")
 target_include_directories(chem_physics_tests SYSTEM PRIVATE "${CHEM_WEBVIEW2_ROOT}/build/native/include")
-target_link_libraries(chem_physics_tests PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Test)
+target_link_libraries(chem_physics_tests PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Network Qt6::Test)
 target_compile_definitions(chem_physics_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
   CHEM_VERSION="${PROJECT_VERSION}" CHEM_DEPS_ROOT="${CHEM_DEPS_ROOT}" PHYSICS_REVIEW_VARIANT="public")
 add_dependencies(chem_physics_tests chem_viewer_assets chem_structure_assets)
@@ -268,8 +285,10 @@ endif()
 add_executable(chem_workspace_tests tests/workspace_tests.cpp src/ui/main_window.cpp src/ui/main_window.h
   src/ui/drawing.cpp src/ui/drawing.h src/ui/apparatus_library.cpp src/ui/apparatus_library.h
   src/ui/molecule_view.cpp src/ui/molecule_view.h src/ui/structure_editor.cpp src/ui/structure_editor.h
+  src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
+  src/mcp/live_bridge.cpp src/mcp/live_bridge.h
   "${CMAKE_CURRENT_BINARY_DIR}/icons.qrc")
-target_link_libraries(chem_workspace_tests PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Test)
+target_link_libraries(chem_workspace_tests PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Network Qt6::Test)
 target_include_directories(chem_workspace_tests SYSTEM PRIVATE "${CHEM_WEBVIEW2_ROOT}/build/native/include")
 target_compile_definitions(chem_workspace_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN CHEM_VERSION="${PROJECT_VERSION}" CHEM_DEPS_ROOT="${CHEM_DEPS_ROOT}")
 add_dependencies(chem_workspace_tests chem_viewer_assets chem_structure_assets)
@@ -285,8 +304,10 @@ endif()
 add_executable(chem_button_audit_tests tests/button_audit_tests.cpp src/ui/main_window.cpp src/ui/main_window.h
   src/ui/drawing.cpp src/ui/drawing.h src/ui/apparatus_library.cpp src/ui/apparatus_library.h
   src/ui/molecule_view.cpp src/ui/molecule_view.h src/ui/structure_editor.cpp src/ui/structure_editor.h
+  src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
+  src/mcp/live_bridge.cpp src/mcp/live_bridge.h
   "${CMAKE_CURRENT_BINARY_DIR}/icons.qrc")
-target_link_libraries(chem_button_audit_tests PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Test)
+target_link_libraries(chem_button_audit_tests PRIVATE chem_office chem_search Qt6::Widgets Qt6::Svg Qt6::SvgWidgets Qt6::PrintSupport Qt6::Concurrent Qt6::Network Qt6::Test)
 target_include_directories(chem_button_audit_tests SYSTEM PRIVATE "${CHEM_WEBVIEW2_ROOT}/build/native/include")
 target_compile_definitions(chem_button_audit_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN CHEM_VERSION="${PROJECT_VERSION}" CHEM_DEPS_ROOT="${CHEM_DEPS_ROOT}")
 add_dependencies(chem_button_audit_tests chem_viewer_assets chem_structure_assets)
@@ -294,4 +315,14 @@ if(CHEM_ENABLE_DESKTOP_TESTS)
   add_test(NAME button_audit COMMAND chem_button_audit_tests -o "${CMAKE_CURRENT_BINARY_DIR}/Testing/button_audit.txt,txt")
   set_tests_properties(button_audit PROPERTIES TIMEOUT 180 ENVIRONMENT "QT_QPA_PLATFORM=windows" RESOURCE_LOCK desktop_input)
 endif()
+add_executable(chem_mcp_tests tests/mcp_tests.cpp
+  src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
+  src/mcp/live_bridge.cpp src/mcp/live_bridge.h
+  src/ui/drawing.cpp src/ui/drawing.h
+  src/ui/apparatus_library.cpp src/ui/apparatus_library.h)
+target_link_libraries(chem_mcp_tests PRIVATE chem_search Qt6::Widgets Qt6::Svg Qt6::PrintSupport Qt6::Network Qt6::Test)
+target_compile_definitions(chem_mcp_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN CHEM_VERSION="${PROJECT_VERSION}" CHEM_DEPS_ROOT="${CHEM_DEPS_ROOT}")
+add_dependencies(chem_mcp_tests chem-studio-mcp)
+add_test(NAME mcp_server COMMAND chem_mcp_tests -o "${CMAKE_CURRENT_BINARY_DIR}/Testing/mcp_server.txt,txt")
+set_tests_properties(mcp_server PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 180)
 set_tests_properties(drawing drawing_geometry PROPERTIES RESOURCE_LOCK desktop_input)
