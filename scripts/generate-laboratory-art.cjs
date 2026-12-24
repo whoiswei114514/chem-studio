@@ -2354,6 +2354,7 @@ function buildAssets() {
         { id: 'mouth', x: cx, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 26, depth: 20, target: [cx, 170], edge: [12, 10, 42, 10] },
         { id: 'contents-seat', x: cx, y: 186, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
         { id: 'base', x: cx, y: 197, dx: 0, dy: 1, type: 'base' },
+        { id: 'grip-site', x: cx, y: 88, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [cx, 24, cx, 158] },
       ],
     });
   }
@@ -2387,6 +2388,7 @@ function buildAssets() {
         { id: 'mouth', x: cx, y: 26, dx: 0, dy: -1, type: 'glass-female', diameter: 25, depth: 22, target: [cx, 184], edge: [16.5, 26, 41.5, 26] },
         { id: 'contents-seat', x: cx, y: 200, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
         { id: 'base', x: cx, y: 211, dx: 0, dy: 1, type: 'base' },
+        { id: 'grip-site', x: cx, y: 98, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [cx, 48, cx, 166] },
       ],
     });
   }

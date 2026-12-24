@@ -623,10 +623,20 @@ class CatalogAssemblyTests : public QObject {
             {"studio:retort-stand", "rail", "studio:clamp", "clamp"},
             {"studio:retort-stand", "rail", "studio:burette-clamp", "clamp"},
             {"studio:clamp", "grip", "studio:graham", "grip-site"},
+            {"studio:clamp", "grip", "studio:round-bottom-flask", "grip-site"},
+            {"lab:three-prong-clamp", "grip", "studio:round-bottom-flask", "grip-site"},
+            {"studio:burette-clamp", "grip-left", "studio:burette", "grip-site"},
+            {"studio:test-tube-holder", "grip", "studio:test-tube", "grip-site"},
+            {"studio:pinch-clamp", "grip", "studio:rubber-tube", "grip-site"},
             {"studio:clamp", "grip", "lab:pressure-equalizing-funnel", "grip-site"},
             {"studio:retort-ring", "surface", "studio:conical-flask", "base"},
             {"studio:ring-with-gauze", "surface", "studio:beaker", "base"},
+            {"studio:heating-mantle", "surface", "studio:round-bottom-flask", "base"},
+            {"studio:water-bath", "surface", "studio:round-bottom-flask", "base"},
+            {"studio:ice-bath", "surface", "studio:round-bottom-flask", "base"},
+            {"studio:sand-bath", "surface", "studio:round-bottom-flask", "base"},
             {"studio:test-tube-rack", "rack-40", "studio:eudiometer", "base"},
+            {"studio:test-tube-rack", "rack-40", "studio:test-tube", "base"},
             {"studio:filter-paper", "surface", "studio:beaker", "base"},
             {"studio:tlc-plate", "lane", "studio:tlc-spot", "spot"},
             {"studio:beaker", "contents-seat", "studio:magnetic-stir-bar", "contents"},
@@ -896,6 +906,133 @@ class CatalogAssemblyTests : public QObject {
         QVERIFY(flask);
         QCOMPARE(flask->neckCount, 3);
         QCOMPARE(view.state(), saved);
+    }
+    void clampAndHeatingMantleHoldRoundBottomFlask() {
+        // 1. All 4 neck counts of round-bottom-flask expose grip-site & base and connect cleanly.
+        for (int necks = 1; necks <= 4; ++necks) {
+            DrawingView view;
+            precise(view);
+            view.addApparatus("studio:round-bottom-flask", {300, 220});
+            auto* flask = selected(view);
+            QVERIFY(flask);
+            selectOnly(view, flask);
+            view.setSelectionNeckCount(necks);
+            QCOMPARE(flask->neckCount, necks);
+            QVERIFY2(flask->ports.contains("grip-site"), qPrintable(QString("missing grip-site for %1-neck").arg(necks)));
+            QVERIFY2(flask->ports.contains("base"), qPrintable(QString("missing base for %1-neck").arg(necks)));
+            view.addApparatus("studio:clamp", {100, 200});
+            auto* clamp = selected(view);
+            QVERIFY(view.connectItems(clamp->id, "grip", flask->id, "grip-site", DrawingView::ConnectionMode::Assembly));
+            view.addApparatus("studio:heating-mantle", {500, 400});
+            auto* mantle = selected(view);
+            QVERIFY(view.connectItems(mantle->id, "surface", flask->id, "base", DrawingView::ConnectionMode::Assembly));
+            // Concentric seating: flask bulb center (80,112) matches mantle well center (92,18).
+            const QPointF bulbCenter = flask->mapToScene({80, 112});
+            const QPointF wellCenter = mantle->mapToScene({92, 18});
+            QVERIFY2(QLineF(bulbCenter, wellCenter).length() < 0.1,
+                     qPrintable(QString("necks=%1 bulb=(%2,%3) well=(%4,%5)")
+                                    .arg(necks).arg(bulbCenter.x()).arg(bulbCenter.y())
+                                    .arg(wellCenter.x()).arg(wellCenter.y())));
+        }
+
+        // 2. Full 4-piece tree {retort-stand, clamp, round-bottom-flask, heating-mantle} moves as one + undo/redo/restore.
+        {
+            DrawingView view;
+            precise(view);
+            view.addApparatus("studio:retort-stand", {180, 160});
+            auto* stand = selected(view);
+            view.addApparatus("studio:clamp", {360, 220});
+            auto* clamp = selected(view);
+            QVERIFY(view.connectItems(stand->id, "rail", clamp->id, "clamp", DrawingView::ConnectionMode::Assembly));
+            view.addApparatus("studio:round-bottom-flask", {420, 240});
+            auto* flask = selected(view);
+            QVERIFY(view.connectItems(clamp->id, "grip", flask->id, "grip-site", DrawingView::ConnectionMode::Assembly));
+            view.addApparatus("studio:heating-mantle", {520, 420});
+            auto* mantle = selected(view);
+            QVERIFY(view.connectItems(flask->id, "base", mantle->id, "surface", DrawingView::ConnectionMode::Assembly));
+            const auto assembled = view.state();
+            QCOMPARE(assembled.size(), 7);
+            const QPointF mantleBefore = mantle->pos();
+            const QPointF flaskBefore = flask->pos();
+            const QPointF clampBefore = clamp->pos();
+            selectOnly(view, stand);
+            view.setSelectionTransform(stand->pos() + QPointF(42, -18), 1, 0);
+            QVERIFY(QLineF(clamp->pos() - clampBefore, QPointF(42, -18)).length() < 0.01);
+            QVERIFY(QLineF(flask->pos() - flaskBefore, QPointF(42, -18)).length() < 0.01);
+            QVERIFY(QLineF(mantle->pos() - mantleBefore, QPointF(42, -18)).length() < 0.01);
+            const auto moved = view.state();
+            view.undoStack.undo();
+            QCOMPARE(view.state(), assembled);
+            view.undoStack.redo();
+            QCOMPARE(view.state(), moved);
+            DrawingView restored;
+            restored.restore(moved);
+            QCOMPARE(restored.state(), moved);
+        }
+
+        // 3. Interactive mouse drag: sliding clamp along stand rail snaps onto flask grip-site,
+        //    then sliding clamped flask down into heating-mantle retains clamp-flask and snaps flask-mantle.
+        {
+            DrawingView view;
+            view.resize(1200, 900);
+            view.resetTransform();
+            view.scene()->setProperty("snap", true);
+            view.scene()->setProperty("precise", false);
+            view.snap = true;
+            view.centerOn(450, 350);
+
+            view.addApparatus("studio:retort-stand", {200, 150});
+            auto* stand = selected(view);
+            view.addApparatus("studio:clamp", {240, 220});
+            auto* clamp = selected(view);
+            QVERIFY(view.connectItems(stand->id, "rail", clamp->id, "clamp", DrawingView::ConnectionMode::Assembly));
+
+            // Place flask slightly below clamp's grip (within 10px horizontally, 12px down from grip)
+            view.addApparatus("studio:round-bottom-flask", {420, 260});
+            auto* flask = selected(view);
+            const QPointF targetFlaskDelta = clamp->portPosition("grip") - flask->portPosition("grip-site") + QPointF(0, 20);
+            view.scene()->setProperty("precise", true);
+            flask->moveBy(targetFlaskDelta.x(), targetFlaskDelta.y());
+            view.scene()->setProperty("precise", false);
+
+            // Drag clamp downward along stand rail so clamp.grip reaches flask.grip-site
+            const QPoint grabClamp = view.mapFromScene(clamp->mapToScene({75, 16}));
+            const QPoint dropClamp = view.mapFromScene(clamp->mapToScene({75, 36}));
+            QTest::mousePress(view.viewport(), Qt::LeftButton, Qt::NoModifier, grabClamp);
+            QTest::mouseMove(view.viewport(), dropClamp);
+            QTest::mouseRelease(view.viewport(), Qt::LeftButton, Qt::NoModifier, dropClamp);
+
+            // Both stand-clamp AND clamp-flask links must exist!
+            int supportLinks = 0;
+            for (const auto& entry : view.state())
+                if (entry.toObject()["kind"].toString() == "connection" && entry.toObject()["mode"].toString() == "support")
+                    ++supportLinks;
+            QCOMPARE(supportLinks, 2);
+
+            // Now position heating mantle 10px below flask.base (within snap range after sliding down 10px)
+            view.addApparatus("studio:heating-mantle", {500, 500});
+            auto* mantle = selected(view);
+            const QPointF mantleDelta = flask->portPosition("base") - mantle->portPosition("surface") + QPointF(0, 14);
+            view.scene()->setProperty("precise", true);
+            mantle->moveBy(mantleDelta.x(), mantleDelta.y());
+            view.scene()->setProperty("precise", false);
+
+            // Drag clamped flask down along its neck grip-site into mantle.surface
+            // (select flask first so the previously selected mantle's rotation handle doesn't intercept the click)
+            selectOnly(view, flask);
+            const QPoint grabFlask = view.mapFromScene(flask->mapToScene({80, 72}));
+            const QPoint dropFlask = view.mapFromScene(flask->mapToScene({80, 86}));
+            QTest::mousePress(view.viewport(), Qt::LeftButton, Qt::NoModifier, grabFlask);
+            QTest::mouseMove(view.viewport(), dropFlask);
+            QTest::mouseRelease(view.viewport(), Qt::LeftButton, Qt::NoModifier, dropFlask);
+
+            supportLinks = 0;
+            for (const auto& entry : view.state())
+                if (entry.toObject()["kind"].toString() == "connection" && entry.toObject()["mode"].toString() == "support")
+                    ++supportLinks;
+            QCOMPARE(supportLinks, 3);
+            QVERIFY(QLineF(flask->mapToScene({80, 112}), mantle->mapToScene({92, 18})).length() < 0.5);
+        }
     }
 };
 QTEST_MAIN(CatalogAssemblyTests)

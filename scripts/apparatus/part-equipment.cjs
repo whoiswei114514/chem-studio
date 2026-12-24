@@ -107,11 +107,11 @@ module.exports = function registerEquipment(register) {
       height: 48,
       svg: body,
       search: 'hot plate 加热板 电热板 恒温加热台',
-      ports: [{ id: 'surface', x: 98, y: 6, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [surfacePort('surface', 28, 6, 168, 6), basePort(98, 44)],
     });
   }
 
-  // magnetic-stirrer-heater (184x82) — surface: (92, 8)
+  // magnetic-stirrer-heater (184x82) — surface: (92, 8), base: (92, 77)
   // Trapezoidal slanted silver panel + rocker switch + dual rotary knobs (NO LCD text clutter)
   {
     const id = 'magnetic-stirrer-heater';
@@ -130,33 +130,38 @@ module.exports = function registerEquipment(register) {
       height: 82,
       svg: body,
       search: 'magnetic stirrer heater 磁力加热搅拌器 磁力搅拌恒温加热台',
-      ports: [{ id: 'surface', x: 92, y: 8, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [surfacePort('surface', 40, 8, 144, 8), basePort(92, 77)],
     });
   }
 
-  // heating-mantle (154x132) — surface: (77, 14)
-  // Steel-blue housing + silver top rim + white lower control strip + central knob + 2 dots
+  // heating-mantle (184x148) — surface: (92, 86), base: (92, 142)
+  // Recessed hemispherical cradle (center (92,18), inner R=70, liner R=75) with transparent cavity
   {
     const id = 'heating-mantle';
-    const body = `<rect x="14" y="22" width="126" height="98" rx="3" fill="${C.steelBlue}" stroke="${C.stroke}" stroke-width="2.2"/>
-      <rect x="14" y="14" width="126" height="10" rx="2" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.2"/>
-      <line x1="20" y1="18" x2="134" y2="18" stroke="${C.chassisTop}" stroke-width="2.0" stroke-linecap="round"/>
-      <rect x="24" y="80" width="106" height="32" rx="3" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="1.6"/>
-      <circle cx="44" cy="96" r="4" fill="${C.amber}" stroke="${C.stroke}" stroke-width="1.2"/>
-      ${S.rotaryKnob(id, 77, 96, 11, 15, { dark: true })}
-      <circle cx="110" cy="96" r="4" fill="${C.subaRed}" stroke="${C.stroke}" stroke-width="1.2"/>
-      <rect x="22" y="120" width="16" height="5" rx="1.5" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="1.4"/>
-      <rect x="116" y="120" width="16" height="5" rx="1.5" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="1.4"/>`;
+    const body = `<path d="M10 18 H17 A75 75 0 0 0 167 18 H174 V134 Q174 137 171 137 H13 Q10 137 10 134 Z" fill="${C.steelBlue}" stroke="${C.stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M17 18 A75 75 0 0 0 167 18 H162 A70 70 0 0 1 22 18 Z" fill="${C.chassisMid}" stroke="${C.stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M19.5 18 A72.5 72.5 0 0 0 164.5 18" fill="none" stroke="${C.muted}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <rect x="10" y="12" width="12" height="6" rx="1.5" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.0"/>
+      <rect x="162" y="12" width="12" height="6" rx="1.5" fill="${C.chassisBot}" stroke="${C.stroke}" stroke-width="2.0"/>
+      <rect x="24" y="100" width="136" height="29" rx="3" fill="${C.chassisTop}" stroke="${C.stroke}" stroke-width="1.6"/>
+      <circle cx="48" cy="114.5" r="3.8" fill="${C.amber}" stroke="${C.stroke}" stroke-width="1.2"/>
+      ${S.rotaryKnob(id, 92, 114.5, 10, 15, { dark: true })}
+      <circle cx="136" cy="114.5" r="3.8" fill="${C.subaRed}" stroke="${C.stroke}" stroke-width="1.2"/>
+      <rect x="22" y="137" width="16" height="5" rx="1.5" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="1.4"/>
+      <rect x="146" y="137" width="16" height="5" rx="1.5" fill="${C.darkPanel}" stroke="${C.stroke}" stroke-width="1.4"/>`;
     register(id, '电热套', '加热', {
-      width: 154,
-      height: 132,
+      width: 184,
+      height: 148,
       svg: body,
       search: 'heating mantle 电热套 调温电热套 圆底烧瓶加热套',
-      ports: [{ id: 'surface', x: 77, y: 14, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [
+        { id: 'surface', x: 92, y: 86, dx: 0, dy: -1, type: 'surface', diameter: 0 },
+        basePort(92, 142),
+      ],
     });
   }
 
-  // sand-bath (200x84) — surface: (100, 22)
+  // sand-bath (200x84) — surface: (100, 44), base: (100, 70)
   // Clean open rectangular sand trough w/ C.sandLight / C.sandDark (NO hot-plate base underneath)
   {
     const id = 'sand-bath';
@@ -176,7 +181,7 @@ module.exports = function registerEquipment(register) {
       height: 84,
       svg: body,
       search: 'sand bath 砂浴 高温砂浴锅 均匀加热',
-      ports: [{ id: 'surface', x: 100, y: 22, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [surfacePort('surface', 30, 44, 170, 44), basePort(100, 70)],
     });
   }
 
@@ -235,6 +240,7 @@ module.exports = function registerEquipment(register) {
           target: [90, 76],
           edge: [12, 14, 168, 14],
         },
+        surfacePort('surface', 28, 92, 152, 92),
         basePort(90, 108),
       ],
     });
@@ -273,6 +279,7 @@ module.exports = function registerEquipment(register) {
           target: [84, 62],
           edge: [12, 14, 156, 14],
         },
+        surfacePort('surface', 32, 68, 136, 68),
         basePort(105, 80),
       ],
     });
@@ -389,7 +396,11 @@ module.exports = function registerEquipment(register) {
       height: 94,
       svg: `${fill}\n  ${wall}`,
       search: 'crucible 坩埚 瓷坩埚 灼烧容器 高温灰化',
-      ports: [{ id: 'mouth', x: 45, y: 12, dx: 0, dy: -1, type: 'mouth', diameter: 70, depth: 20, target: [45, 72], edge: [10, 12, 80, 12] }],
+      ports: [
+        { id: 'mouth', x: 45, y: 12, dx: 0, dy: -1, type: 'mouth', diameter: 70, depth: 20, target: [45, 72], edge: [10, 12, 80, 12] },
+        basePort(45, 84),
+        { id: 'grip-site', x: 45, y: 36, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [45, 18, 45, 64] },
+      ],
     });
   }
 
@@ -418,7 +429,10 @@ module.exports = function registerEquipment(register) {
       height: 66,
       svg: `${fill}\n  ${wall}`,
       search: 'evaporating dish 蒸发皿 瓷蒸发皿 浓缩结晶',
-      ports: [basePort(65, 56)],
+      ports: [
+        basePort(65, 56),
+        { id: 'grip-site', x: 65, y: 26, dx: 0, dy: -1, type: 'grip-site', diameter: 0, segment: [30, 26, 100, 26] },
+      ],
     });
   }
 

@@ -1,5 +1,14 @@
 # 更新记录
 
+## 未发布 — 2026-12-25
+
+- **修复夹具夹持、电热套嵌套与滑动支撑次级吸附**：
+  - 为 `assets/apparatus` 46 项常用玻璃器皿、导管、漏斗、量具及 `assets/laboratory` 刻度试管补齐 `grip-site` 夹持接口（`studio:syringe` 保持无 `grip-site`，`studio:retort-stand` 保持无 `surface`），共覆盖 50 项 `studio:*` 与对应 `lab:*` 器材，使万能夹、滴定管夹、三爪夹、试管夹、止水夹与坩埚钳均可正常夹持。
+  - 为圆底烧瓶 1–4 颈全部变体补齐 `base@(80, 180)`，为试管/侧支试管与坩埚补齐 `base`，为水槽/水浴锅/冰浴补齐内部 `surface` 线段，并为砂浴、加热板与磁力加热搅拌器补齐 `surface` 线段与 `base` 接口。
+  - 将 `studio:heating-mantle` 重绘为 `184×148` Chemix 风格纯矢量内凹半球形电热套（内腔透明，双 Z-order 均清晰显示烧瓶、液面与磁力搅拌子），`surface@(92, 86)` 与圆底烧瓶（`R=68`）同心嵌套并保留 `2 px` 均匀间隙。
+  - 修复 `DrawingView::mouseReleaseEvent`：保留滑动支撑（`support`）连接时不再抑制其他空闲接口的吸附，并提前清除 `activeDrag` 使联动更新生效，支持沿铁架台滑动万能夹自动夹住烧瓶、沿烧瓶颈滑动烧瓶自动落入电热套。
+  - 将 `portSchema` 升至 `8`，自动迁移旧版 `.chem` 存档缺失的 `grip-site`、`base`、`surface` 以及旧版 `154×132` 电热套的外观、尺寸、接口与变换中心（自定义接口保持不变）。
+
 ## 未发布 — 2026-12-02
 
 - **原生 C++ MCP 服务端（`chem-studio-mcp.exe`，混合实时桥接 + 无头回退模式）**：

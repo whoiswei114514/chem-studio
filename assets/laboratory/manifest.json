@@ -4152,6 +4152,21 @@
           "dx": 0,
           "dy": 1,
           "type": "base"
+        },
+        {
+          "id": "grip-site",
+          "x": 27,
+          "y": 88,
+          "dx": 1,
+          "dy": 0,
+          "type": "grip-site",
+          "diameter": 0,
+          "segment": [
+            27,
+            24,
+            27,
+            158
+          ]
         }
       ],
       "sha256": "9b0a9ae6dc45a9c2c048ae25016975a08fbd81901a3a9bdc8ad4d41f5e53eb49",
@@ -4209,6 +4224,21 @@
           "dx": 0,
           "dy": 1,
           "type": "base"
+        },
+        {
+          "id": "grip-site",
+          "x": 29,
+          "y": 98,
+          "dx": 1,
+          "dy": 0,
+          "type": "grip-site",
+          "diameter": 0,
+          "segment": [
+            29,
+            48,
+            29,
+            166
+          ]
         }
       ],
       "sha256": "8b2a90121b5d12ce93dbdd6b6af0b9a96df77b6efa399d6955ca6dc1da77e4ba",

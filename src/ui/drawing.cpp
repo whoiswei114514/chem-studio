@@ -2044,7 +2044,7 @@ QJsonObject DrawingItem::json() const {
             {"portDiameters", diameters}, {"portTypes", types}, {"portSegments", segments},
             {"portEdges", edges},
             {"portDepths", depths}, {"portTargets", targets}, {"boreCount", boreCount},
-            {"portSchema", 7},
+            {"portSchema", 8},
             {"customPorts", custom}, {"neckCount", neckCount}, {"holeCount", holeCount},
             {"flipX", flipX}, {"flipY", flipY}, {"steamEnabled", steamEnabled},
             {"liquidLevel", liquidLevel},
@@ -2070,13 +2070,25 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
         item->setHoleCount(o["holeCount"].toInt());
     if (item->boreCount >= 0)
         item->setBoreCount(o["boreCount"].toInt(0));
-    const bool migratePhysics = o["portSchema"].toInt() < 6 && item->kind.startsWith("physics:") && findArtwork(item->kind);
-    const bool migratePorts = migratePhysics || (o["portSchema"].toInt() < 5 && findArtwork(item->kind));
-    const auto plainGlassPorts = o["portSchema"].toInt() < 7 ? item->portTypes.keys("glass-joint") : QStringList();
+    const int schema = o["portSchema"].toInt();
+    const bool migratePhysics = schema < 6 && item->kind.startsWith("physics:") && findArtwork(item->kind);
+    const bool migratePorts = migratePhysics || (schema < 5 && findArtwork(item->kind));
+    const bool migrateSupportPorts = schema < 8 && findArtwork(item->kind);
+    const bool upgradeHeatingMantle = migrateSupportPorts && item->kind == "studio:heating-mantle";
+    const auto plainGlassPorts = schema < 7 ? item->portTypes.keys("glass-joint") : QStringList();
+    const QSizeF defaultSize = item->size;
+    const auto defaultPorts = item->ports;
+    const auto defaultDirections = item->portDirections;
+    const auto defaultDiameters = item->portDiameters;
+    const auto defaultTypes = item->portTypes;
+    const auto defaultSegments = item->portSegments;
+    const auto defaultEdges = item->portEdges;
+    const auto defaultDepths = item->portDepths;
+    const auto defaultTargets = item->portTargets;
     QSet<QString> declaredCustom;
     for (const auto& value : o["customPorts"].toArray())
         declaredCustom.insert(value.toString());
-    if (o.contains("artwork") && !migratePhysics) {
+    if (o.contains("artwork") && !migratePhysics && !upgradeHeatingMantle) {
         const auto savedArtwork = o["artwork"].toString().toUtf8();
         if (item->baseArtwork.isEmpty())
             item->baseArtwork = savedArtwork;
@@ -2163,14 +2175,56 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
                 item->portTargets[it.key()] = {xy[0].toDouble(), xy[1].toDouble()};
         }
     }
+    if (migrateSupportPorts) {
+        for (auto it = defaultPorts.cbegin(); it != defaultPorts.cend(); ++it) {
+            const auto& p = it.key();
+            if (declaredCustom.contains(p))
+                continue;
+            const auto t = defaultTypes.value(p);
+            const bool addMissing = !item->ports.contains(p) && (t == "grip-site" || t == "base" || t == "surface");
+            const bool refreshSurface = t == "surface" &&
+                                        (upgradeHeatingMantle || item->kind == "studio:sand-bath" ||
+                                         item->kind == "studio:hot-plate" ||
+                                         item->kind == "studio:magnetic-stirrer-heater");
+            const bool refreshMantleBase = upgradeHeatingMantle && t == "base";
+            if (!addMissing && !refreshSurface && !refreshMantleBase)
+                continue;
+            item->ports[p] = it.value();
+            if (defaultDirections.contains(p))
+                item->portDirections[p] = defaultDirections.value(p);
+            if (defaultDiameters.contains(p))
+                item->portDiameters[p] = defaultDiameters.value(p);
+            if (defaultTypes.contains(p))
+                item->portTypes[p] = defaultTypes.value(p);
+            if (defaultSegments.contains(p))
+                item->portSegments[p] = defaultSegments.value(p);
+            else
+                item->portSegments.remove(p);
+            if (defaultEdges.contains(p))
+                item->portEdges[p] = defaultEdges.value(p);
+            else
+                item->portEdges.remove(p);
+            if (defaultDepths.contains(p))
+                item->portDepths[p] = defaultDepths.value(p);
+            else
+                item->portDepths.remove(p);
+            if (defaultTargets.contains(p))
+                item->portTargets[p] = defaultTargets.value(p);
+            else
+                item->portTargets.remove(p);
+        }
+    }
     for (const auto& value : o["customPorts"].toArray())
         if (item->ports.contains(value.toString()))
             item->customPorts.insert(value.toString());
-    item->size = QSizeF(qBound(0.01, o["w"].toDouble(item->size.width()), 4000.0),
-                        qBound(0.01, o["h"].toDouble(item->size.height()), 4000.0));
+    item->size = upgradeHeatingMantle
+        ? defaultSize
+        : QSizeF(qBound(0.01, o["w"].toDouble(item->size.width()), 4000.0),
+                 qBound(0.01, o["h"].toDouble(item->size.height()), 4000.0));
     const auto pivot = o["pivot"].toArray();
-    item->setTransformOriginPoint(pivot.size() == 2 ? QPointF(pivot[0].toDouble(), pivot[1].toDouble()) :
-                                                     QPointF(item->size.width() / 2, item->size.height() / 2));
+    item->setTransformOriginPoint(!upgradeHeatingMantle && pivot.size() == 2
+                                      ? QPointF(pivot[0].toDouble(), pivot[1].toDouble())
+                                      : QPointF(item->size.width() / 2, item->size.height() / 2));
     item->flipX = o["flipX"].toBool(false);
     item->flipY = o["flipY"].toBool(false);
     item->steamEnabled = o["steamEnabled"].toBool(false);
@@ -4684,7 +4738,6 @@ void DrawingView::mouseReleaseEvent(QMouseEvent* event) {
                     if (QLineF(a, b).length() < 18 / transform().m11() &&
                         matePorts(shape, port, receiver, receivingPort, "support")) {
                         link->captureAttachment(shapeById(scene(), link->from), shapeById(scene(), link->to));
-                        retainedInsertion = true;
                     } else {
                         delete link;
                     }
@@ -4708,12 +4761,12 @@ void DrawingView::mouseReleaseEvent(QMouseEvent* event) {
                 }
             }
         }
+        activeDrag = DragMode::None;
         if (moved && snap && scene()->property("snap").toBool() && !previousPrecise &&
             !preciseDrag && !retainedInsertion && !(event->modifiers() & Qt::ControlModifier))
             snapSelectionToPort(14 / transform().m11());
         scene()->setProperty("precise", previousPrecise);
         preciseDrag = false;
-        activeDrag = DragMode::None;
         updateConnections();
         commit(beforeDrag, QStringLiteral("移动图形"), dragSelection);
     }

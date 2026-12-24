@@ -52,6 +52,7 @@ function registerContainers(register) {
         { id: 'mouth', x: 76, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 128, depth: 25, target: [79, 138], edge: [12, 14, 140, 14] },
         { id: 'contents-seat', x: 79, y: 149, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
         { id: 'base', x: 79, y: 166, dx: 0, dy: 1, type: 'base', diameter: 0 },
+        { id: 'grip-site', x: 79, y: 86, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [79, 34, 79, 144] },
       ],
     });
 
@@ -69,6 +70,7 @@ function registerContainers(register) {
         { id: 'mouth', x: 74, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 124, depth: 25, target: [78, 138], edge: [12, 14, 136, 14] },
         { id: 'outlet', x: 153, y: 67, dx: 0.814, dy: 0.581, type: 'tube', diameter: 10, edge: [156, 63, 150, 71] },
         { id: 'base', x: 78, y: 166, dx: 0, dy: 1, type: 'base', diameter: 0 },
+        { id: 'grip-site', x: 78, y: 100, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [78, 72, 78, 144] },
       ],
     });
 
@@ -98,6 +100,7 @@ function registerContainers(register) {
         `  <path d="M16 14 V144 H144 V14" fill="none" ${glassStroke}/>`,
       ports: [
         { id: 'mouth', x: 80, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 128, depth: 25, target: [80, 120], edge: [16, 14, 144, 14] },
+        { id: 'surface', x: 80, y: 142, dx: 0, dy: -1, type: 'surface', diameter: 0, segment: [24, 142, 136, 142] },
         { id: 'base', x: 80, y: 146, dx: 0, dy: 1, type: 'base', diameter: 0 },
       ],
     });
@@ -163,6 +166,7 @@ function registerContainers(register) {
       { id: 'mouth', x: 70, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 38, depth: 24, target: [70, 156], edge: [51, 10, 89, 10] },
       { id: 'contents-seat', x: 70, y: 178, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
       { id: 'base', x: 70, y: 196, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 70, y: 36, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [70, 18, 70, 54] },
     ],
   });
 
@@ -177,6 +181,7 @@ function registerContainers(register) {
       { id: 'mouth', x: 63, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 38, depth: 24, target: [63, 156], edge: [44, 10, 82, 10] },
       { id: 'outlet', x: 112, y: 40, dx: 1, dy: 0, type: 'tube', diameter: 8, segment: [108, 40, 84, 40], edge: [112, 36, 112, 44] },
       { id: 'base', x: 63, y: 196, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 63, y: 32, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [63, 18, 63, 54] },
     ],
   });
 
@@ -187,6 +192,8 @@ function registerContainers(register) {
       `<path d="M8 10 Q11 12 11 18 V168 A13 13 0 0 0 37 168 V18 Q37 12 40 10" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>`,
     ports: [
       { id: 'mouth', x: 24, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 32, depth: 28, target: [24, 145], edge: [8, 10, 40, 10] },
+      { id: 'base', x: 24, y: 181, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 24, y: 74, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [24, 24, 24, 154] },
     ],
   });
 
@@ -197,6 +204,8 @@ function registerContainers(register) {
     ports: [
       { id: 'mouth', x: 24, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 32, depth: 28, target: [24, 145], edge: [8, 10, 40, 10] },
       { id: 'outlet', x: 70, y: 45.5, dx: 1, dy: 0, type: 'tube', diameter: 7, edge: [70, 42, 70, 49] },
+      { id: 'base', x: 24, y: 181, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 24, y: 92, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [24, 58, 24, 154] },
     ],
   });
 
@@ -343,13 +352,15 @@ function registerContainers(register) {
       edge: g.edge,
     }));
     ports.push({ id: 'contents-seat', x: 80, y: 162, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 });
+    ports.push({ id: 'base', x: 80, y: 180, dx: 0, dy: 1, type: 'base', diameter: 0 });
+    const gripNeck = geom.find((g) => g.straightDrop) || geom[0];
+    ports.push({ id: 'grip-site', x: gripNeck.mx, y: 28, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [gripNeck.mx, 14, gripNeck.mx, 44] });
     return { svg: `${outerPath}${bridges}\n  ${arcs}${frontSvg}`, ports };
   }
 
   const rbf1 = buildChemixRbf([
     { id: 'mouth', deg: 0, mx: 80, my: 6, hw: 13.5, lipHw: 17.5, baseDegL: -11.5, baseDegR: 11.5, straightDrop: true, depth: 25 },
   ]);
-  rbf1.ports.push({ id: 'base', x: 80, y: 180, dx: 0, dy: 1, type: 'base', diameter: 0 });
 
   const rbf2 = buildChemixRbf([
     { id: 'mouth', deg: 0, mx: 72, my: 8, hw: 13.5, lipHw: 17.0, baseDegL: -18.5, baseDegR: 5.5, straightDrop: true },
@@ -395,6 +406,7 @@ function registerContainers(register) {
       { id: 'mouth', x: 75, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 36, depth: 25, target: [75, 165], edge: [57, 10, 93, 10] },
       { id: 'contents-seat', x: 75, y: 188, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
       { id: 'base', x: 75, y: 204, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 75, y: 48, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [75, 18, 75, 80] },
     ],
   });
 
@@ -430,6 +442,7 @@ function registerContainers(register) {
         },
         { id: 'contents-seat', x: 62, y: 186, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
         { id: 'base', x: 62, y: 206, dx: 0, dy: 1, type: 'base', diameter: 0 },
+        { id: 'grip-site', x: 62, y: 74, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [62, 20, 62, 98] },
       ],
     });
   }
@@ -463,6 +476,7 @@ function registerContainers(register) {
         { id: 'outlet', x: tipX, y: tipY, dx: ux, dy: uy, type: 'tube', diameter: r(hwArm * 2), edge: [uTip[0], uTip[1], lTip[0], lTip[1]] },
         { id: 'contents-seat', x: cx0, y: 168, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
         { id: 'base', x: cx0, y: 184, dx: 0, dy: 1, type: 'base', diameter: 0 },
+        { id: 'grip-site', x: 60, y: 46, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [60, 18, 60, 74] },
       ],
     });
   }
@@ -476,6 +490,7 @@ function registerContainers(register) {
     ports: [
       { id: 'mouth', x: 54, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 26, depth: 25, target: [54, 180], edge: [41, 10, 67, 10] },
       { id: 'base', x: 54, y: 236, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 54, y: 68, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [54, 20, 54, 116] },
     ],
   });
 
@@ -494,6 +509,7 @@ function registerContainers(register) {
     ports: [
       { id: 'mouth', x: 50, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 14, depth: 22, target: [50, 145], edge: [43, 10, 57, 10] },
       { id: 'base', x: 50, y: 192, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 50, y: 70, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [50, 56, 50, 88] },
     ],
   });
 
@@ -506,6 +522,7 @@ function registerContainers(register) {
     ports: [
       { id: 'mouth', x: 50, y: 12, dx: 0, dy: -1, type: 'mouth', diameter: 68, depth: 24, target: [50, 160], edge: [16, 12, 84, 12] },
       { id: 'base', x: 50, y: 206, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 50, y: 100, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [50, 32, 50, 178] },
     ],
   });
 
@@ -523,6 +540,7 @@ function registerContainers(register) {
     ports: [
       { id: 'mouth', x: 56, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 40, depth: 24, target: [56, 150], edge: [28, 10, 84, 10] },
       { id: 'base', x: 56, y: 186, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 56, y: 42, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [56, 28, 56, 52] },
     ],
   });
 
@@ -539,6 +557,7 @@ function registerContainers(register) {
     ports: [
       { id: 'mouth', x: 42, y: 8, dx: 0, dy: -1, type: 'mouth', diameter: 28, depth: 20, target: [42, 150], edge: [26, 8, 58, 8] },
       { id: 'base', x: 42, y: 196, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 42, y: 110, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [42, 68, 42, 168] },
     ],
   });
 
@@ -604,7 +623,10 @@ function registerTubing(register) {
       (cap ? `\n  <line x1="${cx}" y1="12" x2="${cx}" y2="168" stroke="${C.inner}" stroke-width="2.0" stroke-linecap="round"/>` : '');
     register(id, name, '导管', {
       width: widthBox, height: 180, svg,
-      ports: endsToPorts([[cx, 10, 0, -1], [cx, 170, 0, 1]], w, hw, 'tube'),
+      ports: [
+        ...endsToPorts([[cx, 10, 0, -1], [cx, 170, 0, 1]], w, hw, 'tube'),
+        { id: 'grip-site', x: cx, y: 90, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [cx, 28, cx, 152] },
+      ],
     });
   }
 
@@ -618,7 +640,10 @@ function registerTubing(register) {
     register(id, '90° 弯管', '导管', {
       width: 136, height: 152,
       svg: openTubeWall(d, 20, '#FFFFFF', 'butt'),
-      ports,
+      ports: [
+        ...ports,
+        { id: 'grip-site', x: 120, y: 60, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [120, 26, 120, 98] },
+      ],
     });
   }
 
@@ -626,14 +651,20 @@ function registerTubing(register) {
   register('s-bent-tube', 'S 形管', '导管', {
     width: 160, height: 110,
     svg: openTubeWall('M20 12 V38 C20 56 36 56 56 56 H104 C124 56 140 56 140 74 V98', 20, '#FFFFFF', 'butt'),
-    ports: endsToPorts([[20, 12, 0, -1], [140, 98, 0, 1]], 20, 8.2, 'tube'),
+    ports: [
+      ...endsToPorts([[20, 12, 0, -1], [140, 98, 0, 1]], 20, 8.2, 'tube'),
+      { id: 'grip-site', x: 80, y: 56, dx: 0, dy: -1, type: 'grip-site', diameter: 0, segment: [46, 56, 114, 56] },
+    ],
   });
 
   // U-bent-tube (144x132 — wide Chemix U-bend)
   register('u-bent-tube', 'U 形管', '导管', {
     width: 144, height: 132,
     svg: openTubeWall('M22 12 V68 A50 50 0 0 0 122 68 V12', 20, '#FFFFFF', 'butt'),
-    ports: endsToPorts([[22, 12, 0, -1], [122, 12, 0, -1]], 20, 8.2, 'tube'),
+    ports: [
+      ...endsToPorts([[22, 12, 0, -1], [122, 12, 0, -1]], 20, 8.2, 'tube'),
+      { id: 'grip-site', x: 22, y: 46, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [22, 24, 22, 72] },
+    ],
   });
 
   // Salt bridge (164x148 — inverted ∩-shape matching Chemix; inlet bottom-left dy:1, outlet bottom-right dy:1)
@@ -660,7 +691,10 @@ function registerTubing(register) {
       `  <path d="${d}" fill="none" stroke="#D0735B" stroke-width="8.8" stroke-linecap="butt"/>`;
     register('rubber-tube', '橡胶软管', '导管', {
       width: 200, height: 68, svg,
-      ports: endsToPorts([[12, 40, -0.92, 0.39], [188, 28, 0.92, -0.39]], 15, 6.0, 'hose'),
+      ports: [
+        ...endsToPorts([[12, 40, -0.92, 0.39], [188, 28, 0.92, -0.39]], 15, 6.0, 'hose'),
+        { id: 'grip-site', x: 100, y: 34, dx: 0, dy: -1, type: 'grip-site', diameter: 0, segment: [12, 40, 188, 28] },
+      ],
     });
   }
 
@@ -672,6 +706,7 @@ function registerTubing(register) {
     ports: [
       { id: 'inlet', x: 35, y: 10, dx: 0, dy: -1, type: 'tube', diameter: 38, edge: [16, 10, 54, 10] },
       { id: 'outlet', x: 35, y: 158, dx: 0, dy: 1, type: 'tube', diameter: 16, edge: [27, 158, 43, 158] },
+      { id: 'grip-site', x: 35, y: 50, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [35, 20, 35, 146] },
     ],
   });
 
@@ -682,7 +717,10 @@ function registerTubing(register) {
       `<path d="M18 10 V146 M38 10 V68 H86 M86 88 H38 V146" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>`;
     register('3-way-crossing', '交叉导管', '导管', {
       width: 96, height: 156, svg,
-      ports: endsToPorts(ends, 20, 10, 'tube'),
+      ports: [
+        ...endsToPorts(ends, 20, 10, 'tube'),
+        { id: 'grip-site', x: 28, y: 78, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [28, 24, 28, 132] },
+      ],
     });
   }
 }
@@ -788,6 +826,7 @@ function registerCondensersAndDistillation(register) {
       ports: [
         { id: 'inlet', x: cx, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 22, depth: 20, edge: [cx - 11, 10, cx + 11, 10] },
         { id: 'outlet', x: cx, y: 248, dx: 0, dy: 1, type: 'glass-male', diameter: 19.6, depth: 22, edge: [cx - 9.8, 248, cx + 9.8, 248] },
+        { id: 'grip-site', x: 38, y: 132, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [38, 56, 38, 206] },
       ],
     });
   }
@@ -798,7 +837,10 @@ function registerCondensersAndDistillation(register) {
     svg:
       `<path d="M16 10 Q19 12 19 18 V154 Q19 182 39 182 Q57 182 66 170 L104 120 Q111 112 104 104 L58 64 V18 Q58 12 61 10" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linecap="round" stroke-linejoin="round"/>\n` +
       `  <path d="M58 88 L88 112 L58 136 Z" fill="none" stroke="${C.stroke}" stroke-width="${GSW}" stroke-linejoin="round"/>`,
-    ports: [{ id: 'mouth', x: 38.5, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 45, edge: [16, 10, 61, 10] }],
+    ports: [
+      { id: 'mouth', x: 38.5, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 45, edge: [16, 10, 61, 10] },
+      { id: 'grip-site', x: 38.5, y: 44, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [38.5, 22, 38.5, 148] },
+    ],
   });
 
   // 38. Cold finger (112x196 — Chemix tapered collar + inner coolant dip tube + left & top-right olive barbs)
@@ -819,6 +861,7 @@ function registerCondensersAndDistillation(register) {
       ports: [
         { id: 'inlet', ...bL.port, type: 'tube' },
         { id: 'outlet', ...bR.port, type: 'tube' },
+        { id: 'grip-site', x: 56, y: 112, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [56, 68, 56, 156] },
       ],
     });
   }
@@ -846,6 +889,7 @@ function registerCondensersAndDistillation(register) {
         { id: 'mouth', x: cx, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 24, edge: [cx - 12, 10, cx + 12, 10] },
         { id: 'outlet', x: r(ex), y: r(ey), dx: ux, dy: uy, type: 'glass-male', diameter: arm.diameter, edge: arm.edge },
         { id: 'base', x: cx, y: 178, dx: 0, dy: 1, type: 'glass-male', diameter: 19.6, edge: [cx - 9.8, 178, cx + 9.8, 178] },
+        { id: 'grip-site', x: 24, y: 104, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [24, 38, 24, 150] },
       ],
     });
   }
@@ -874,6 +918,7 @@ function registerCondensersAndDistillation(register) {
         { id: 'outlet', x: arm.tip[0], y: arm.tip[1], dx: ux, dy: uy, type: 'glass-male', diameter: arm.diameter, edge: arm.edge },
         { id: 'base', x: cx1, y: 184, dx: 0, dy: 1, type: 'glass-male', diameter: 19.6, edge: [cx1 - 9.8, 184, cx1 + 9.8, 184] },
         { id: 'mouth-right', x: cx2, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 23, edge: [cx2 - 11.5, 10, cx2 + 11.5, 10] },
+        { id: 'grip-site', x: 24, y: 104, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [24, 42, 24, 154] },
       ],
     });
   }
@@ -898,6 +943,7 @@ function registerCondensersAndDistillation(register) {
         { id: 'inlet', x: colX, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 24, edge: [colX - 12, 10, colX + 12, 10] },
         { id: 'outlet', x: leftX, y: 160, dx: 0, dy: 1, type: 'glass-male', diameter: 16.4, edge: [leftX - 8.2, 160, leftX + 8.2, 160] },
         { id: 'drain', x: colX, y: 204, dx: 0, dy: 1, type: 'delivery', diameter: 8, segment: [colX, 204, colX, 186], edge: [colX - 4, 204, colX + 4, 204] },
+        { id: 'grip-site', x: 96, y: 112, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [96, 48, 96, 162] },
       ],
     });
   }
@@ -917,6 +963,7 @@ function registerCondensersAndDistillation(register) {
       ports: [
         { id: 'inlet', x: 20, y: 136, dx: 0, dy: 1, type: 'tube', diameter: 18, segment: [20, 130, 20, 96], edge: [11, 136, 29, 136] },
         { id: 'outlet', x: 160, y: 64.5, dx: 0.974, dy: 0.228, type: 'tube', diameter: 17, segment: [154, 63.1, 118, 54.9], edge: [161, 56, 159, 73] },
+        { id: 'grip-site', x: 20, y: 78, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [20, 56, 20, 118] },
       ],
     });
   }
@@ -931,6 +978,7 @@ function registerFunnels(register) {
     ports: [
       { id: 'mouth', x: 70, y: 12, dx: 0, dy: -1, type: 'mouth', diameter: 120, edge: [10, 12, 130, 12] },
       { id: 'stem', x: 70, y: 144, dx: 0, dy: 1, type: 'stem', diameter: 16, segment: [70, 138, 70, 84], depth: 60 },
+      { id: 'grip-site', x: 70, y: 106, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [70, 82, 70, 130] },
     ],
   });
 
@@ -946,6 +994,7 @@ function registerFunnels(register) {
     ports: [
       { id: 'mouth', x: 32, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 32, edge: [16, 10, 48, 10] },
       { id: 'stem', x: 32, y: 248, dx: 0, dy: 1, type: 'stem', diameter: 10, segment: [32, 240, 32, 150], depth: 90, edge: [27, 248, 37, 248] },
+      { id: 'grip-site', x: 32, y: 146, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [32, 74, 32, 232] },
     ],
   });
 
@@ -959,6 +1008,7 @@ function registerFunnels(register) {
     ports: [
       { id: 'mouth', x: 53, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 28, edge: [39, 10, 67, 10] },
       { id: 'stem', x: 53, y: 228, dx: 0, dy: 1, type: 'stem', diameter: 14, segment: [53, 220, 53, 140], depth: 80 },
+      { id: 'grip-site', x: 53, y: 116, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [53, 22, 53, 166] },
     ],
   });
 
@@ -973,6 +1023,7 @@ function registerFunnels(register) {
     ports: [
       { id: 'mouth', x: 46, y: 10, dx: 0, dy: -1, type: 'glass-female', diameter: 28, edge: [32, 10, 60, 10] },
       { id: 'stem', x: 46, y: 228, dx: 0, dy: 1, type: 'stem', diameter: 14, segment: [46, 220, 46, 140], depth: 80 },
+      { id: 'grip-site', x: 46, y: 94, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [46, 22, 46, 154] },
     ],
   });
 }
@@ -992,6 +1043,7 @@ function registerMeasuring(register) {
     ports: [
       { id: 'mouth', x: 31, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 38, edge: [12, 10, 50, 10] },
       { id: 'base', x: 32, y: 240, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 32, y: 116, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [32, 28, 32, 204] },
     ],
   });
 
@@ -1004,6 +1056,7 @@ function registerMeasuring(register) {
     ports: [
       { id: 'stem', x: 24, y: 248, dx: 0, dy: 1, type: 'probe', diameter: 8, segment: [24, 238, 24, 170] },
       { id: 'mouth', x: 24, y: 10, dx: 0, dy: -1, type: 'pipette-stem', diameter: 10, edge: [19, 10, 29, 10] },
+      { id: 'grip-site', x: 24, y: 66, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [24, 24, 24, 214] },
     ],
   });
 
@@ -1016,6 +1069,7 @@ function registerMeasuring(register) {
     ports: [
       { id: 'stem', x: 24, y: 248, dx: 0, dy: 1, type: 'probe', diameter: 8, segment: [24, 238, 24, 170] },
       { id: 'mouth', x: 24, y: 10, dx: 0, dy: -1, type: 'pipette-stem', diameter: 14, edge: [17, 10, 31, 10] },
+      { id: 'grip-site', x: 24, y: 110, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [24, 24, 24, 210] },
     ],
   });
 
@@ -1031,6 +1085,7 @@ function registerMeasuring(register) {
     ports: [
       { id: 'stem', x: 23, y: 300, dx: 0, dy: 1, type: 'probe', diameter: 8, segment: [23, 290, 23, 210] },
       { id: 'mouth', x: 23, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 26, edge: [10, 10, 36, 10] },
+      { id: 'grip-site', x: 23, y: 132, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [23, 28, 23, 240] },
     ],
   });
 
@@ -1045,6 +1100,7 @@ function registerMeasuring(register) {
     ports: [
       { id: 'mouth', x: 28, y: 10, dx: 0, dy: -1, type: 'mouth', diameter: 28, edge: [14, 10, 42, 10] },
       { id: 'base', x: 28, y: 230, dx: 0, dy: 1, type: 'base', diameter: 0 },
+      { id: 'grip-site', x: 28, y: 116, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [28, 26, 28, 204] },
     ],
   });
 
@@ -1059,7 +1115,10 @@ function registerMeasuring(register) {
       `  ${gradTicks(35, 36, 184, 12, 2, 8, { dir: 1 })}\n` +
       `  ${labelText(46, 41, '100', 7, C.muted, 'start', false)}\n` +
       `  ${labelText(46, 184, '0°C', 7, C.muted, 'start', false)}`,
-    ports: [{ id: 'probe', x: 28, y: 234, dx: 0, dy: 1, type: 'probe', diameter: 14, segment: [28, 194, 28, 30] }],
+    ports: [
+      { id: 'probe', x: 28, y: 234, dx: 0, dy: 1, type: 'probe', diameter: 14, segment: [28, 194, 28, 30] },
+      { id: 'grip-site', x: 28, y: 108, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [28, 34, 28, 190] },
+    ],
   });
 
   // 53. Hydrometer (56x250)
@@ -1340,6 +1399,7 @@ function registerNewGlassware(register) {
       ports: [
         { id: 'inlet', ...bL.port, type: 'tube' },
         { id: 'outlet', ...bR.port, type: 'tube' },
+        { id: 'grip-site', x: 39, y: 94, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [39, 34, 39, 128] },
       ],
     });
   }
@@ -1360,6 +1420,7 @@ function registerNewGlassware(register) {
         { id: 'mouth-right', x: 91, y: 14, dx: 0, dy: -1, type: 'mouth', diameter: 22, depth: 24, target: [91, 134], edge: [80, 14, 102, 14] },
         { id: 'inlet', ...bL.port, type: 'tube' },
         { id: 'outlet', ...bR.port, type: 'tube' },
+        { id: 'grip-site', x: 39, y: 94, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [39, 26, 39, 128] },
       ],
     });
   }
@@ -1397,6 +1458,7 @@ function registerNewGlassware(register) {
           edge: [r(ox - tx * halfOut), r(oy - ty * halfOut), r(ox + tx * halfOut), r(oy + ty * halfOut)],
         },
         { id: 'base', x: 52, y: 134, dx: 0, dy: 1, type: 'base', diameter: 0 },
+        { id: 'grip-site', x: 46, y: 36, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [46, 18, 46, 54] },
       ],
     });
   }

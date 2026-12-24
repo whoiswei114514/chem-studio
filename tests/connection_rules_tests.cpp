@@ -721,6 +721,41 @@ private slots:
             QCOMPARE(view.state().size(), 9);
         }
     }
+    void portSchema8MigratesGripSiteAndHeatingMantle() {
+        {
+            DrawingItem current("studio:round-bottom-flask");
+            auto old = current.json();
+            old["portSchema"] = 7;
+            auto ports = old["ports"].toObject();
+            ports.remove("grip-site");
+            old["ports"] = ports;
+            std::unique_ptr<DrawingItem> migrated(DrawingItem::fromJson(old));
+            QVERIFY(migrated->ports.contains("grip-site"));
+            QCOMPARE(migrated->portTypes.value("grip-site"), QString("grip-site"));
+            QCOMPARE(migrated->ports.value("grip-site"), current.ports.value("grip-site"));
+        }
+        {
+            DrawingItem current("studio:heating-mantle");
+            auto old = current.json();
+            old["portSchema"] = 7;
+            old["w"] = 154;
+            old["h"] = 132;
+            old["pivot"] = QJsonArray{77, 66};
+            auto ports = old["ports"].toObject();
+            ports["surface"] = QJsonArray{0.5, 14.0 / 132.0};
+            ports.remove("base");
+            old["ports"] = ports;
+            std::unique_ptr<DrawingItem> migrated(DrawingItem::fromJson(old));
+            QCOMPARE(migrated->size, QSizeF(184, 148));
+            QCOMPARE(migrated->transformOriginPoint(), QPointF(92, 74));
+            QVERIFY(migrated->ports.contains("base"));
+            QVERIFY(QLineF(migrated->ports.value("surface"), QPointF(92.0 / 184.0, 86.0 / 148.0)).length() < 1e-4);
+            // Custom surface port listed in customPorts must remain untouched.
+            old["customPorts"] = QJsonArray{"surface"};
+            std::unique_ptr<DrawingItem> customized(DrawingItem::fromJson(old));
+            QVERIFY(QLineF(customized->ports.value("surface"), QPointF(0.5, 14.0 / 132.0)).length() < 1e-4);
+        }
+    }
 };
 QTEST_MAIN(ConnectionRulesTests)
 #include "connection_rules_tests.moc"
