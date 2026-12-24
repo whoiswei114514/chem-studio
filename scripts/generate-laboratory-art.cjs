@@ -1170,6 +1170,7 @@ function buildAssets() {
       ports: [
         { id: 'mouth', x: cx, y: 4, dx: 0, dy: -1, type: 'glass-female', diameter: 48, depth: 18, edge: [cx - 24, 4, cx + 24, 4], target: [cx, 78] },
         { id: 'base', x: cx, y: 92, dx: 0, dy: 1, type: 'base' },
+        { id: 'grip-site', x: cx, y: 54, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [cx, 26, cx, 82] },
       ],
     });
   }
@@ -1554,6 +1555,7 @@ function buildAssets() {
       search: '酒精灯 alcohol lamp spirit burner 玻璃灯体与棉芯，常用于实验室温和加热试管、蒸发皿或烧瓶。',
       width: W, height: H, svg: wrapSvg(id, '酒精灯', W, H, `${flame}\n  ${body}\n  ${wickCollar}`),
       ports: [
+        { id: 'surface', x: cx, y: 38, dx: 0, dy: -1, type: 'surface', diameter: 0 },
         { id: 'base', x: cx, y: 132, dx: 0, dy: 1, type: 'base' },
       ],
     });
@@ -1577,6 +1579,7 @@ function buildAssets() {
       search: '酒精喷灯 座式酒精喷灯 alcohol blast burner 铜质汽化管与预热盘，产生高温强热火焰（约1000°C），用于玻璃加工及高温灼烧。',
       width: W, height: H, svg: wrapSvg(id, '酒精喷灯', W, H, `${jetFlame}\n  ${chimney}\n  ${reservoir}`),
       ports: [
+        { id: 'surface', x: cx, y: 58, dx: 0, dy: -1, type: 'surface', diameter: 0 },
         { id: 'base', x: cx, y: 192, dx: 0, dy: 1, type: 'base' },
       ],
     });
@@ -2043,6 +2046,7 @@ function buildAssets() {
       ports: [
         { id: 'contents-seat', x: cx, y: 191, dx: 0, dy: -1, type: 'contents-seat', diameter: 0 },
         { id: 'base', x: cx, y: 204, dx: 0, dy: 1, type: 'base' },
+        { id: 'grip-site', x: cx, y: 118, dx: 1, dy: 0, type: 'grip-site', diameter: 0, segment: [cx, 54, cx, 180] },
       ],
     });
   }
@@ -2167,7 +2171,7 @@ function buildAssets() {
       liquidCavity,
       ports: [
         { id: 'mouth', x: cx, y: 40, dx: 0, dy: -1, type: 'mouth', diameter: 172, depth: 36, target: [cx, 76], edge: [28, 40, 200, 40] },
-        { id: 'surface', x: cx, y: 40, dx: 0, dy: -1, type: 'surface', segment: [28, 40, 200, 40] },
+        { id: 'surface', x: cx, y: 84, dx: 0, dy: -1, type: 'surface', diameter: 0, segment: [42, 84, 186, 84] },
         { id: 'base', x: cx, y: 148, dx: 0, dy: 1, type: 'base' },
       ],
     });

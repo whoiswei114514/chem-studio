@@ -24,6 +24,7 @@ struct ApparatusDefinition {
 };
 QVector<ApparatusDefinition> apparatusDefinitions();
 class DrawingItem : public QGraphicsObject {
+    friend class DrawingView;
   public:
     QString kind;
     QString label;
@@ -124,11 +125,18 @@ class DrawingView : public QGraphicsView {
     void addApparatus(const QString& kind);
     void addApparatus(const QString& kind, QPointF position);
     bool addImage(const QString& path, QPointF position);
+    bool addSvgBytes(const QByteArray& svgBytes, QPointF position);
+    bool addImageData(const QImage& image, QPointF position);
     bool addText(const QString& text, QPointF position);
     void insertImage();
     void insertText();
     void deleteSelection();
     void duplicateSelection();
+    bool copySelection();
+    bool cutSelection();
+    bool pasteClipboard(const QPointF* atScenePos = nullptr);
+    bool canPasteClipboard() const;
+    void refreshArtworkSkins();
     void rotateSelection(double degrees);
     void scaleSelection(double factor);
     void setSelectionTransform(QPointF position, double scale, double rotation);
@@ -185,6 +193,7 @@ class DrawingView : public QGraphicsView {
     void selectionChanged(int count);
     void selectionTransformChanged();
     void operationFailed(const QString& message);
+    void apparatusPackageDropped(const QString& path);
 
   protected:
     void drawBackground(QPainter* painter, const QRectF& rect) override;
@@ -205,6 +214,8 @@ class DrawingView : public QGraphicsView {
 
   private:
     QJsonArray beforeDrag;
+    QByteArray lastClipboardHash;
+    int pasteCascadeStep = 0;
     bool preciseDrag = false;
     bool spaceDown = false;
     enum class DragMode { None, Move, Resize, Rotate, Pan, Port };

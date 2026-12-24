@@ -35,8 +35,12 @@ class McpServer : public QObject {
 
     QJsonArray toolDefinitions() const;
     QJsonArray resourceDefinitions() const;
+    QJsonArray resourceTemplateDefinitions() const;
+    QJsonArray promptDefinitions() const;
+    QJsonObject getPrompt(const QString& name, const QJsonObject& args, QString* error) const;
     QJsonObject dispatchTool(const QString& name, const QJsonObject& args, QString* error,
                              QByteArray* outPngBytes);
-    QJsonObject readResource(const QString& uri, QString* error);
+    QJsonObject readResource(const QString& uri, QString* error, QByteArray* outBlob = nullptr,
+                             QString* outMime = nullptr);
 };
 } // namespace chem

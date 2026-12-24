@@ -9,11 +9,14 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QMetaObject>
+#include <QPainterPath>
 #include <QScopedValueRollback>
 #include <QSet>
 #include <QTemporaryFile>
+#include <QUuid>
 #include <QtMath>
 #include <cmath>
+#include <limits>
 
 namespace chem {
 namespace {
@@ -573,6 +576,93 @@ QJsonObject applyCanvasOperations(DrawingView* view, const QJsonObject& params, 
                     item->setSelected(true);
             view->arrangeSelection(front);
             view->scene()->clearSelection();
+        } else if (type == QLatin1String("auto_connect")) {
+            const QString fromId = op.value(QStringLiteral("from")).toString();
+            const QString toId = op.value(QStringLiteral("to")).toString();
+            const DrawingView::ConnectionMode cmode = parseConnectionMode(op.value(QStringLiteral("mode")).toString());
+            auto* a = view->findItem(fromId);
+            auto* b = view->findItem(toId);
+            if (!a || !b || a == b) {
+                ok = false;
+                opError = QStringLiteral("auto_connect 需要两个不同的有效器材 ID");
+            } else {
+                const QJsonObject check = view->checkConnection(fromId, {}, toId, {}, cmode);
+                const QJsonArray pairs = check.value(QStringLiteral("compatiblePairs")).toArray();
+                if (pairs.isEmpty()) {
+                    ok = false;
+                    opError = check.value(QStringLiteral("reason")).toString(QStringLiteral("没有可用的兼容空闲端口"));
+                } else {
+                    QJsonObject best;
+                    double bestScore = std::numeric_limits<double>::max();
+                    for (const auto& pv : pairs) {
+                        const QJsonObject p = pv.toObject();
+                        const QString fp = p.value(QStringLiteral("fromPort")).toString();
+                        const QString tp = p.value(QStringLiteral("toPort")).toString();
+                        const QString mode = p.value(QStringLiteral("mode")).toString();
+                        const bool isRigid = (mode == QLatin1String("joint") || mode == QLatin1String("insertion") ||
+                                              mode == QLatin1String("support") || mode == QLatin1String("contact"));
+                        const double dist = QLineF(a->portPosition(fp), b->portPosition(tp)).length();
+                        const double score = dist + ((cmode != DrawingView::ConnectionMode::Hose && !isRigid) ? 10000.0 : 0.0);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = p;
+                        }
+                    }
+                    const QString fp = best.value(QStringLiteral("fromPort")).toString();
+                    const QString tp = best.value(QStringLiteral("toPort")).toString();
+                    if (!view->connectItems(fromId, fp, toId, tp, cmode)) {
+                        ok = false;
+                        opError = lastSignalError.isEmpty() ? QStringLiteral("自动连接失败") : lastSignalError;
+                    }
+                }
+            }
+        } else if (type == QLatin1String("duplicate")) {
+            const QJsonArray ids = op.value(QStringLiteral("ids")).toArray();
+            const double dx = op.value(QStringLiteral("dx")).toDouble(20.0);
+            const double dy = op.value(QStringLiteral("dy")).toDouble(20.0);
+            view->scene()->clearSelection();
+            QMap<QString, QString> idMap;
+            QVector<DrawingItem*> clones;
+            for (const auto& idVal : ids) {
+                auto* src = view->findItem(idVal.toString());
+                if (!src) continue;
+                auto* copy = DrawingItem::fromJson(src->json());
+                copy->id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                idMap[src->id] = copy->id;
+                view->scene()->addItem(copy);
+                copy->moveBy(dx, dy);
+                clones.append(copy);
+                createdIds.append(copy->id);
+            }
+            if (clones.isEmpty()) {
+                ok = false;
+                opError = QStringLiteral("duplicate 未找到可复制的器材 ID");
+            } else {
+                const QJsonArray currentState = view->state();
+                for (const auto& val : currentState) {
+                    const QJsonObject lo = val.toObject();
+                    if (lo.value(QStringLiteral("kind")).toString() != QLatin1String("connection"))
+                        continue;
+                    const QString nf = idMap.value(lo.value(QStringLiteral("from")).toString());
+                    const QString nt = idMap.value(lo.value(QStringLiteral("to")).toString());
+                    if (!nf.isEmpty() && !nt.isEmpty()) {
+                        view->connectItems(nf, lo.value(QStringLiteral("fromPort")).toString(),
+                                           nt, lo.value(QStringLiteral("toPort")).toString(),
+                                           parseConnectionMode(lo.value(QStringLiteral("mode")).toString()));
+                    }
+                }
+            }
+        } else if (type == QLatin1String("set_z_relative")) {
+            auto* item = view->findItem(op.value(QStringLiteral("id")).toString());
+            auto* ref = view->findItem(op.value(QStringLiteral("relativeTo")).toString());
+            if (!item || !ref) {
+                ok = false;
+                opError = QStringLiteral("set_z_relative 未找到指定器材");
+            } else {
+                const bool above = op.value(QStringLiteral("position")).toString(QStringLiteral("above")) !=
+                                   QLatin1String("below");
+                item->setZValue(ref->zValue() + (above ? 0.5 : -0.5));
+            }
         } else if (type == QLatin1String("fit_view")) {
             view->fitCanvas();
         } else {
@@ -614,6 +704,154 @@ QJsonObject applyCanvasOperations(DrawingView* view, const QJsonObject& params, 
         {"bounds", summary.value(QStringLiteral("bounds"))},
         {"itemCount", summary.value(QStringLiteral("itemCount"))},
         {"connectionCount", summary.value(QStringLiteral("connectionCount"))},
+    };
+}
+
+QJsonObject autoConnectCanvasItems(DrawingView* view, const QJsonObject& params, QString* error) {
+    if (!view || !view->scene()) {
+        if (error) *error = QStringLiteral("画布视图不可用");
+        return {};
+    }
+    QJsonArray pairs = params.value(QStringLiteral("pairs")).toArray();
+    if (pairs.isEmpty()) {
+        const QString fromId = params.value(QStringLiteral("from")).toString();
+        const QString toId = params.value(QStringLiteral("to")).toString();
+        if (fromId.isEmpty() || toId.isEmpty()) {
+            if (error) *error = QStringLiteral("请提供 from/to 或 pairs 列表");
+            return {};
+        }
+        pairs.append(QJsonObject{
+            {"from", fromId},
+            {"to", toId},
+            {"mode", params.value(QStringLiteral("mode")).toString(QStringLiteral("automatic"))},
+        });
+    }
+    QJsonArray ops;
+    for (const auto& pv : pairs) {
+        QJsonObject op = pv.toObject();
+        op[QStringLiteral("op")] = QStringLiteral("auto_connect");
+        ops.append(op);
+    }
+    QJsonObject batch{
+        {"operations", ops},
+        {"atomic", params.value(QStringLiteral("atomic")).toBool(true)},
+        {"fitView", params.value(QStringLiteral("fitView")).toBool(false)},
+    };
+    return applyCanvasOperations(view, batch, error);
+}
+
+QJsonObject validateCanvas(DrawingView* view) {
+    if (!view || !view->scene())
+        return {{"valid", false}, {"issueCount", 1}, {"issues", QJsonArray{}}};
+    const QJsonObject inspected = view->inspectScene(true, false);
+    const QJsonArray items = inspected.value(QStringLiteral("items")).toArray();
+    const QJsonArray connections = inspected.value(QStringLiteral("connections")).toArray();
+
+    // Build connected component map so rigid assemblies aren't flagged as collisions.
+    QMap<QString, QString> parent;
+    for (const auto& iv : items) {
+        const QString id = iv.toObject().value(QStringLiteral("id")).toString();
+        parent[id] = id;
+    }
+    auto findRoot = [&parent](QString x) {
+        while (parent.value(x) != x) {
+            x = parent.value(x);
+        }
+        return x;
+    };
+    for (const auto& cv : connections) {
+        const QJsonObject c = cv.toObject();
+        const QString mode = c.value(QStringLiteral("mode")).toString();
+        if (mode == QLatin1String("joint") || mode == QLatin1String("insertion") ||
+            mode == QLatin1String("support") || mode == QLatin1String("contact")) {
+            const QString ra = findRoot(c.value(QStringLiteral("from")).toString());
+            const QString rb = findRoot(c.value(QStringLiteral("to")).toString());
+            if (!ra.isEmpty() && !rb.isEmpty() && ra != rb)
+                parent[ra] = rb;
+        }
+    }
+
+    QJsonArray issues;
+    QVector<DrawingItem*> shapes;
+    for (auto* obj : view->scene()->items()) {
+        if (auto* d = dynamic_cast<DrawingItem*>(obj))
+            shapes.append(d);
+    }
+
+    // 1. Check unconnected fluid/joint ports (info-level warnings)
+    for (const auto& iv : items) {
+        const QJsonObject itObj = iv.toObject();
+        const QString id = itObj.value(QStringLiteral("id")).toString();
+        const QString kind = itObj.value(QStringLiteral("kind")).toString();
+        const double scale = itObj.value(QStringLiteral("scale")).toDouble(1.0);
+        if (scale < 0.25 || scale > 4.0) {
+            issues.append(QJsonObject{
+                {"severity", QStringLiteral("warning")},
+                {"code", QStringLiteral("extreme_scale")},
+                {"itemId", id},
+                {"message", QStringLiteral("器材 %1 (%2) 缩放比例偏离常规 (%3)").arg(id, kind).arg(scale)},
+            });
+        }
+        const QJsonObject ports = itObj.value(QStringLiteral("ports")).toObject();
+        for (auto pit = ports.begin(); pit != ports.end(); ++pit) {
+            const QJsonObject po = pit.value().toObject();
+            const QString pt = po.value(QStringLiteral("type")).toString();
+            const bool occ = po.value(QStringLiteral("occupied")).toBool(false);
+            if (!occ && (pt == QLatin1String("glass-female") || pt == QLatin1String("glass-male") ||
+                         pt == QLatin1String("coolant") || pt == QLatin1String("hose"))) {
+                issues.append(QJsonObject{
+                    {"severity", QStringLiteral("info")},
+                    {"code", QStringLiteral("unconnected_port")},
+                    {"itemId", id},
+                    {"port", pit.key()},
+                    {"portType", pt},
+                    {"message", QStringLiteral("器材 %1 的 %2 接口 (%3) 尚未连接").arg(id, pit.key(), pt)},
+                });
+            }
+        }
+    }
+
+    // 2. Check significant unintended overlap between shapes in DIFFERENT assemblies (respecting hollow shape())
+    for (int i = 0; i < shapes.size(); ++i) {
+        for (int j = i + 1; j < shapes.size(); ++j) {
+            auto* a = shapes[i];
+            auto* b = shapes[j];
+            if (findRoot(a->id) == findRoot(b->id))
+                continue;
+            const QPainterPath pa = a->mapToScene(a->shape());
+            const QPainterPath pb = b->mapToScene(b->shape());
+            const QPainterPath inter = pa.intersected(pb);
+            if (inter.isEmpty())
+                continue;
+            const QRectF ir = inter.boundingRect();
+            const QRectF ra = pa.boundingRect();
+            const QRectF rb = pb.boundingRect();
+            const double minArea = qMin(ra.width() * ra.height(), rb.width() * rb.height());
+            const double ratio = minArea > 1.0 ? (ir.width() * ir.height()) / minArea : 0.0;
+            if (ratio > 0.30) {
+                issues.append(QJsonObject{
+                    {"severity", QStringLiteral("warning")},
+                    {"code", QStringLiteral("overlap")},
+                    {"items", QJsonArray{a->id, b->id}},
+                    {"overlapRatio", ratio},
+                    {"message", QStringLiteral("器材 %1 与 %2 存在明显重叠（%3%）").arg(a->id, b->id).arg(ratio * 100.0, 0, 'f', 0)},
+                });
+            }
+        }
+    }
+
+    int warningCount = 0;
+    for (const auto& is : issues)
+        if (is.toObject().value(QStringLiteral("severity")).toString() == QLatin1String("warning"))
+            ++warningCount;
+
+    return {
+        {"valid", warningCount == 0},
+        {"itemCount", items.size()},
+        {"connectionCount", connections.size()},
+        {"issueCount", issues.size()},
+        {"warningCount", warningCount},
+        {"issues", issues},
     };
 }
 

@@ -421,6 +421,11 @@ void ApparatusSearch::search(const QString& query) {
         emit busyChanged(false);
     } else if (!watcher.isRunning()) startSearch();
 }
+void ApparatusSearch::reload() {
+    index = std::make_shared<ApparatusSearchIndex>(apparatusSearchEntries());
+    if (!requested.isEmpty())
+        search(requested);
+}
 void ApparatusSearch::startSearch() {
     pending = false;
     running = requested;

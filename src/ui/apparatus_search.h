@@ -41,6 +41,7 @@ class ApparatusSearch : public QObject {
   public:
     explicit ApparatusSearch(QObject* parent = nullptr);
     void search(const QString& query);
+    void reload();
   signals:
     void resultsReady(const QString& query, const QStringList& ids, bool semantic);
     void busyChanged(bool busy);

@@ -2,6 +2,12 @@
 
 ## 未发布 — 2026-12-25
 
+- **全库审计修复、画布剪贴板、标准自定义器材/皮肤包与 MCP v2**：
+  - **其余热源/支撑/实验器材接口与画布交互修复**：为 `wire-gauze`、`clay-triangle`、`tripod` 补齐 `base` 与水平 `surface` 线段；为 `bunsen` 补齐 `base`；将 `lab:boiling-water-bath` `surface` 移至槽底 `y=84`；为 `lab:alcohol-lamp`、`lab:alcohol-blast-burner` 补齐 `surface`，为 `lab:weighing-bottle`、`lab:covered-chromatography-jar` 补齐 `grip-site`；`portSchema` 升至 `9` 并自动迁移旧存档。为 `studio:heating-mantle` 内凹槽与 `studio:retort-stand` L 形骨架实现精确中空穿透点击（`DrawingItem::shape()`），新增 `Backspace` 删除快捷键，并修复 `duplicateSelection()` 的 UUID 格式为 `QUuid::WithoutBraces`。
+  - **完整画布内 `Ctrl+C` / `Ctrl+X` / `Ctrl+V` 与智能粘贴**：支持保留内部连接关系与级联偏移的结构化剪贴板（`application/x-chem-studio-items`）、同步写入透明 2× PNG 以便直接粘贴到 Word/PPT/微信、支持粘贴外部 SVG/位图/文件/器材包/纯文本，并在右键菜单新增剪切/复制/粘贴（含空白处光标位置粘贴）。
+  - **标准自定义器材与 Flow / Nano Banana 3 皮肤包体系（`.chemapp.json` / `.chempack`）**：新增开放 JSON Schema（`schemas/chemapp.schema.json`、`schemas/chempack.schema.json`）与格式文档 `docs/APPARATUS_FORMAT.md`，内置基于 ZLIB 的标准 ZIP 读写（`src/core/zip_archive.*`）、可热重载用户器材库（`%APPDATA%/ChemStudio/library/`，支持 `CHEM_USER_LIBRARY_DIR` 覆盖）、位图边缘洪水填充去白底与透明裁边预处理、GUI 可视化端口标定与导入对话框（`CustomApparatusDialog`），以及工具栏一键外观皮肤切换器（默认保留纯矢量 SVG，切换皮肤时自动对齐逻辑尺寸与校准端口并支持半透明动态液位叠加）。
+  - **原生 MCP v2 升级（`2025-06-18`）**：工具由 18 个扩展至 **26 个**（附 `annotations` 与 `structuredContent`），新增 5 个 Prompts 装配模板、3 个动态资源模板（`chem://apparatus/{id}`、`chem://apparatus/{id}/chemapp`、`chem://drawing/snapshot.png`）、`chem://custom/packs` 资源、`auto_connect` / `duplicate` / `set_z_relative`、`drawing_auto_connect`、`drawing_validate`、`drawing_history`、`drawing_get_selection`、`molecule_insert_to_canvas`、`apparatus_export_spec`、`apparatus_import_custom`、`apparatus_manage_packs`（实时桥接与无头模式双端支持）。
+
 - **修复夹具夹持、电热套嵌套与滑动支撑次级吸附**：
   - 为 `assets/apparatus` 46 项常用玻璃器皿、导管、漏斗、量具及 `assets/laboratory` 刻度试管补齐 `grip-site` 夹持接口（`studio:syringe` 保持无 `grip-site`，`studio:retort-stand` 保持无 `surface`），共覆盖 50 项 `studio:*` 与对应 `lab:*` 器材，使万能夹、滴定管夹、三爪夹、试管夹、止水夹与坩埚钳均可正常夹持。
   - 为圆底烧瓶 1–4 颈全部变体补齐 `base@(80, 180)`，为试管/侧支试管与坩埚补齐 `base`，为水槽/水浴锅/冰浴补齐内部 `surface` 线段，并为砂浴、加热板与磁力加热搅拌器补齐 `surface` 线段与 `base` 接口。

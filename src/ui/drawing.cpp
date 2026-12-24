@@ -1,6 +1,7 @@
 #include "drawing.h"
 #include "apparatus_library.h"
 #include <QBuffer>
+#include <QClipboard>
 #include <QSaveFile>
 #include <QFileInfo>
 #include <QGraphicsScene>
@@ -740,6 +741,7 @@ QByteArray rebuiltSvgArtwork(const DrawingItem& item) {
                     return QStringLiteral("#7ECAE6");
                 return c.darker(135).name();
             };
+            const bool hasRasterImage = !root.elementsByTagName(QStringLiteral("image")).isEmpty();
             auto appendBand = [&](double yHi, double yLo, const QColor& col) {
                 QPainterPath band;
                 band.addRect(QRectF(cb.left() - 10.0, yHi, cb.width() + 20.0, yLo - yHi));
@@ -749,6 +751,8 @@ QByteArray rebuiltSvgArtwork(const DrawingItem& item) {
                     QDomElement p = doc.createElement(QStringLiteral("path"));
                     p.setAttribute(QStringLiteral("d"), dStr);
                     p.setAttribute(QStringLiteral("fill"), col.name());
+                    if (hasRasterImage)
+                        p.setAttribute(QStringLiteral("fill-opacity"), QStringLiteral("0.58"));
                     p.setAttribute(QStringLiteral("fill-rule"), QStringLiteral("evenodd"));
                     p.setAttribute(QStringLiteral("stroke"), QStringLiteral("none"));
                     liqGroup.appendChild(p);
@@ -1599,6 +1603,22 @@ QRectF DrawingItem::visualRect() const {
 }
 QPainterPath DrawingItem::shape() const {
     if (!flexiblePorts().isEmpty()) return flexibleShape();
+    const double w = size.width(), h = size.height();
+    if (kind == QLatin1String("studio:heating-mantle")) {
+        QPainterPath outer;
+        outer.addRect(QRectF(0, 0, w, h));
+        QPainterPath well;
+        well.addEllipse(QPointF(w * 92.0 / 184.0, h * 18.0 / 148.0),
+                        w * 68.0 / 184.0, h * 68.0 / 148.0);
+        return outer.subtracted(well);
+    }
+    if (kind == QLatin1String("studio:retort-stand")) {
+        QPainterPath stand;
+        stand.addRect(QRectF(w * 14.0 / 116.0, 0, w * 28.0 / 116.0, h));
+        QPainterPath base;
+        base.addRect(QRectF(0, h * 238.0 / 268.0, w, h * 30.0 / 268.0));
+        return stand.united(base);
+    }
     return QGraphicsObject::shape();
 }
 void DrawingItem::moveFlexiblePort(const QString& port, QPointF position, QPointF direction) {
@@ -2044,7 +2064,7 @@ QJsonObject DrawingItem::json() const {
             {"portDiameters", diameters}, {"portTypes", types}, {"portSegments", segments},
             {"portEdges", edges},
             {"portDepths", depths}, {"portTargets", targets}, {"boreCount", boreCount},
-            {"portSchema", 8},
+            {"portSchema", 9},
             {"customPorts", custom}, {"neckCount", neckCount}, {"holeCount", holeCount},
             {"flipX", flipX}, {"flipY", flipY}, {"steamEnabled", steamEnabled},
             {"liquidLevel", liquidLevel},
@@ -2073,8 +2093,8 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
     const int schema = o["portSchema"].toInt();
     const bool migratePhysics = schema < 6 && item->kind.startsWith("physics:") && findArtwork(item->kind);
     const bool migratePorts = migratePhysics || (schema < 5 && findArtwork(item->kind));
-    const bool migrateSupportPorts = schema < 8 && findArtwork(item->kind);
-    const bool upgradeHeatingMantle = migrateSupportPorts && item->kind == "studio:heating-mantle";
+    const bool migrateSupportPorts = schema < 9 && findArtwork(item->kind);
+    const bool upgradeHeatingMantle = schema < 8 && findArtwork(item->kind) && item->kind == "studio:heating-mantle";
     const auto plainGlassPorts = schema < 7 ? item->portTypes.keys("glass-joint") : QStringList();
     const QSizeF defaultSize = item->size;
     const auto defaultPorts = item->ports;
@@ -2185,7 +2205,8 @@ DrawingItem* DrawingItem::fromJson(const QJsonObject& o) {
             const bool refreshSurface = t == "surface" &&
                                         (upgradeHeatingMantle || item->kind == "studio:sand-bath" ||
                                          item->kind == "studio:hot-plate" ||
-                                         item->kind == "studio:magnetic-stirrer-heater");
+                                         item->kind == "studio:magnetic-stirrer-heater" ||
+                                         item->kind == "lab:boiling-water-bath");
             const bool refreshMantleBase = upgradeHeatingMantle && t == "base";
             if (!addMissing && !refreshSurface && !refreshMantleBase)
                 continue;
@@ -2758,70 +2779,59 @@ bool DrawingView::addText(const QString& text, QPointF position) {
     commit(before, QStringLiteral("插入文字"));
     return true;
 }
-bool DrawingView::addImage(const QString& path, QPointF position) {
+bool DrawingView::addSvgBytes(const QByteArray& rawBytes, QPointF position) {
     if (!std::isfinite(position.x()) || !std::isfinite(position.y()))
         return false;
-    if (QFileInfo(path).suffix().compare("svg", Qt::CaseInsensitive) == 0) {
-        QFile file(path);
-        QDomDocument document;
-        if (!file.open(QIODevice::ReadOnly) || file.size() > 8 * 1024 * 1024 ||
-            !document.setContent(file.readAll()) || document.documentElement().tagName().section(':', -1) != "svg") {
-            emit operationFailed(QStringLiteral("SVG 图片无法读取或尺寸过大"));
+    QDomDocument document;
+    if (rawBytes.isEmpty() || rawBytes.size() > 8 * 1024 * 1024 ||
+        !document.setContent(rawBytes) || document.documentElement().tagName().section(':', -1) != "svg") {
+        emit operationFailed(QStringLiteral("SVG 图片无法读取或尺寸过大"));
+        return false;
+    }
+    QVector<QDomElement> elements{document.documentElement()};
+    for (int i = 0; i < elements.size(); ++i) {
+        const auto element = elements[i];
+        for (auto child = element.firstChildElement(); !child.isNull(); child = child.nextSiblingElement())
+            elements.append(child);
+        const auto tag = element.tagName().section(':', -1);
+        if (tag == "script" || tag == "foreignObject") {
+            emit operationFailed(QStringLiteral("SVG 包含不支持的交互内容"));
             return false;
         }
-        QVector<QDomElement> elements{document.documentElement()};
-        for (int i = 0; i < elements.size(); ++i) {
-            const auto element = elements[i];
-            for (auto child = element.firstChildElement(); !child.isNull(); child = child.nextSiblingElement())
-                elements.append(child);
-            const auto tag = element.tagName().section(':', -1);
-            if (tag == "script" || tag == "foreignObject") {
-                emit operationFailed(QStringLiteral("SVG 包含不支持的交互内容"));
+        const auto attributes = element.attributes();
+        for (int j = 0; j < attributes.size(); ++j) {
+            const auto attribute = attributes.item(j).toAttr();
+            if (attribute.name().endsWith("href") && !attribute.value().startsWith('#') &&
+                !attribute.value().startsWith("data:image/")) {
+                emit operationFailed(QStringLiteral("SVG 引用了外部文件，请先嵌入图片资源"));
                 return false;
             }
-            const auto attributes = element.attributes();
-            for (int j = 0; j < attributes.size(); ++j) {
-                const auto attribute = attributes.item(j).toAttr();
-                if (attribute.name().endsWith("href") && !attribute.value().startsWith('#') &&
-                    !attribute.value().startsWith("data:image/")) {
-                    emit operationFailed(QStringLiteral("SVG 引用了外部文件，请先嵌入图片资源"));
-                    return false;
-                }
-            }
         }
-        const auto artwork = document.toByteArray();
-        QSvgRenderer renderer(artwork);
-        auto size = renderer.viewBoxF().size();
-        if (!renderer.isValid() || !std::isfinite(size.width()) || !std::isfinite(size.height()) ||
-            size.width() <= 0 || size.height() <= 0) {
-            emit operationFailed(QStringLiteral("SVG 图片没有有效的绘图范围"));
-            return false;
-        }
-        if (size.width() > 360 || size.height() > 280) size.scale(QSizeF(360, 280), Qt::KeepAspectRatio);
-        const auto before = state();
-        auto* item = DrawingItem::fromJson({{"kind", "image"}, {"artwork", QString::fromUtf8(artwork)},
-            {"w", size.width()}, {"h", size.height()}, {"scale", 1.0}});
-        item->setTransformOriginPoint(size.width() / 2, size.height() / 2);
-        scene()->clearSelection(); scene()->addItem(item);
-        item->setPos(position); item->setSelected(true);
-        commit(before, QStringLiteral("插入图片"));
-        return true;
     }
-    QImageReader reader(path);
-    reader.setAutoTransform(true);
-    const auto pixels = reader.size();
-    if (QFileInfo(path).size() > 64 * 1024 * 1024 || !pixels.isValid() ||
-        qint64(pixels.width()) * pixels.height() > 100000000) {
-        emit operationFailed(QStringLiteral("图片无法读取或尺寸过大，请选择其他图片"));
+    const auto artwork = document.toByteArray();
+    QSvgRenderer renderer(artwork);
+    auto size = renderer.viewBoxF().size();
+    if (!renderer.isValid() || !std::isfinite(size.width()) || !std::isfinite(size.height()) ||
+        size.width() <= 0 || size.height() <= 0) {
+        emit operationFailed(QStringLiteral("SVG 图片没有有效的绘图范围"));
         return false;
     }
-    if (pixels.width() > 4096 || pixels.height() > 4096)
-        reader.setScaledSize(pixels.scaled(4096, 4096, Qt::KeepAspectRatio));
-    const auto image = reader.read();
-    if (image.isNull()) {
-        emit operationFailed(QStringLiteral("图片读取失败：%1").arg(reader.errorString()));
+    if (size.width() > 360 || size.height() > 280) size.scale(QSizeF(360, 280), Qt::KeepAspectRatio);
+    const auto before = state();
+    auto* item = DrawingItem::fromJson({{"kind", "image"}, {"artwork", QString::fromUtf8(artwork)},
+        {"w", size.width()}, {"h", size.height()}, {"scale", 1.0}});
+    item->setTransformOriginPoint(size.width() / 2, size.height() / 2);
+    scene()->clearSelection(); scene()->addItem(item);
+    item->setPos(position); item->setSelected(true);
+    commit(before, QStringLiteral("插入图片"));
+    return true;
+}
+bool DrawingView::addImageData(const QImage& sourceImage, QPointF position) {
+    if (!std::isfinite(position.x()) || !std::isfinite(position.y()) || sourceImage.isNull())
         return false;
-    }
+    QImage image = sourceImage;
+    if (image.width() > 4096 || image.height() > 4096)
+        image = image.scaled(4096, 4096, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     QByteArray png;
     QBuffer buffer(&png);
     buffer.open(QIODevice::WriteOnly);
@@ -2853,6 +2863,34 @@ bool DrawingView::addImage(const QString& path, QPointF position) {
     item->setSelected(true);
     commit(before, QStringLiteral("插入图片"));
     return true;
+}
+bool DrawingView::addImage(const QString& path, QPointF position) {
+    if (!std::isfinite(position.x()) || !std::isfinite(position.y()))
+        return false;
+    if (QFileInfo(path).suffix().compare("svg", Qt::CaseInsensitive) == 0) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly) || file.size() > 8 * 1024 * 1024) {
+            emit operationFailed(QStringLiteral("SVG 图片无法读取或尺寸过大"));
+            return false;
+        }
+        return addSvgBytes(file.readAll(), position);
+    }
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const auto pixels = reader.size();
+    if (QFileInfo(path).size() > 64 * 1024 * 1024 || !pixels.isValid() ||
+        qint64(pixels.width()) * pixels.height() > 100000000) {
+        emit operationFailed(QStringLiteral("图片无法读取或尺寸过大，请选择其他图片"));
+        return false;
+    }
+    if (pixels.width() > 4096 || pixels.height() > 4096)
+        reader.setScaledSize(pixels.scaled(4096, 4096, Qt::KeepAspectRatio));
+    const auto image = reader.read();
+    if (image.isNull()) {
+        emit operationFailed(QStringLiteral("图片读取失败：%1").arg(reader.errorString()));
+        return false;
+    }
+    return addImageData(image, position);
 }
 void DrawingView::insertImage() {
     const auto path = QFileDialog::getOpenFileName(this, QStringLiteral("插入图片"), {},
@@ -2898,7 +2936,7 @@ void DrawingView::duplicateSelection() {
     for (auto* i : selected)
         if (auto* d = dynamic_cast<DrawingItem*>(i)) {
             auto* c = DrawingItem::fromJson(d->json());
-            c->id = QUuid::createUuid().toString();
+            c->id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             ids[d->id] = c->id;
             scene()->addItem(c);
             c->moveBy(20, 20);
@@ -2922,6 +2960,291 @@ void DrawingView::duplicateSelection() {
         }
     }
     commit(before, QStringLiteral("复制"));
+}
+namespace {
+constexpr auto kClipboardItemsMime = "application/x-chem-studio-items";
+bool isPackageFile(const QString& path) {
+    const QString lower = QFileInfo(path).fileName().toLower();
+    return lower.endsWith(QLatin1String(".chemapp.json")) ||
+           lower.endsWith(QLatin1String(".chemapp")) ||
+           lower.endsWith(QLatin1String(".chempack"));
+}
+} // namespace
+bool DrawingView::copySelection() {
+    if (!scene())
+        return false;
+    const auto shapes = selectedShapes();
+    if (shapes.isEmpty())
+        return false;
+    QSet<QString> selectedSet;
+    QJsonArray itemsJson;
+    QRectF bounds;
+    for (auto* shape : shapes) {
+        selectedSet.insert(shape->id);
+        itemsJson.append(shape->json());
+        bounds = bounds.united(shape->mapRectToScene(shape->visualRect()));
+    }
+    QJsonArray linksJson;
+    QVector<DrawingConnection*> internalLinks;
+    for (auto* object : scene()->items()) {
+        auto* link = dynamic_cast<DrawingConnection*>(object);
+        if (link && selectedSet.contains(link->from) && selectedSet.contains(link->to)) {
+            internalLinks.append(link);
+            QJsonObject lo{
+                {"from", link->from}, {"fromPort", link->fromPort},
+                {"to", link->to}, {"toPort", link->toPort},
+                {"mode", link->mode}, {"depth", link->depth},
+                {"ink", link->ink.name()}, {"z", link->zValue()},
+                {"fromAnchor", QJsonArray{link->fromAnchor.x(), link->fromAnchor.y()}},
+                {"toAnchor", QJsonArray{link->toAnchor.x(), link->toAnchor.y()}},
+                {"relativeRotation", link->relativeRotation},
+            };
+            linksJson.append(lo);
+        }
+    }
+    const QJsonObject payload{
+        {"format", QStringLiteral("chem-studio-clipboard")},
+        {"version", 1},
+        {"items", itemsJson},
+        {"connections", linksJson},
+    };
+    const QByteArray bytes = QJsonDocument(payload).toJson(QJsonDocument::Compact);
+    auto* mime = new QMimeData;
+    mime->setData(QLatin1String(kClipboardItemsMime), bytes);
+
+    // Also render a transparent 2x PNG preview so users can paste directly into Word / PPT / chat apps.
+    if (bounds.isValid() && bounds.width() > 0 && bounds.height() > 0) {
+        const QRectF padded = bounds.adjusted(-12, -12, 12, 12);
+        const double factor = qBound(1.0, 1600.0 / qMax(padded.width(), padded.height()), 2.0);
+        const int pw = qMax(1, qCeil(padded.width() * factor));
+        const int ph = qMax(1, qCeil(padded.height() * factor));
+        if (pw <= 4096 && ph <= 4096) {
+            QImage preview(pw, ph, QImage::Format_ARGB32);
+            preview.fill(Qt::transparent);
+            QPainter painter(&preview);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setRenderHint(QPainter::SmoothPixmapTransform);
+            painter.scale(factor, factor);
+            painter.translate(-padded.topLeft());
+            const auto prevExporting = scene()->property("exporting");
+            scene()->setProperty("exporting", true);
+            for (auto* link : internalLinks) {
+                if (!link->rigid() && link->mode != "lead") {
+                    painter.save();
+                    painter.setPen(link->pen());
+                    painter.drawPath(link->path());
+                    painter.restore();
+                }
+            }
+            for (auto* shape : shapes) {
+                painter.save();
+                painter.setTransform(shape->sceneTransform(), true);
+                shape->paint(&painter, nullptr, nullptr);
+                painter.restore();
+            }
+            scene()->setProperty("exporting", prevExporting);
+            painter.end();
+            mime->setImageData(preview);
+        }
+    }
+
+    QGuiApplication::clipboard()->setMimeData(mime);
+    lastClipboardHash = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
+    pasteCascadeStep = 0;
+    return true;
+}
+bool DrawingView::cutSelection() {
+    if (!copySelection())
+        return false;
+    if (activeDrag != DragMode::None)
+        cancelDrag();
+    auto before = state();
+    const auto selection = selectedIds(scene());
+    QSet<QString> removed;
+    const auto selected = scene()->selectedItems();
+    for (auto* item : selected)
+        if (auto* shape = dynamic_cast<DrawingItem*>(item))
+            removed.insert(shape->id);
+    for (auto* item : scene()->items()) {
+        if (auto* link = dynamic_cast<DrawingConnection*>(item)) {
+            if (!link->isSelected() && (removed.contains(link->from) || removed.contains(link->to)))
+                delete link;
+        }
+    }
+    for (auto* item : selected)
+        delete item;
+    updateConnections();
+    commit(before, QStringLiteral("剪切"), selection);
+    return true;
+}
+bool DrawingView::canPasteClipboard() const {
+    const QMimeData* mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime)
+        return false;
+    if (mime->hasFormat(QLatin1String(kClipboardItemsMime)))
+        return true;
+    if (mime->hasFormat(QStringLiteral("image/svg+xml")))
+        return true;
+    if (mime->hasImage())
+        return true;
+    if (mime->hasUrls()) {
+        for (const auto& url : mime->urls()) {
+            if (url.isLocalFile() && (QImageReader(url.toLocalFile()).canRead() || isPackageFile(url.toLocalFile())))
+                return true;
+        }
+    }
+    return mime->hasText() && !mime->text().trimmed().isEmpty();
+}
+bool DrawingView::pasteClipboard(const QPointF* atScenePos) {
+    const QMimeData* mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime || !scene())
+        return false;
+    if (activeDrag != DragMode::None)
+        cancelDrag();
+
+    // 1. Structured Chem Studio items + internal connections
+    if (mime->hasFormat(QLatin1String(kClipboardItemsMime))) {
+        const QByteArray raw = mime->data(QLatin1String(kClipboardItemsMime));
+        const QJsonObject doc = QJsonDocument::fromJson(raw).object();
+        const QJsonArray itemsArr = doc.value(QStringLiteral("items")).toArray();
+        if (itemsArr.isEmpty())
+            return false;
+        const QByteArray hash = QCryptographicHash::hash(raw, QCryptographicHash::Sha256);
+        if (hash != lastClipboardHash) {
+            lastClipboardHash = hash;
+            pasteCascadeStep = 0;
+        }
+        ++pasteCascadeStep;
+
+        const auto before = state();
+        scene()->clearSelection();
+        QMap<QString, QString> idMap;
+        QVector<DrawingItem*> pasted;
+        QRectF bounds;
+        const auto precise = scene()->property("precise");
+        scene()->setProperty("precise", true);
+        for (const auto& val : itemsArr) {
+            auto* item = DrawingItem::fromJson(val.toObject());
+            const QString oldId = val.toObject().value(QStringLiteral("id")).toString();
+            item->id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            if (!oldId.isEmpty())
+                idMap[oldId] = item->id;
+            scene()->addItem(item);
+            bounds = bounds.united(item->mapRectToScene(item->visualRect()));
+            pasted.append(item);
+        }
+        QPointF offset(20.0 * pasteCascadeStep, 20.0 * pasteCascadeStep);
+        if (atScenePos && std::isfinite(atScenePos->x()) && std::isfinite(atScenePos->y()) && bounds.isValid()) {
+            offset = *atScenePos - bounds.center();
+        }
+        for (auto* item : pasted) {
+            item->moveBy(offset.x(), offset.y());
+            item->setSelected(true);
+        }
+        for (const auto& val : doc.value(QStringLiteral("connections")).toArray()) {
+            const QJsonObject lo = val.toObject();
+            const QString fromId = idMap.value(lo.value(QStringLiteral("from")).toString());
+            const QString toId = idMap.value(lo.value(QStringLiteral("to")).toString());
+            if (fromId.isEmpty() || toId.isEmpty())
+                continue;
+            auto* clone = new DrawingConnection(fromId, lo.value(QStringLiteral("fromPort")).toString(),
+                                                toId, lo.value(QStringLiteral("toPort")).toString(),
+                                                lo.value(QStringLiteral("mode")).toString(QStringLiteral("hose")));
+            clone->depth = lo.value(QStringLiteral("depth")).toDouble(-1);
+            clone->relativeRotation = lo.value(QStringLiteral("relativeRotation")).toDouble(0);
+            const auto fa = lo.value(QStringLiteral("fromAnchor")).toArray();
+            const auto ta = lo.value(QStringLiteral("toAnchor")).toArray();
+            if (fa.size() == 2) clone->fromAnchor = {fa[0].toDouble(), fa[1].toDouble()};
+            if (ta.size() == 2) clone->toAnchor = {ta[0].toDouble(), ta[1].toDouble()};
+            const QColor c(lo.value(QStringLiteral("ink")).toString());
+            if (c.isValid()) clone->ink = c;
+            clone->setZValue(lo.value(QStringLiteral("z")).toDouble(2));
+            scene()->addItem(clone);
+            clone->refresh();
+        }
+        scene()->setProperty("precise", precise);
+        updateConnections();
+        commit(before, QStringLiteral("粘贴"));
+        return true;
+    }
+
+    const QPointF defaultPos = atScenePos ? *atScenePos : mapToScene(viewport()->rect().center());
+    // 2. External SVG
+    if (mime->hasFormat(QStringLiteral("image/svg+xml"))) {
+        if (addSvgBytes(mime->data(QStringLiteral("image/svg+xml")), defaultPos - QPointF(100, 100)))
+            return true;
+    }
+    // 3. External raster image (screenshot / browser copy)
+    if (mime->hasImage()) {
+        const QImage img = qvariant_cast<QImage>(mime->imageData());
+        if (!img.isNull() && addImageData(img, defaultPos - QPointF(120, 90)))
+            return true;
+    }
+    // 4. Local file URLs (images or apparatus packages)
+    if (mime->hasUrls()) {
+        bool handled = false;
+        QPointF pos = defaultPos;
+        for (const auto& url : mime->urls()) {
+            if (!url.isLocalFile())
+                continue;
+            const QString filePath = url.toLocalFile();
+            if (isPackageFile(filePath)) {
+                emit apparatusPackageDropped(filePath);
+                handled = true;
+            } else if (QImageReader(filePath).canRead() && addImage(filePath, pos)) {
+                pos += QPointF(20, 20);
+                handled = true;
+            }
+        }
+        if (handled)
+            return true;
+    }
+    // 5. Plain text annotation
+    if (mime->hasText() && !mime->text().trimmed().isEmpty()) {
+        return addText(mime->text(), defaultPos - QPointF(75, 18));
+    }
+    return false;
+}
+void DrawingView::refreshArtworkSkins() {
+    if (!scene())
+        return;
+    for (auto* object : scene()->items()) {
+        auto* shape = dynamic_cast<DrawingItem*>(object);
+        if (!shape)
+            continue;
+        const auto* art = findArtwork(shape->kind);
+        if (!art)
+            continue;
+        // Pick matching variant if on a non-default neck/hole count.
+        const ApparatusGeometry* geom = art;
+        const bool nonDefaultVariant =
+            (shape->neckCount > 0 && shape->neckCount != art->neckCount) ||
+            (shape->holeCount > 0 && shape->holeCount != art->holeCount);
+        if (nonDefaultVariant) {
+            for (const auto& v : art->variants) {
+                if ((shape->neckCount > 0 && v.neckCount == shape->neckCount) ||
+                    (shape->holeCount > 0 && v.holeCount == shape->holeCount)) {
+                    geom = &v;
+                    break;
+                }
+            }
+        }
+        shape->boredArtwork = {};
+        shape->exportArtwork = {};
+        shape->baseArtwork = geom->svg;
+        shape->artwork = geom->svg;
+        shape->cavityPath = geom->liquidCavity.path;
+        shape->cavityYTop = geom->liquidCavity.yTop;
+        shape->cavityYBottom = geom->liquidCavity.yBottom;
+        shape->renderer = geom->svg.isEmpty() ? nullptr : std::make_shared<QSvgRenderer>(geom->svg);
+        shape->rasterizeExport = needsClippedExport(geom->svg);
+        if (shape->liquidLevel >= 0.0 || shape->steamEnabled || !shape->textOverrides.isEmpty() ||
+            shape->flipX || shape->flipY)
+            shape->rebuildArtwork();
+        shape->update();
+    }
+    updateConnections();
+    viewport()->update();
 }
 void DrawingView::rotateSelection(double angle) {
     if (!std::isfinite(angle))
@@ -4004,8 +4327,14 @@ void DrawingView::contextMenuEvent(QContextMenuEvent* event) {
         }
         menu.addSeparator();
     }
-    if (scene()->selectedItems().isEmpty())
+    if (scene()->selectedItems().isEmpty()) {
+        auto* pasteAct = menu.addAction(QStringLiteral("粘贴"));
+        pasteAct->setEnabled(canPasteClipboard());
+        const QPointF atScene = mapToScene(event->pos());
+        connect(pasteAct, &QAction::triggered, this, [this, atScene] { pasteClipboard(&atScene); });
+        menu.exec(event->globalPos());
         return;
+    }
     if (scene()->selectedItems().size() == 1) {
         if (auto* item = dynamic_cast<DrawingItem*>(scene()->selectedItems().front());
             item && !item->availableTextFields().isEmpty()) {
@@ -4022,7 +4351,15 @@ void DrawingView::contextMenuEvent(QContextMenuEvent* event) {
             &DrawingView::connectSelection);
     connect(menu.addAction(QStringLiteral("断开连接")), &QAction::triggered, this,
             &DrawingView::disconnectSelection);
+    connect(menu.addAction(QStringLiteral("剪切")), &QAction::triggered, this,
+            &DrawingView::cutSelection);
     connect(menu.addAction(QStringLiteral("复制")), &QAction::triggered, this,
+            &DrawingView::copySelection);
+    auto* pasteAct = menu.addAction(QStringLiteral("粘贴"));
+    pasteAct->setEnabled(canPasteClipboard());
+    const QPointF atScene = mapToScene(event->pos());
+    connect(pasteAct, &QAction::triggered, this, [this, atScene] { pasteClipboard(&atScene); });
+    connect(menu.addAction(QStringLiteral("创建副本")), &QAction::triggered, this,
             &DrawingView::duplicateSelection);
     connect(menu.addAction(QStringLiteral("置于顶层")), &QAction::triggered, this,
             [this] { arrangeSelection(true); });
@@ -4812,7 +5149,11 @@ void DrawingView::dragEnterEvent(QDragEnterEvent* event) {
     const auto urls = event->mimeData()->urls();
     if (event->mimeData()->hasFormat("application/x-chem-apparatus") ||
         (event->mimeData()->hasUrls() && std::any_of(urls.cbegin(), urls.cend(),
-            [](const auto& url) { return url.isLocalFile() && QImageReader(url.toLocalFile()).canRead(); })))
+            [](const auto& url) {
+                if (!url.isLocalFile()) return false;
+                const QString p = url.toLocalFile();
+                return QImageReader(p).canRead() || isPackageFile(p);
+            })))
         event->acceptProposedAction();
     else
         QGraphicsView::dragEnterEvent(event);
@@ -4828,7 +5169,13 @@ void DrawingView::dropEvent(QDropEvent* event) {
         bool added = false;
         auto position = mapToScene(event->position().toPoint());
         for (const auto& url : event->mimeData()->urls()) {
-            if (url.isLocalFile() && QImageReader(url.toLocalFile()).canRead() && addImage(url.toLocalFile(), position)) {
+            if (!url.isLocalFile())
+                continue;
+            const QString filePath = url.toLocalFile();
+            if (isPackageFile(filePath)) {
+                emit apparatusPackageDropped(filePath);
+                added = true;
+            } else if (QImageReader(filePath).canRead() && addImage(filePath, position)) {
                 added = true;
                 position += QPointF(20, 20);
             }
@@ -4870,12 +5217,30 @@ void DrawingView::keyPressEvent(QKeyEvent* e) {
         return;
     }
     if (activeDrag != DragMode::None &&
-        (e->key() == Qt::Key_Delete || e->matches(QKeySequence::Undo) || e->matches(QKeySequence::Redo) ||
+        (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace ||
+         e->matches(QKeySequence::Undo) || e->matches(QKeySequence::Redo) ||
+         e->matches(QKeySequence::Cut) || e->matches(QKeySequence::Paste) ||
          e->key() == Qt::Key_Left || e->key() == Qt::Key_Right || e->key() == Qt::Key_Up || e->key() == Qt::Key_Down))
         cancelDrag();
     if (e->matches(QKeySequence::SelectAll)) {
         for (auto* item : scene()->items())
             item->setSelected(true);
+        e->accept();
+        return;
+    }
+    if (e->matches(QKeySequence::Copy)) {
+        copySelection();
+        e->accept();
+        return;
+    }
+    if (e->matches(QKeySequence::Cut)) {
+        cutSelection();
+        e->accept();
+        return;
+    }
+    if (e->matches(QKeySequence::Paste)) {
+        pasteClipboard();
+        e->accept();
         return;
     }
     if (e->key() == Qt::Key_D && e->modifiers() == Qt::ControlModifier) {
@@ -4904,8 +5269,9 @@ void DrawingView::keyPressEvent(QKeyEvent* e) {
         commit(before, QStringLiteral("微调位置"));
         return;
     }
-    if (e->key() == Qt::Key_Delete) {
+    if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
         deleteSelection();
+        e->accept();
         return;
     }
     if (e->matches(QKeySequence::Undo)) {

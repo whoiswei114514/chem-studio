@@ -1999,6 +1999,21 @@
           "dx": 0,
           "dy": 1,
           "type": "base"
+        },
+        {
+          "id": "grip-site",
+          "x": 37,
+          "y": 54,
+          "dx": 1,
+          "dy": 0,
+          "type": "grip-site",
+          "diameter": 0,
+          "segment": [
+            37,
+            26,
+            37,
+            82
+          ]
         }
       ],
       "sha256": "d78c66aa4d4db2beefb4e27b13250c93d7e9f6184cef71cb0083ff07155b6e0c",
@@ -2980,6 +2995,15 @@
       "height": 136,
       "ports": [
         {
+          "id": "surface",
+          "x": 47,
+          "y": 38,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "diameter": 0
+        },
+        {
           "id": "base",
           "x": 47,
           "y": 132,
@@ -3002,6 +3026,15 @@
       "width": 112,
       "height": 196,
       "ports": [
+        {
+          "id": "surface",
+          "x": 56,
+          "y": 58,
+          "dx": 0,
+          "dy": -1,
+          "type": "surface",
+          "diameter": 0
+        },
         {
           "id": "base",
           "x": 56,
@@ -3463,6 +3496,21 @@
           "dx": 0,
           "dy": 1,
           "type": "base"
+        },
+        {
+          "id": "grip-site",
+          "x": 88,
+          "y": 118,
+          "dx": 1,
+          "dy": 0,
+          "type": "grip-site",
+          "diameter": 0,
+          "segment": [
+            88,
+            54,
+            88,
+            180
+          ]
         }
       ],
       "sha256": "ea07b9962681c22018d59f51a25e7859e3bcf80571d7be4d6353bf1a36448403",
@@ -3576,15 +3624,16 @@
         {
           "id": "surface",
           "x": 114,
-          "y": 40,
+          "y": 84,
           "dx": 0,
           "dy": -1,
           "type": "surface",
+          "diameter": 0,
           "segment": [
-            28,
-            40,
-            200,
-            40
+            42,
+            84,
+            186,
+            84
           ]
         },
         {

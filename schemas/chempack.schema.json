@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chem-studio.local/schemas/chempack.schema.json",
+  "title": "Chem Studio Apparatus / Skin Pack Manifest (.chempack)",
+  "type": "object",
+  "required": ["format", "assets"],
+  "properties": {
+    "format": { "enum": ["chem-studio-pack", "chem-studio-art"] },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string" },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "license": { "type": "string" },
+    "packType": { "type": "string", "enum": ["apparatus", "skin", "mixed"] },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "domain": { "type": "string" },
+          "category": { "type": "string" },
+          "search": { "type": "string" },
+          "skinOf": { "type": "string" },
+          "svg": { "type": "string" },
+          "image": { "type": "string" },
+          "sha256": { "type": "string" },
+          "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 },
+          "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 },
+          "removeLightBackground": { "type": "boolean" },
+          "trimTransparent": { "type": "boolean" },
+          "ports": { "type": "array" },
+          "variants": { "type": "array" },
+          "liquidCavity": { "type": "object" }
+        }
+      }
+    }
+  }
+}

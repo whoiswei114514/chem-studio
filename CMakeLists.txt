@@ -15,6 +15,7 @@ set(CHEM_WEBVIEW2_ROOT "${CHEM_DEPS_ROOT}/webview2" CACHE PATH "Extracted WebVie
 option(CHEM_ENABLE_ASSET_TESTS "Run tests requiring locally licensed artwork packs" OFF)
 option(CHEM_ENABLE_DESKTOP_TESTS "Run Windows desktop tests (moves the mouse)" OFF)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Xml Widgets Svg SvgWidgets PrintSupport Concurrent Network Test)
+find_package(ZLIB REQUIRED)
 find_path(OPENBABEL_INCLUDE_DIR openbabel/mol.h PATH_SUFFIXES openbabel3 REQUIRED)
 find_library(OPENBABEL_LIBRARY NAMES openbabel REQUIRED)
 add_library(openbabel INTERFACE)
@@ -84,8 +85,10 @@ add_library(chem_core
   src/core/chemistry.h
   src/core/document.cpp
   src/core/document.h
+  src/core/zip_archive.cpp
+  src/core/zip_archive.h
 )
-target_link_libraries(chem_core PUBLIC Qt6::Core Qt6::Gui Qt6::Xml openbabel chem_artwork)
+target_link_libraries(chem_core PUBLIC Qt6::Core Qt6::Gui Qt6::Xml openbabel chem_artwork ZLIB::ZLIB)
 target_include_directories(chem_core PUBLIC src)
 
 find_path(CHEM_ONNX_INCLUDE onnxruntime_cxx_api.h
@@ -131,6 +134,7 @@ add_executable(ChemStudio WIN32
   src/main.cpp src/ui/main_window.cpp src/ui/main_window.h
   src/ui/drawing.cpp src/ui/drawing.h
   src/ui/apparatus_library.cpp src/ui/apparatus_library.h
+  src/ui/custom_apparatus_dialog.cpp src/ui/custom_apparatus_dialog.h
   src/ui/molecule_view.cpp src/ui/molecule_view.h
   src/ui/structure_editor.cpp src/ui/structure_editor.h
   src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
@@ -199,7 +203,9 @@ set_tests_properties(connection_rules PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=of
 
 add_executable(chem_physics_tests tests/physics_workspace_review.cpp
   src/ui/main_window.cpp src/ui/main_window.h src/ui/drawing.cpp src/ui/drawing.h
-  src/ui/apparatus_library.cpp src/ui/apparatus_library.h src/ui/molecule_view.cpp src/ui/molecule_view.h
+  src/ui/apparatus_library.cpp src/ui/apparatus_library.h
+  src/ui/custom_apparatus_dialog.cpp src/ui/custom_apparatus_dialog.h
+  src/ui/molecule_view.cpp src/ui/molecule_view.h
   src/ui/structure_editor.cpp src/ui/structure_editor.h
   src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
   src/mcp/live_bridge.cpp src/mcp/live_bridge.h "${CMAKE_CURRENT_BINARY_DIR}/icons.qrc")
@@ -284,6 +290,7 @@ if(CHEM_ENABLE_DESKTOP_TESTS)
 endif()
 add_executable(chem_workspace_tests tests/workspace_tests.cpp src/ui/main_window.cpp src/ui/main_window.h
   src/ui/drawing.cpp src/ui/drawing.h src/ui/apparatus_library.cpp src/ui/apparatus_library.h
+  src/ui/custom_apparatus_dialog.cpp src/ui/custom_apparatus_dialog.h
   src/ui/molecule_view.cpp src/ui/molecule_view.h src/ui/structure_editor.cpp src/ui/structure_editor.h
   src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
   src/mcp/live_bridge.cpp src/mcp/live_bridge.h
@@ -303,6 +310,7 @@ if(CHEM_ENABLE_DESKTOP_TESTS)
 endif()
 add_executable(chem_button_audit_tests tests/button_audit_tests.cpp src/ui/main_window.cpp src/ui/main_window.h
   src/ui/drawing.cpp src/ui/drawing.h src/ui/apparatus_library.cpp src/ui/apparatus_library.h
+  src/ui/custom_apparatus_dialog.cpp src/ui/custom_apparatus_dialog.h
   src/ui/molecule_view.cpp src/ui/molecule_view.h src/ui/structure_editor.cpp src/ui/structure_editor.h
   src/mcp/canvas_actions.cpp src/mcp/canvas_actions.h
   src/mcp/live_bridge.cpp src/mcp/live_bridge.h
@@ -325,4 +333,10 @@ target_compile_definitions(chem_mcp_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN C
 add_dependencies(chem_mcp_tests chem-studio-mcp)
 add_test(NAME mcp_server COMMAND chem_mcp_tests -o "${CMAKE_CURRENT_BINARY_DIR}/Testing/mcp_server.txt,txt")
 set_tests_properties(mcp_server PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 180)
+add_executable(chem_custom_apparatus_tests tests/custom_apparatus_tests.cpp
+  src/ui/drawing.cpp src/ui/drawing.h
+  src/ui/apparatus_library.cpp src/ui/apparatus_library.h)
+target_link_libraries(chem_custom_apparatus_tests PRIVATE chem_search Qt6::Widgets Qt6::Test Qt6::Svg)
+add_test(NAME custom_apparatus COMMAND chem_custom_apparatus_tests -o "${CMAKE_CURRENT_BINARY_DIR}/Testing/custom_apparatus.txt,txt")
+set_tests_properties(custom_apparatus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
 set_tests_properties(drawing drawing_geometry PROPERTIES RESOURCE_LOCK desktop_input)

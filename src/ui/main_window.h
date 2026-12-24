@@ -3,6 +3,7 @@
 #include "office/office_bridge.h"
 #include <QJsonArray>
 #include <QMainWindow>
+#include <functional>
 class QStackedWidget;
 class QTextEdit;
 class QLineEdit;
@@ -81,6 +82,8 @@ class MainWindow : public QMainWindow {
     QTimer* autosave = nullptr;
     QLabel* elementDetail = nullptr;
     LiveBridgeServer* liveBridge = nullptr;
+    QComboBox* skinPackCombo = nullptr;
+    std::function<void()> reloadPaletteFn;
     bool reactionValid = false;
     QWidget* editorPage();
     QWidget* reactionPage();
@@ -88,6 +91,7 @@ class MainWindow : public QMainWindow {
     QWidget* moleculePage();
     QWidget* periodicPage();
     QWidget* libraryPage();
+    void reloadApparatusPalette();
     void updateFormula();
     void formatEditor();
     void balanceReaction();

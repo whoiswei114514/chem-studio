@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chem-studio.local/schemas/chemapp.schema.json",
+  "title": "Chem Studio Single Apparatus Definition (.chemapp.json)",
+  "type": "object",
+  "required": ["format", "schemaVersion", "id", "name", "width", "height"],
+  "properties": {
+    "format": { "const": "chem-studio-apparatus" },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+:[a-zA-Z0-9._-]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "domain": {
+      "type": "string",
+      "enum": ["reaction", "separation", "connectors", "thermal", "measurement", "biochemistry", "electrical", "physics", "support", "annotation", "custom"]
+    },
+    "category": { "type": "string" },
+    "search": { "type": "string" },
+    "author": { "type": "string" },
+    "license": { "type": "string" },
+    "skinOf": { "type": "string", "description": "Optional built-in apparatus id that this item overrides when its pack is active as a skin." },
+    "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 },
+    "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 },
+    "pivot": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "svg": { "type": "string", "description": "Inline UTF-8 SVG markup or relative filename inside a .chemapp ZIP archive." },
+    "image": {
+      "type": "object",
+      "properties": {
+        "mimeType": { "type": "string", "enum": ["image/png", "image/webp"] },
+        "dataBase64": { "type": "string" },
+        "file": { "type": "string" },
+        "removeLightBackground": { "type": "boolean" },
+        "trimTransparent": { "type": "boolean" },
+        "bgThreshold": { "type": "integer", "minimum": 180, "maximum": 255 }
+      }
+    },
+    "neckCount": { "type": "integer", "minimum": 0 },
+    "boreCount": { "type": "integer", "minimum": -1 },
+    "holeCount": { "type": "integer", "minimum": 0 },
+    "liquidCavity": {
+      "type": "object",
+      "required": ["path", "yTop", "yBottom"],
+      "properties": {
+        "path": { "type": "string" },
+        "yTop": { "type": "number" },
+        "yBottom": { "type": "number" }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y", "dx", "dy", "type"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "dx": { "type": "number" },
+          "dy": { "type": "number" },
+          "type": { "type": "string", "minLength": 1 },
+          "diameter": { "type": "number", "minimum": 0 },
+          "depth": { "type": "number", "minimum": 0 },
+          "segment": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "edge": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "target": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  }
+}

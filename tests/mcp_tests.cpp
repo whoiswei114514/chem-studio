@@ -166,6 +166,7 @@ class McpTests : public QObject {
     void headlessProtocolAndWorkbench();
     void contentLengthFraming();
     void liveBridgeAndHeadlessFallback();
+    void v2AutoConnectValidateMoleculeAndCustomPacks();
 };
 
 void McpTests::headlessProtocolAndWorkbench() {
@@ -196,11 +197,30 @@ void McpTests::headlessProtocolAndWorkbench() {
 
     const QJsonObject toolsResp = mcp.request(QStringLiteral("tools/list"));
     const QJsonArray tools = toolsResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("tools")).toArray();
-    QCOMPARE(tools.size(), 18);
+    QCOMPARE(tools.size(), 26);
+    for (const auto& tv : tools)
+        QVERIFY(tv.toObject().contains(QStringLiteral("annotations")));
+
+    const QJsonObject promptsResp = mcp.request(QStringLiteral("prompts/list"));
+    const QJsonArray prompts = promptsResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("prompts")).toArray();
+    QCOMPARE(prompts.size(), 5);
+    const QJsonObject promptGet = mcp.request(QStringLiteral("prompts/get"), {
+        {"name", QStringLiteral("assemble_reflux")},
+    });
+    QVERIFY(!promptGet.value(QStringLiteral("result")).toObject().value(QStringLiteral("messages")).toArray().isEmpty());
+
+    const QJsonObject tplResp = mcp.request(QStringLiteral("resources/templates/list"));
+    QCOMPARE(tplResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("resourceTemplates")).toArray().size(), 3);
 
     const QJsonObject resListResp = mcp.request(QStringLiteral("resources/list"));
     const QJsonArray resources = resListResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("resources")).toArray();
-    QCOMPARE(resources.size(), 2);
+    QCOMPARE(resources.size(), 3);
+
+    const QJsonObject dynArt = mcp.request(QStringLiteral("resources/read"), {
+        {"uri", QStringLiteral("chem://apparatus/studio:round-bottom-flask")},
+    });
+    QVERIFY(dynArt.value(QStringLiteral("result")).toObject().value(QStringLiteral("contents")).toArray().first().toObject()
+                .value(QStringLiteral("text")).toString().contains(QStringLiteral("grip-site")));
 
     const QJsonObject catRes = mcp.request(QStringLiteral("resources/read"), {
         {"uri", QStringLiteral("chem://catalog/summary")},
@@ -477,6 +497,98 @@ void McpTests::liveBridgeAndHeadlessFallback() {
     QVERIFY2(!isErr, qPrintable(h2.value(QStringLiteral("text")).toString()));
     QCOMPARE(h2.value(QStringLiteral("mode")).toString(), QStringLiteral("headless"));
     QCOMPARE(h2.value(QStringLiteral("liveConnected")).toBool(), false);
+}
+
+void McpTests::v2AutoConnectValidateMoleculeAndCustomPacks() {
+    QTemporaryDir libDir;
+    QVERIFY(libDir.isValid());
+    qputenv("CHEM_USER_LIBRARY_DIR", libDir.path().toUtf8());
+    auto cleanupEnv = qScopeGuard([] { qunsetenv("CHEM_USER_LIBRARY_DIR"); });
+
+    McpProcessHarness mcp;
+    QVERIFY(mcp.start({QStringLiteral("--headless")}));
+    const QJsonObject initResp = mcp.request(QStringLiteral("initialize"), {{"protocolVersion", QStringLiteral("2025-06-18")}});
+    QCOMPARE(initResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("protocolVersion")).toString(),
+             QStringLiteral("2025-06-18"));
+    mcp.sendLine({{"jsonrpc", QStringLiteral("2.0")}, {"method", QStringLiteral("notifications/initialized")}});
+
+    bool isErr = false;
+    // structuredContent present in tools/call response
+    const QJsonObject rawCall = mcp.request(QStringLiteral("tools/call"), {
+        {"name", QStringLiteral("chem_health")},
+        {"arguments", QJsonObject{}},
+    });
+    QVERIFY(rawCall.value(QStringLiteral("result")).toObject().contains(QStringLiteral("structuredContent")));
+
+    // Clear and add stand + clamp + flask + mantle, then auto_connect all pairs!
+    mcp.callTool(QStringLiteral("drawing_clear"), {}, &isErr);
+    mcp.callTool(QStringLiteral("drawing_apply_operations"), {
+        {"operations", QJsonArray{
+            QJsonObject{{"op", "add_apparatus"}, {"id", "s1"}, {"kind", "studio:retort-stand"}, {"x", 100}, {"y", 100}},
+            QJsonObject{{"op", "add_apparatus"}, {"id", "c1"}, {"kind", "studio:clamp"}, {"x", 220}, {"y", 160}},
+            QJsonObject{{"op", "add_apparatus"}, {"id", "f1"}, {"kind", "studio:round-bottom-flask"}, {"x", 360}, {"y", 160}},
+            QJsonObject{{"op", "add_apparatus"}, {"id", "m1"}, {"kind", "studio:heating-mantle"}, {"x", 360}, {"y", 300}},
+        }},
+    }, &isErr);
+    QVERIFY(!isErr);
+
+    const QJsonObject ac = mcp.callTool(QStringLiteral("drawing_auto_connect"), {
+        {"pairs", QJsonArray{
+            QJsonObject{{"from", "s1"}, {"to", "c1"}, {"mode", "assembly"}},
+            QJsonObject{{"from", "c1"}, {"to", "f1"}, {"mode", "assembly"}},
+            QJsonObject{{"from", "f1"}, {"to", "m1"}, {"mode", "assembly"}},
+        }},
+    }, &isErr);
+    QVERIFY2(!isErr, qPrintable(ac.value(QStringLiteral("text")).toString()));
+    QCOMPARE(ac.value(QStringLiteral("connectionCount")).toInt(), 3);
+
+    const QJsonObject valRes = mcp.callTool(QStringLiteral("drawing_validate"), {}, &isErr);
+    QVERIFY(!isErr);
+    QVERIFY(valRes.value(QStringLiteral("valid")).toBool());
+
+    // Dynamic PNG snapshot resource
+    const QJsonObject snapRes = mcp.request(QStringLiteral("resources/read"), {
+        {"uri", QStringLiteral("chem://drawing/snapshot.png")},
+    });
+    const QJsonObject snapContent = snapRes.value(QStringLiteral("result")).toObject()
+                                        .value(QStringLiteral("contents")).toArray().first().toObject();
+    QCOMPARE(snapContent.value(QStringLiteral("mimeType")).toString(), QStringLiteral("image/png"));
+    QVERIFY(QByteArray::fromBase64(snapContent.value(QStringLiteral("blob")).toString().toLatin1()).size() > 1000);
+
+    // Undo / redo history
+    const QJsonObject hUndo = mcp.callTool(QStringLiteral("drawing_history"), {{"action", "undo"}}, &isErr);
+    QVERIFY(!isErr);
+    QVERIFY(hUndo.value(QStringLiteral("canRedo")).toBool());
+    const QJsonObject hRedo = mcp.callTool(QStringLiteral("drawing_history"), {{"action", "redo"}}, &isErr);
+    QVERIFY(!isErr);
+    QVERIFY(hRedo.value(QStringLiteral("canUndo")).toBool());
+
+    // Insert 2D molecule directly onto canvas
+    const QJsonObject molIns = mcp.callTool(QStringLiteral("molecule_insert_to_canvas"), {
+        {"smiles", QStringLiteral("c1ccccc1O")}, {"x", 600}, {"y", 180},
+    }, &isErr);
+    QVERIFY2(!isErr, qPrintable(molIns.value(QStringLiteral("text")).toString()));
+    QVERIFY(molIns.value(QStringLiteral("inserted")).toBool());
+
+    // Export spec -> import custom -> manage packs
+    const QJsonObject spec = mcp.callTool(QStringLiteral("apparatus_export_spec"), {
+        {"kind", QStringLiteral("studio:beaker")},
+    }, &isErr);
+    QVERIFY(!isErr);
+    QCOMPARE(spec.value(QStringLiteral("format")).toString(), QStringLiteral("chem-studio-apparatus"));
+    QJsonObject customSpec = spec;
+    customSpec[QStringLiteral("id")] = QStringLiteral("user:mcp-beaker");
+    customSpec[QStringLiteral("name")] = QStringLiteral("MCP 定制烧杯");
+    const QJsonObject imp = mcp.callTool(QStringLiteral("apparatus_import_custom"), {
+        {"spec", customSpec},
+    }, &isErr);
+    QVERIFY2(!isErr, qPrintable(imp.value(QStringLiteral("text")).toString()));
+    QVERIFY(imp.value(QStringLiteral("imported")).toBool());
+    const QJsonObject packs = mcp.callTool(QStringLiteral("apparatus_manage_packs"), {
+        {"action", QStringLiteral("list")},
+    }, &isErr);
+    QVERIFY(!isErr);
+    QVERIFY(packs.value(QStringLiteral("packs")).toArray().size() >= 4);
 }
 
 QTEST_MAIN(McpTests)

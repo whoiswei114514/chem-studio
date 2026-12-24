@@ -72,6 +72,7 @@ module.exports = function registerEquipment(register) {
       ports: [
         { id: 'gas', x: 88, y: 184, dx: 1, dy: 0, type: 'tube', diameter: 10 },
         { id: 'surface', x: 46, y: 66, dx: 0, dy: -1, type: 'surface', diameter: 0 },
+        basePort(46, 212),
       ],
     });
   }
@@ -350,11 +351,11 @@ module.exports = function registerEquipment(register) {
       height: 32,
       svg: body,
       search: 'wire gauze 石棉网 金属纱网 陶土网 加热隔热网',
-      ports: [{ id: 'surface', x: 84, y: 11, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [surfacePort('surface', 16, 11, 152, 11), basePort(84, 21)],
     });
   }
 
-  // clay-triangle (176x24) — surface: (88, 7)
+  // clay-triangle (176x24) — surface: (88, 7), base: (88, 17)
   // C.ceramic sleeve on thin straight wire
   {
     const id = 'clay-triangle';
@@ -365,11 +366,11 @@ module.exports = function registerEquipment(register) {
       height: 24,
       svg: body,
       search: 'clay triangle pipe clay triangle 泥三角 坩埚架 灼烧支撑',
-      ports: [{ id: 'surface', x: 88, y: 7, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [surfacePort('surface', 54, 7, 122, 7), basePort(88, 17)],
     });
   }
 
-  // tripod (136x200) — surface: (68, 12)
+  // tripod (136x200) — surface: (68, 12), base: (68, 192)
   // Airy slender steel side-elevation inverted-U stand
   {
     const id = 'tripod';
@@ -380,7 +381,7 @@ module.exports = function registerEquipment(register) {
       height: 200,
       svg: body,
       search: 'tripod 三脚架 加热铁三脚架 酒精灯支撑架',
-      ports: [{ id: 'surface', x: 68, y: 12, dx: 0, dy: -1, type: 'surface', diameter: 0 }],
+      ports: [surfacePort('surface', 24, 12, 112, 12), basePort(68, 192)],
     });
   }
 

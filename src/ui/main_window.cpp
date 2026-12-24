@@ -1,9 +1,11 @@
 #include "main_window.h"
 #include "core/document.h"
 #include "core/runtime_paths.h"
+#include "custom_apparatus_dialog.h"
 #include "drawing.h"
 #include "mcp/canvas_actions.h"
 #include "mcp/live_bridge.h"
+#include "apparatus_library.h"
 #include "apparatus_search.h"
 #include "molecule_view.h"
 #include "structure_editor.h"
@@ -954,6 +956,21 @@ QWidget* MainWindow::drawingPage() {
     catalogDomain->addItem(QStringLiteral("力学光学声学"), "physics");
     catalogDomain->addItem(QStringLiteral("支架夹具与安全"), "support");
     catalogDomain->addItem(QStringLiteral("标注与基本图形"), "annotation");
+    catalogDomain->addItem(QStringLiteral("自定义器材"), "custom");
+    auto* packRow = new QHBoxLayout;
+    packRow->setContentsMargins(0, 0, 0, 0);
+    packRow->setSpacing(4);
+    skinPackCombo = new QComboBox;
+    skinPackCombo->setObjectName("apparatusSkinPack");
+    skinPackCombo->setMinimumHeight(28);
+    skinPackCombo->setToolTip(QStringLiteral("切换外观皮肤包（标准 SVG 或 Banana 3 拟真皮肤）"));
+    auto* importCustomBtn = new QPushButton(QStringLiteral("导入"));
+    importCustomBtn->setObjectName("apparatusImportButton");
+    importCustomBtn->setMinimumHeight(28);
+    importCustomBtn->setFixedWidth(56);
+    importCustomBtn->setToolTip(QStringLiteral("导入自定义器材 / 皮肤包 (.chemapp / .chempack / SVG / PNG)"));
+    packRow->addWidget(skinPackCombo, 1);
+    packRow->addWidget(importCustomBtn);
     auto* catalogCategory = new QComboBox;
     catalogCategory->setObjectName("apparatusCategory");
     catalogCategory->setMinimumHeight(32);
@@ -965,6 +982,7 @@ QWidget* MainWindow::drawingPage() {
     catalogSearch->setMaxLength(512);
     catalogLayout->addWidget(catalogDomain);
     catalogLayout->addWidget(catalogCategory);
+    catalogLayout->addLayout(packRow);
     catalogLayout->addWidget(catalogSearch);
     auto* palette = new ApparatusPalette;
     catalogSearch->results = palette;
@@ -974,34 +992,55 @@ QWidget* MainWindow::drawingPage() {
     auto* searchStatus = new QLabel;
     searchStatus->setObjectName("apparatusSearchStatus");
     searchStatus->setStyleSheet("color:#64707b;font-size:12px;");
-    const QStringList basics{"arrow", "line", "label", "rectangle", "ellipse"};
-    for (const auto& d : apparatusDefinitions()) {
-        if (!d.catalogVisible)
-            continue;
-        if (!d.id.startsWith("studio:") && !d.id.startsWith("lab:") && !d.id.startsWith("bio:") &&
-            !d.id.startsWith("physics:") && !basics.contains(d.id))
-            continue;
-        auto* item = new ApparatusPaletteItem(d.name, palette);
-        item->setData(Qt::UserRole, d.id);
-        item->setData(Qt::UserRole + 1, d.category);
-        item->setData(Qt::UserRole + 2, d.search);
-        item->setData(Qt::UserRole + 3, 0);
-        item->setData(Qt::UserRole + 4, palette->count());
-        item->setData(Qt::UserRole + 5, d.domain);
-        DrawingItem preview(d.id);
-        QPixmap thumbnail(120, 148);
-        thumbnail.fill(Qt::transparent);
-        QPainter painter(&thumbnail);
-        const qreal scale = qMin(110.0 / preview.size.width(), 138.0 / preview.size.height());
-        painter.translate((120 - preview.size.width() * scale) / 2,
-                          (148 - preview.size.height() * scale) / 2);
-        painter.scale(scale, scale);
-        preview.paint(&painter, nullptr, nullptr);
-        painter.end();
-        item->setIcon(QIcon(thumbnail));
-        item->setToolTip(d.category.isEmpty() ? d.name : d.name + QStringLiteral(" · ") + d.category);
-        item->setSizeHint(QSize(185, 88));
-    }
+    const auto populatePalette = [palette] {
+        palette->clear();
+        const QStringList basics{"arrow", "line", "label", "rectangle", "ellipse"};
+        for (const auto& d : apparatusDefinitions()) {
+            if (!d.catalogVisible)
+                continue;
+            const auto* art = findArtwork(d.id);
+            const bool isCustom = art && art->isCustom;
+            if (!isCustom && !d.id.startsWith("studio:") && !d.id.startsWith("lab:") &&
+                !d.id.startsWith("bio:") && !d.id.startsWith("physics:") && !basics.contains(d.id))
+                continue;
+            auto* item = new ApparatusPaletteItem(d.name, palette);
+            item->setData(Qt::UserRole, d.id);
+            item->setData(Qt::UserRole + 1, d.category);
+            item->setData(Qt::UserRole + 2, d.search);
+            item->setData(Qt::UserRole + 3, 0);
+            item->setData(Qt::UserRole + 4, palette->count());
+            item->setData(Qt::UserRole + 5, d.domain);
+            item->setData(Qt::UserRole + 6, isCustom);
+            DrawingItem preview(d.id);
+            QPixmap thumbnail(120, 148);
+            thumbnail.fill(Qt::transparent);
+            QPainter painter(&thumbnail);
+            const qreal scale = qMin(110.0 / preview.size.width(), 138.0 / preview.size.height());
+            painter.translate((120 - preview.size.width() * scale) / 2,
+                              (148 - preview.size.height() * scale) / 2);
+            painter.scale(scale, scale);
+            preview.paint(&painter, nullptr, nullptr);
+            painter.end();
+            item->setIcon(QIcon(thumbnail));
+            item->setToolTip(d.category.isEmpty() ? d.name : d.name + QStringLiteral(" · ") + d.category);
+            item->setSizeHint(QSize(185, 88));
+        }
+    };
+    const auto refreshSkinCombo = [this] {
+        if (!skinPackCombo) return;
+        QSignalBlocker blocker(skinPackCombo);
+        skinPackCombo->clear();
+        skinPackCombo->addItem(QStringLiteral("标准矢量 (SVG)"), QString());
+        const QString active = activeSkinPack();
+        for (const auto& p : installedApparatusPacks()) {
+            if (!p.isBuiltIn && (p.packType == QLatin1String("skin") || p.packType == QLatin1String("mixed")))
+                skinPackCombo->addItem(p.name, p.id);
+        }
+        const int idx = skinPackCombo->findData(active);
+        skinPackCombo->setCurrentIndex(idx >= 0 ? idx : 0);
+    };
+    populatePalette();
+    refreshSkinCombo();
     connect(palette, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem* i) { drawing->addApparatus(i->data(Qt::UserRole).toString()); });
     catalogLayout->addWidget(palette, 1);
@@ -1020,12 +1059,15 @@ QWidget* MainWindow::drawingPage() {
             const auto id = item->data(Qt::UserRole).toString();
             const auto itemCategory = item->data(Qt::UserRole + 1).toString();
             const auto itemDomain = item->data(Qt::UserRole + 5).toString();
+            const bool isCustom = item->data(Qt::UserRole + 6).toBool();
             const SearchEntry entry{id, item->text(), itemCategory, item->data(Qt::UserRole + 2).toString(),
                                     itemDomain};
             const bool matches = query.isEmpty() || (ranked ? searchState->ranks.contains(id) :
                 ApparatusSearchIndex::keywordScore(entry, query) > 0);
+            const bool domainMatch = activeDomain == "all" ||
+                                     (activeDomain == "custom" ? isCustom : itemDomain == activeDomain);
             item->setData(Qt::UserRole + 3, ranked ? searchState->ranks.value(id, 100000) : 0);
-            item->setHidden((activeDomain != "all" && itemDomain != activeDomain) ||
+            item->setHidden(!domainMatch ||
                             (!activeCategory.isEmpty() && itemCategory != activeCategory) ||
                             !matches);
             if (!item->isHidden()) ++visible;
@@ -1095,7 +1137,9 @@ QWidget* MainWindow::drawingPage() {
         QStringList names;
         for (int row = 0; row < palette->count(); ++row) {
             const auto* item = palette->item(row);
-            if (activeDomain == "all" || item->data(Qt::UserRole + 5).toString() == activeDomain) {
+            const bool isCustom = item->data(Qt::UserRole + 6).toBool();
+            if (activeDomain == "all" ||
+                (activeDomain == "custom" ? isCustom : item->data(Qt::UserRole + 5).toString() == activeDomain)) {
                 const auto name = item->data(Qt::UserRole + 1).toString();
                 if (!name.isEmpty() && !names.contains(name)) names.append(name);
             }
@@ -1112,6 +1156,41 @@ QWidget* MainWindow::drawingPage() {
         filter();
     };
     connect(catalogDomain, &QComboBox::currentIndexChanged, this, categories);
+    reloadPaletteFn = [populatePalette, refreshSkinCombo, semanticSearch, categories] {
+        populatePalette();
+        refreshSkinCombo();
+        semanticSearch->reload();
+        categories();
+    };
+    connect(importCustomBtn, &QPushButton::clicked, this, [this] {
+        CustomApparatusDialog dialog(this);
+        if (dialog.exec() == QDialog::Accepted) {
+            reloadApparatusPalette();
+            drawing->refreshArtworkSkins();
+            report(QStringLiteral("已导入并刷新自定义器材库"));
+        }
+    });
+    connect(skinPackCombo, &QComboBox::currentIndexChanged, this, [this](int) {
+        const QString packId = skinPackCombo->currentData().toString();
+        if (setActiveSkinPack(packId)) {
+            drawing->refreshArtworkSkins();
+            reloadApparatusPalette();
+            report(packId.isEmpty() ? QStringLiteral("已切回标准矢量 SVG 模式")
+                                    : QStringLiteral("已切换外观皮肤包：%1").arg(packId));
+        }
+    });
+    connect(drawing, &DrawingView::apparatusPackageDropped, this, [this](const QString& path) {
+        QStringList ids;
+        QString packId;
+        QString err;
+        if (importCustomApparatusFile(path, &ids, &packId, &err)) {
+            reloadApparatusPalette();
+            drawing->refreshArtworkSkins();
+            report(QStringLiteral("已导入器材包：%1").arg(QFileInfo(path).fileName()));
+        } else {
+            report(err, true);
+        }
+    });
     catalogDomain->setCurrentIndex(catalogDomain->findData("all"));
     categories();
     filter();
@@ -3077,6 +3156,10 @@ void MainWindow::captureScreenshots(const QString& directory) {
     timer->start();
 }
 
+void MainWindow::reloadApparatusPalette() {
+    if (reloadPaletteFn)
+        reloadPaletteFn();
+}
 QJsonObject MainWindow::handleLiveBridgeRequest(const QString& method, const QJsonObject& params, QString* error) {
     if (method == QLatin1String("health")) {
         const QJsonObject summary = drawing->inspectScene(false, false);
@@ -3228,6 +3311,135 @@ QJsonObject MainWindow::handleLiveBridgeRequest(const QString& method, const QJs
         if (!pngBytes.isEmpty())
             res[QStringLiteral("base64Png")] = QString::fromLatin1(pngBytes.toBase64());
         return res;
+    }
+    if (method == QLatin1String("drawing_auto_connect")) {
+        QString opError;
+        const QJsonObject res = autoConnectCanvasItems(drawing, params, &opError);
+        if (!opError.isEmpty()) {
+            if (error) *error = opError;
+            return {};
+        }
+        if (params.value(QStringLiteral("switchToDrawing")).toBool(true))
+            showPage(2);
+        markDirty();
+        return res;
+    }
+    if (method == QLatin1String("drawing_validate")) {
+        return validateCanvas(drawing);
+    }
+    if (method == QLatin1String("drawing_history")) {
+        const QString action = params.value(QStringLiteral("action")).toString(QStringLiteral("status")).toLower();
+        if (action == QLatin1String("undo") && drawing->undoStack.canUndo()) {
+            drawing->undoStack.undo();
+            markDirty();
+        } else if (action == QLatin1String("redo") && drawing->undoStack.canRedo()) {
+            drawing->undoStack.redo();
+            markDirty();
+        }
+        return {
+            {"action", action},
+            {"canUndo", drawing->undoStack.canUndo()},
+            {"canRedo", drawing->undoStack.canRedo()},
+            {"undoText", drawing->undoStack.undoText()},
+            {"redoText", drawing->undoStack.redoText()},
+            {"index", drawing->undoStack.index()},
+            {"count", drawing->undoStack.count()},
+        };
+    }
+    if (method == QLatin1String("drawing_get_selection")) {
+        QJsonArray items;
+        for (auto* obj : drawing->scene()->selectedItems()) {
+            if (auto* d = dynamic_cast<DrawingItem*>(obj)) {
+                items.append(QJsonObject{
+                    {"id", d->id},
+                    {"kind", d->kind},
+                    {"x", d->pos().x()},
+                    {"y", d->pos().y()},
+                    {"rotation", d->rotation()},
+                    {"scale", d->scale()},
+                });
+            }
+        }
+        return {{"count", items.size()}, {"items", items}};
+    }
+    if (method == QLatin1String("molecule_insert_to_canvas")) {
+        QString molSvg = params.value(QStringLiteral("svg")).toString();
+        if (molSvg.isEmpty()) {
+            const QString smi = params.value(QStringLiteral("smiles")).toString().trimmed();
+            if (!smi.isEmpty())
+                molSvg = moleculeFromSmiles(smi, false).svg;
+        }
+        if (molSvg.isEmpty()) {
+            if (error) *error = QStringLiteral("无法生成分子 SVG");
+            return {};
+        }
+        const QPointF pos(params.value(QStringLiteral("x")).toDouble(200),
+                          params.value(QStringLiteral("y")).toDouble(200));
+        if (!drawing->addSvgBytes(molSvg.toUtf8(), pos)) {
+            if (error) *error = QStringLiteral("插入分子结构到画布失败");
+            return {};
+        }
+        if (params.value(QStringLiteral("switchToDrawing")).toBool(true))
+            showPage(2);
+        markDirty();
+        QString insertedId;
+        for (auto* obj : drawing->scene()->selectedItems())
+            if (auto* d = dynamic_cast<DrawingItem*>(obj))
+                insertedId = d->id;
+        return {{"inserted", true}, {"id", insertedId}, {"x", pos.x()}, {"y", pos.y()}};
+    }
+    if (method == QLatin1String("apparatus_import_custom")) {
+        QString importErr;
+        QStringList ids;
+        QString packId;
+        bool ok = false;
+        if (params.value(QStringLiteral("spec")).isObject()) {
+            QString savedId;
+            ok = saveCustomApparatus(params.value(QStringLiteral("spec")).toObject(), &savedId, nullptr, &importErr);
+            if (ok) ids.append(savedId);
+        } else {
+            ok = importCustomApparatusFile(params.value(QStringLiteral("path")).toString(), &ids, &packId, &importErr);
+        }
+        if (!ok) {
+            if (error) *error = importErr;
+            return {};
+        }
+        reloadApparatusPalette();
+        drawing->refreshArtworkSkins();
+        QJsonArray arr;
+        for (const auto& id : ids) arr.append(id);
+        return {{"imported", true}, {"ids", arr}, {"packId", packId}};
+    }
+    if (method == QLatin1String("apparatus_manage_packs")) {
+        const QString action = params.value(QStringLiteral("action")).toString(QStringLiteral("list")).toLower();
+        if (action == QLatin1String("set_skin")) {
+            const QString pid = params.value(QStringLiteral("packId")).toString();
+            if (!setActiveSkinPack(pid)) {
+                if (error) *error = QStringLiteral("切换皮肤包失败: %1").arg(pid);
+                return {};
+            }
+            drawing->refreshArtworkSkins();
+            reloadApparatusPalette();
+        } else if (action == QLatin1String("remove")) {
+            QString remErr;
+            const QString target = params.value(QStringLiteral("id")).toString(
+                params.value(QStringLiteral("packId")).toString());
+            if (!removeCustomApparatusOrPack(target, &remErr)) {
+                if (error) *error = remErr;
+                return {};
+            }
+            drawing->refreshArtworkSkins();
+            reloadApparatusPalette();
+        }
+        QJsonArray packsArr;
+        for (const auto& p : installedApparatusPacks()) {
+            packsArr.append(QJsonObject{
+                {"id", p.id}, {"name", p.name}, {"version", p.version},
+                {"packType", p.packType}, {"itemCount", p.itemCount},
+                {"skinCount", p.skinCount}, {"isBuiltIn", p.isBuiltIn},
+            });
+        }
+        return {{"activeSkinPack", activeSkinPack()}, {"packs", packsArr}};
     }
     if (method == QLatin1String("sync_reaction")) {
         const QString eq = params.value(QStringLiteral("equation")).toString();

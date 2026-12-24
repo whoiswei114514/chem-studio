@@ -59,7 +59,8 @@ QJsonObject propBool(const QString& description) {
 }
 
 QJsonObject makeTool(const QString& name, const QString& description, const QJsonObject& properties,
-                     const QStringList& required = {}) {
+                     const QStringList& required = {}, bool readOnly = false, bool destructive = false,
+                     bool idempotent = false) {
     QJsonArray req;
     for (const auto& r : required)
         req.append(r);
@@ -73,6 +74,12 @@ QJsonObject makeTool(const QString& name, const QString& description, const QJso
         {"name", name},
         {"description", description},
         {"inputSchema", schema},
+        {"annotations", QJsonObject{
+            {"readOnlyHint", readOnly},
+            {"destructiveHint", destructive},
+            {"idempotentHint", idempotent || readOnly},
+            {"openWorldHint", false},
+        }},
     };
 }
 
@@ -364,15 +371,16 @@ QJsonObject McpServer::handleJsonRpc(const QJsonObject& request, bool* hasRespon
         return jsonRpcResult(id, {
             {"protocolVersion", negotiatedProtocolVersion},
             {"capabilities", QJsonObject{
-                {"tools", QJsonObject{{"listChanged", false}}},
-                {"resources", QJsonObject{{"subscribe", false}, {"listChanged", false}}},
+                {"tools", QJsonObject{{"listChanged", true}}},
+                {"resources", QJsonObject{{"subscribe", false}, {"listChanged", true}}},
+                {"prompts", QJsonObject{{"listChanged", false}}},
             }},
             {"serverInfo", QJsonObject{
                 {"name", QStringLiteral("chem-studio")},
                 {"version", QStringLiteral(CHEM_VERSION)},
             }},
             {"instructions",
-             QStringLiteral("Chem Studio MCP supports Hybrid Mode: when ChemStudio.exe GUI is running it edits and renders the live canvas over a local user pipe; otherwise it seamlessly falls back to the in-process headless workbench.")},
+             QStringLiteral("Chem Studio MCP v2 supports Hybrid Mode (Live GUI pipe or Headless workbench), 26 tools with structuredContent, 5 expert assembly prompts, dynamic apparatus/snapshot resources, and .chemapp/.chempack custom apparatus & skin pack management.")},
         });
     }
 
@@ -412,18 +420,50 @@ QJsonObject McpServer::handleJsonRpc(const QJsonObject& request, bool* hasRespon
                 {"mimeType", QStringLiteral("image/png")},
             });
         }
-        return jsonRpcResult(id, {{"content", content}});
+        return jsonRpcResult(id, {
+            {"content", content},
+            {"structuredContent", res},
+        });
+    }
+
+    if (method == QLatin1String("prompts/list"))
+        return jsonRpcResult(id, {{"prompts", promptDefinitions()}});
+
+    if (method == QLatin1String("prompts/get")) {
+        const QString pname = params.value(QStringLiteral("name")).toString();
+        const QJsonObject pargs = params.value(QStringLiteral("arguments")).toObject();
+        QString pErr;
+        const QJsonObject promptObj = getPrompt(pname, pargs, &pErr);
+        if (!pErr.isEmpty())
+            return jsonRpcError(id, -32602, pErr);
+        return jsonRpcResult(id, promptObj);
     }
 
     if (method == QLatin1String("resources/list"))
         return jsonRpcResult(id, {{"resources", resourceDefinitions()}});
 
+    if (method == QLatin1String("resources/templates/list"))
+        return jsonRpcResult(id, {{"resourceTemplates", resourceTemplateDefinitions()}});
+
     if (method == QLatin1String("resources/read")) {
         const QString uri = params.value(QStringLiteral("uri")).toString();
         QString resError;
-        const QJsonObject contentObj = readResource(uri, &resError);
+        QByteArray blob;
+        QString mime;
+        const QJsonObject contentObj = readResource(uri, &resError, &blob, &mime);
         if (!resError.isEmpty())
             return jsonRpcError(id, -32602, resError);
+        if (!blob.isEmpty()) {
+            return jsonRpcResult(id, {
+                {"contents", QJsonArray{
+                    QJsonObject{
+                        {"uri", uri},
+                        {"mimeType", mime.isEmpty() ? QStringLiteral("application/octet-stream") : mime},
+                        {"blob", QString::fromLatin1(blob.toBase64())},
+                    },
+                }},
+            });
+        }
         return jsonRpcResult(id, {
             {"contents", QJsonArray{
                 QJsonObject{
@@ -517,7 +557,47 @@ QJsonArray McpServer::toolDefinitions() const {
                   {"includeBase64Png", propBool(QStringLiteral("为 true 时在 MCP 结果中额外返回可视觉检视的 PNG 图像块，默认 false"))},
                   {"renderer", propString(QStringLiteral("无头渲染引擎：qt（默认，最快）或 directwrite（调用 ChemStudio.exe 子进程）"))},
                   {"projectPath", propString(QStringLiteral("可选，直接导出指定 .chem 文件"))}},
-                 {}),
+                 {}, true, false, true),
+        makeTool(QStringLiteral("drawing_auto_connect"),
+                 QStringLiteral("自动挑选两个器材间最合适的空闲兼容接口并完成吸附连接（优先刚性装配），支持单对或批量 pairs。"),
+                 {{"from", propString(QStringLiteral("源器材实例 ID"))},
+                  {"to", propString(QStringLiteral("目标器材实例 ID"))},
+                  {"mode", propString(QStringLiteral("可选：automatic（默认）/ assembly / hose"))},
+                  {"pairs", QJsonObject{{"type", QStringLiteral("array")}, {"description", QStringLiteral("可选批量连接对 [{from, to, mode}]")}}},
+                  {"atomic", propBool(QStringLiteral("默认为 true"))},
+                  {"fitView", propBool(QStringLiteral("默认 false"))},
+                  {"switchToDrawing", propBool(QStringLiteral("默认 true"))}}),
+        makeTool(QStringLiteral("drawing_validate"),
+                 QStringLiteral("自动体检画布：检测跨装配体明显重叠（已扣除电热套/铁架台中空区域）、未接流体/磨口端口与异常缩放。"),
+                 {{"projectPath", propString(QStringLiteral("可选，指定 .chem 文件进行只读体检"))}},
+                 {}, true, false, true),
+        makeTool(QStringLiteral("drawing_history"),
+                 QStringLiteral("查询当前画布撤销栈状态或执行 undo / redo。"),
+                 {{"action", propString(QStringLiteral("status（默认）/ undo / redo"))}}),
+        makeTool(QStringLiteral("drawing_get_selection"),
+                 QStringLiteral("获取当前画布选中的器材列表及坐标/旋转/缩放。"),
+                 {}, {}, true, false, true),
+        makeTool(QStringLiteral("molecule_insert_to_canvas"),
+                 QStringLiteral("使用 Open Babel 将 SMILES 或 MOL 生成的 2D 矢量分子结构图直接插入实验绘图画布。"),
+                 {{"smiles", propString(QStringLiteral("可选 SMILES 字符串"))},
+                  {"molfile", propString(QStringLiteral("可选 MOL 文本"))},
+                  {"x", propNumber(QStringLiteral("画布 X 坐标，默认 200"))},
+                  {"y", propNumber(QStringLiteral("画布 Y 坐标，默认 200"))},
+                  {"switchToDrawing", propBool(QStringLiteral("默认 true"))}}),
+        makeTool(QStringLiteral("apparatus_export_spec"),
+                 QStringLiteral("将任意内置或自定义器材导出为开放标准 .chemapp.json v1 定义（含尺寸、端口、液腔与 SVG）。"),
+                 {{"kind", propString(QStringLiteral("器材类型 ID"))},
+                  {"outputPath", propString(QStringLiteral("可选，写出到磁盘路径"))}},
+                 {QStringLiteral("kind")}, true, false, true),
+        makeTool(QStringLiteral("apparatus_import_custom"),
+                 QStringLiteral("导入自定义器材 (.chemapp.json / .chemapp) 或器材包/皮肤包 (.chempack / 目录) 或内联 spec JSON，并热重载器材库与 GUI 面板。"),
+                 {{"path", propString(QStringLiteral("可选，磁盘上的 .chemapp.json / .chemapp / .chempack 或目录路径"))},
+                  {"spec", QJsonObject{{"type", QStringLiteral("object")}, {"description", QStringLiteral("可选，内联 .chemapp.json v1 对象")}}}}),
+        makeTool(QStringLiteral("apparatus_manage_packs"),
+                 QStringLiteral("管理已安装器材包与外观皮肤包（列出包、一键切换 Banana 3/自定义皮肤包或移除自定义器材/包）。"),
+                 {{"action", propString(QStringLiteral("list（默认）/ set_skin / remove"))},
+                  {"packId", propString(QStringLiteral("切换或移除时的包 ID；set_skin 传空字符串恢复标准矢量 SVG"))},
+                  {"id", propString(QStringLiteral("remove 时可选的单个自定义器材 ID"))}}),
         makeTool(QStringLiteral("chemistry_balance_reaction"),
                  QStringLiteral("配平化学方程式、检验元素与电荷守恒，支持按指定物质量或质量进行化学计量换算，并可选择同步到实时 GUI。"),
                  {{"equation", propString(QStringLiteral("化学方程式，如 'Cu + HNO3 -> Cu(NO3)2 + NO + H2O' 或 'N2 + H2 <=> NH3'"))},
@@ -563,7 +643,7 @@ QJsonArray McpServer::resourceDefinitions() const {
         QJsonObject{
             {"uri", QStringLiteral("chem://catalog/summary")},
             {"name", QStringLiteral("Chem Studio Apparatus Catalog Summary")},
-            {"description", QStringLiteral("438 项全矢量器材清单统计、领域与分类分布")},
+            {"description", QStringLiteral("438+ 项全矢量/自定义器材清单统计、领域与分类分布")},
             {"mimeType", QStringLiteral("application/json")},
         },
         QJsonObject{
@@ -572,18 +652,110 @@ QJsonArray McpServer::resourceDefinitions() const {
             {"description", QStringLiteral("当前工作区模式（live/headless）、项目摘要与画布统计")},
             {"mimeType", QStringLiteral("application/json")},
         },
+        QJsonObject{
+            {"uri", QStringLiteral("chem://custom/packs")},
+            {"name", QStringLiteral("Installed Apparatus & Skin Packs")},
+            {"description", QStringLiteral("已安装的内置/自定义器材包与当前激活的外观皮肤包")},
+            {"mimeType", QStringLiteral("application/json")},
+        },
     };
 }
 
-QJsonObject McpServer::readResource(const QString& uri, QString* error) {
+QJsonArray McpServer::resourceTemplateDefinitions() const {
+    return {
+        QJsonObject{
+            {"uriTemplate", QStringLiteral("chem://apparatus/{id}")},
+            {"name", QStringLiteral("Apparatus Geometry & Ports")},
+            {"description", QStringLiteral("查询任意器材 ID 的几何尺寸、端口与可调参数")},
+            {"mimeType", QStringLiteral("application/json")},
+        },
+        QJsonObject{
+            {"uriTemplate", QStringLiteral("chem://apparatus/{id}/chemapp")},
+            {"name", QStringLiteral("Apparatus Standard Spec (.chemapp.json)")},
+            {"description", QStringLiteral("导出任意器材为标准 .chemapp.json v1 定义")},
+            {"mimeType", QStringLiteral("application/json")},
+        },
+        QJsonObject{
+            {"uriTemplate", QStringLiteral("chem://drawing/snapshot.png")},
+            {"name", QStringLiteral("Current Canvas PNG Snapshot")},
+            {"description", QStringLiteral("获取当前实验绘图画布 PNG 实时快照")},
+            {"mimeType", QStringLiteral("image/png")},
+        },
+    };
+}
+
+QJsonArray McpServer::promptDefinitions() const {
+    auto p = [](const QString& name, const QString& desc, const QJsonArray& args = {}) {
+        return QJsonObject{{"name", name}, {"description", desc}, {"arguments", args}};
+    };
+    return {
+        p(QStringLiteral("assemble_distillation"),
+          QStringLiteral("使用标准磨口器材装配常压蒸馏装置（圆底烧瓶+分馏柱/蒸馏头+直形冷凝管+接收瓶+加热套/铁架台）并执行体检。"),
+          {QJsonObject{{"name", QStringLiteral("liquid")}, {"description", QStringLiteral("可选，蒸馏液体名称")}, {"required", false}}}),
+        p(QStringLiteral("assemble_reflux"),
+          QStringLiteral("装配加热回流装置（铁架台+万能夹+圆底烧瓶+球形冷凝管+内凹半球形电热套）并检查液面与磁力搅拌子。") ),
+        p(QStringLiteral("assemble_titration"),
+          QStringLiteral("装配酸碱滴定装置（滴定管+滴定管夹+铁架台+锥形瓶）。")),
+        p(QStringLiteral("assemble_filtration"),
+          QStringLiteral("装配过滤装置（过滤漏斗/布氏漏斗+铁圈/抽滤瓶+烧杯）。")),
+        p(QStringLiteral("balance_and_stoichiometry"),
+          QStringLiteral("配平化学方程式并执行化学计量质量/摩尔换算。"),
+          {QJsonObject{{"name", QStringLiteral("equation")}, {"description", QStringLiteral("化学方程式")}, {"required", true}}}),
+    };
+}
+
+QJsonObject McpServer::getPrompt(const QString& name, const QJsonObject& args, QString* error) const {
+    auto singleUserMsg = [](const QString& desc, const QString& text) {
+        return QJsonObject{
+            {"description", desc},
+            {"messages", QJsonArray{QJsonObject{
+                {"role", QStringLiteral("user")},
+                {"content", QJsonObject{{"type", QStringLiteral("text")}, {"text", text}}},
+            }}},
+        };
+    };
+    if (name == QLatin1String("assemble_distillation")) {
+        const QString liq = args.value(QStringLiteral("liquid")).toString(QStringLiteral("乙醇/水混合液"));
+        return singleUserMsg(QStringLiteral("常压蒸馏装置装配"),
+                             QStringLiteral("请在 Chem Studio 画布中装配用于「%1」的常压蒸馏装置：\n"
+                                            "1. 使用 apparatus_search/apparatus_inspect 确认 studio:round-bottom-flask、lab:standard-distillation-head、studio:liebig-condenser、lab:vacuum-receiver-adapter、studio:conical-flask、studio:heating-mantle、studio:retort-stand 与 studio:clamp 的端口；\n"
+                                            "2. 使用 drawing_apply_operations 摆放并设置液位；\n"
+                                            "3. 优先使用 auto_connect / connect 完成刚性磨口与夹持对接；\n"
+                                            "4. 调用 drawing_validate 检查重叠与悬空接口，再用 drawing_export(includeBase64Png=true) 检查成图。").arg(liq));
+    }
+    if (name == QLatin1String("assemble_reflux")) {
+        return singleUserMsg(QStringLiteral("加热回流装置装配"),
+                             QStringLiteral("请在 Chem Studio 画布中装配回流装置：studio:retort-stand + studio:clamp + studio:round-bottom-flask（含 liquidLevel=0.45 与 studio:stirbar2）+ studio:allihn（上方回流）+ studio:heating-mantle（base 对接 surface 同心嵌套），完成后运行 drawing_validate 并导出 PNG 预览。"));
+    }
+    if (name == QLatin1String("assemble_titration")) {
+        return singleUserMsg(QStringLiteral("酸碱滴定装置装配"),
+                             QStringLiteral("请在 Chem Studio 画布中装配滴定装置：studio:retort-stand + studio:burette-clamp + studio:burette（通过 grip-site 夹持）+ 下方 studio:conical-flask，完成后运行 drawing_validate 并导出 PNG 预览。"));
+    }
+    if (name == QLatin1String("assemble_filtration")) {
+        return singleUserMsg(QStringLiteral("过滤装置装配"),
+                             QStringLiteral("请在 Chem Studio 画布中装配过滤装置：studio:retort-stand + studio:retort-ring + studio:filter-funnel + studio:beaker（含液体），完成后运行 drawing_validate 并导出 PNG 预览。"));
+    }
+    if (name == QLatin1String("balance_and_stoichiometry")) {
+        const QString eq = args.value(QStringLiteral("equation")).toString(QStringLiteral("Cu + HNO3 -> Cu(NO3)2 + NO + H2O"));
+        return singleUserMsg(QStringLiteral("配平与计量"),
+                             QStringLiteral("请调用 chemistry_balance_reaction 配平「%1」，检验元素与电荷守恒，并用表格列出各物种化学计量关系。").arg(eq));
+    }
+    if (error)
+        *error = QStringLiteral("未知 Prompt 名称: %1").arg(name);
+    return {};
+}
+
+QJsonObject McpServer::readResource(const QString& uri, QString* error, QByteArray* outBlob, QString* outMime) {
     if (uri == QLatin1String("chem://catalog/summary")) {
         const auto defs = apparatusDefinitions();
-        int studioCount = 0, labCount = 0, bioCount = 0, physicsCount = 0, basicCount = 0, visibleCount = 0;
+        int studioCount = 0, labCount = 0, bioCount = 0, physicsCount = 0, basicCount = 0, customCount = 0, visibleCount = 0;
         QMap<QString, int> byDomain;
         for (const auto& d : defs) {
             if (d.catalogVisible)
                 ++visibleCount;
-            if (d.id.startsWith(QLatin1String("studio:"))) ++studioCount;
+            const auto* art = findArtwork(d.id);
+            if (art && art->isCustom) ++customCount;
+            else if (d.id.startsWith(QLatin1String("studio:"))) ++studioCount;
             else if (d.id.startsWith(QLatin1String("lab:"))) ++labCount;
             else if (d.id.startsWith(QLatin1String("bio:"))) ++bioCount;
             else if (d.id.startsWith(QLatin1String("physics:"))) ++physicsCount;
@@ -597,11 +769,13 @@ QJsonObject McpServer::readResource(const QString& uri, QString* error) {
         return {
             {"totalDefinitions", defs.size()},
             {"catalogVisibleCount", visibleCount},
+            {"activeSkinPack", activeSkinPack()},
             {"packs", QJsonObject{
                 {"studio", studioCount},
                 {"laboratory", labCount},
                 {"biochemistry", bioCount},
                 {"physics", physicsCount},
+                {"custom", customCount},
                 {"basic", basicCount},
             }},
             {"domains", domainJson},
@@ -610,6 +784,36 @@ QJsonObject McpServer::readResource(const QString& uri, QString* error) {
     if (uri == QLatin1String("chem://workspace/state")) {
         QString dummyErr;
         return dispatchTool(QStringLiteral("chem_project_info"), {}, &dummyErr, nullptr);
+    }
+    if (uri == QLatin1String("chem://custom/packs")) {
+        QString dummyErr;
+        return dispatchTool(QStringLiteral("apparatus_manage_packs"), {{"action", QStringLiteral("list")}}, &dummyErr, nullptr);
+    }
+    if (uri == QLatin1String("chem://drawing/snapshot.png")) {
+        QByteArray png;
+        QString expErr;
+        dispatchTool(QStringLiteral("drawing_export"), {{"includeBase64Png", true}, {"scale", 2}}, &expErr, &png);
+        if (!expErr.isEmpty() || png.isEmpty()) {
+            if (error) *error = expErr.isEmpty() ? QStringLiteral("生成快照失败") : expErr;
+            return {};
+        }
+        if (outBlob) *outBlob = png;
+        if (outMime) *outMime = QStringLiteral("image/png");
+        return {};
+    }
+    if (uri.startsWith(QLatin1String("chem://apparatus/"))) {
+        const QString tail = uri.mid(QStringLiteral("chem://apparatus/").size());
+        if (tail.endsWith(QLatin1String("/chemapp"))) {
+            const QString id = tail.left(tail.size() - 8);
+            const QJsonObject spec = exportApparatusSpec(id, error);
+            return spec;
+        }
+        const QJsonObject inspected = inspectApparatusKind(tail);
+        if (!inspected.value(QStringLiteral("found")).toBool(false)) {
+            if (error) *error = inspected.value(QStringLiteral("error")).toString();
+            return {};
+        }
+        return inspected;
     }
     if (error)
         *error = QStringLiteral("未知资源 URI: %1").arg(uri);
@@ -1384,6 +1588,209 @@ QJsonObject McpServer::dispatchTool(const QString& name, const QJsonObject& args
             return {};
         }
         return res;
+    }
+
+    if (name == QLatin1String("drawing_auto_connect")) {
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, args, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            return liveRes;
+        }
+        DrawingView* view = headlessDrawing();
+        const QJsonObject res = autoConnectCanvasItems(view, args, error);
+        if (error && !error->isEmpty()) return {};
+        headlessProject[QStringLiteral("drawing")] = view->state();
+        return res;
+    }
+
+    if (name == QLatin1String("drawing_validate")) {
+        const QString projectPath = args.value(QStringLiteral("projectPath")).toString().trimmed();
+        if (!projectPath.isEmpty()) {
+            const QJsonObject proj = loadProject(projectPath);
+            if (proj.isEmpty()) { if (error) *error = QStringLiteral("无法加载项目文件: %1").arg(projectPath); return {}; }
+            DrawingView temp;
+            temp.restore(proj.value(QStringLiteral("drawing")).toArray());
+            return validateCanvas(&temp);
+        }
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, args, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            return liveRes;
+        }
+        return validateCanvas(headlessDrawing());
+    }
+
+    if (name == QLatin1String("drawing_history")) {
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, args, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            return liveRes;
+        }
+        DrawingView* view = headlessDrawing();
+        const QString action = args.value(QStringLiteral("action")).toString(QStringLiteral("status")).toLower();
+        if (action == QLatin1String("undo") && view->undoStack.canUndo()) {
+            view->undoStack.undo();
+            headlessProject[QStringLiteral("drawing")] = view->state();
+        } else if (action == QLatin1String("redo") && view->undoStack.canRedo()) {
+            view->undoStack.redo();
+            headlessProject[QStringLiteral("drawing")] = view->state();
+        }
+        return {
+            {"action", action},
+            {"canUndo", view->undoStack.canUndo()},
+            {"canRedo", view->undoStack.canRedo()},
+            {"undoText", view->undoStack.undoText()},
+            {"redoText", view->undoStack.redoText()},
+            {"index", view->undoStack.index()},
+            {"count", view->undoStack.count()},
+        };
+    }
+
+    if (name == QLatin1String("drawing_get_selection")) {
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, args, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            return liveRes;
+        }
+        DrawingView* view = headlessDrawing();
+        QJsonArray items;
+        for (auto* obj : view->scene()->selectedItems()) {
+            if (auto* d = dynamic_cast<DrawingItem*>(obj)) {
+                items.append(QJsonObject{
+                    {"id", d->id}, {"kind", d->kind},
+                    {"x", d->pos().x()}, {"y", d->pos().y()},
+                    {"rotation", d->rotation()}, {"scale", d->scale()},
+                });
+            }
+        }
+        return {{"count", items.size()}, {"items", items}};
+    }
+
+    if (name == QLatin1String("molecule_insert_to_canvas")) {
+        const QString smi = args.value(QStringLiteral("smiles")).toString().trimmed();
+        const QString molfile = args.value(QStringLiteral("molfile")).toString();
+        QString molSvg;
+        if (!smi.isEmpty())
+            molSvg = moleculeFromSmiles(smi, false).svg;
+        else if (!molfile.trimmed().isEmpty())
+            molSvg = moleculeFromMolfile(molfile, false).svg;
+        if (molSvg.isEmpty()) {
+            if (error) *error = QStringLiteral("请提供有效的 smiles 或 molfile");
+            return {};
+        }
+        QJsonObject liveArgs = args;
+        liveArgs[QStringLiteral("svg")] = molSvg;
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, liveArgs, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            return liveRes;
+        }
+        DrawingView* view = headlessDrawing();
+        const QPointF pos(args.value(QStringLiteral("x")).toDouble(200),
+                          args.value(QStringLiteral("y")).toDouble(200));
+        if (!view->addSvgBytes(molSvg.toUtf8(), pos)) {
+            if (error) *error = QStringLiteral("插入分子 SVG 失败");
+            return {};
+        }
+        QString insertedId;
+        for (auto* obj : view->scene()->selectedItems())
+            if (auto* d = dynamic_cast<DrawingItem*>(obj))
+                insertedId = d->id;
+        headlessProject[QStringLiteral("drawing")] = view->state();
+        return {{"inserted", true}, {"id", insertedId}, {"x", pos.x()}, {"y", pos.y()}};
+    }
+
+    if (name == QLatin1String("apparatus_export_spec")) {
+        const QString kind = args.value(QStringLiteral("kind")).toString().trimmed();
+        QJsonObject spec = exportApparatusSpec(kind, error);
+        if (spec.isEmpty()) return {};
+        const QString outPath = args.value(QStringLiteral("outputPath")).toString().trimmed();
+        if (!outPath.isEmpty()) {
+            QDir().mkpath(QFileInfo(outPath).absolutePath());
+            QSaveFile f(outPath);
+            const QByteArray bytes = QJsonDocument(spec).toJson(QJsonDocument::Indented);
+            if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() || !f.commit()) {
+                if (error) *error = QStringLiteral("写出 .chemapp.json 失败: %1").arg(outPath);
+                return {};
+            }
+            spec[QStringLiteral("savedPath")] = QFileInfo(outPath).absoluteFilePath();
+        }
+        return spec;
+    }
+
+    if (name == QLatin1String("apparatus_import_custom")) {
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, args, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            reloadApparatusLibrary();
+            ownedSearchIndex.reset();
+            return liveRes;
+        }
+        QStringList ids;
+        QString packId;
+        bool ok = false;
+        if (args.value(QStringLiteral("spec")).isObject()) {
+            QString savedId;
+            ok = saveCustomApparatus(args.value(QStringLiteral("spec")).toObject(), &savedId, nullptr, error);
+            if (ok) ids.append(savedId);
+        } else {
+            ok = importCustomApparatusFile(args.value(QStringLiteral("path")).toString(), &ids, &packId, error);
+        }
+        if (!ok) return {};
+        ownedSearchIndex.reset();
+        QJsonArray arr;
+        for (const auto& id : ids) arr.append(id);
+        return {{"imported", true}, {"ids", arr}, {"packId", packId}};
+    }
+
+    if (name == QLatin1String("apparatus_manage_packs")) {
+        QJsonObject liveRes;
+        QString liveErr;
+        bool connected = false;
+        if (tryLiveCall(name, args, &liveRes, &liveErr, &connected) && connected) {
+            if (!liveErr.isEmpty()) { if (error) *error = liveErr; return {}; }
+            reloadApparatusLibrary();
+            ownedSearchIndex.reset();
+            return liveRes;
+        }
+        const QString action = args.value(QStringLiteral("action")).toString(QStringLiteral("list")).toLower();
+        if (action == QLatin1String("set_skin")) {
+            const QString pid = args.value(QStringLiteral("packId")).toString();
+            if (!setActiveSkinPack(pid)) {
+                if (error) *error = QStringLiteral("切换皮肤包失败: %1").arg(pid);
+                return {};
+            }
+            if (ownedDrawing) ownedDrawing->refreshArtworkSkins();
+            ownedSearchIndex.reset();
+        } else if (action == QLatin1String("remove")) {
+            const QString target = args.value(QStringLiteral("id")).toString(
+                args.value(QStringLiteral("packId")).toString());
+            if (!removeCustomApparatusOrPack(target, error))
+                return {};
+            if (ownedDrawing) ownedDrawing->refreshArtworkSkins();
+            ownedSearchIndex.reset();
+        }
+        QJsonArray packsArr;
+        for (const auto& p : installedApparatusPacks()) {
+            packsArr.append(QJsonObject{
+                {"id", p.id}, {"name", p.name}, {"version", p.version},
+                {"packType", p.packType}, {"itemCount", p.itemCount},
+                {"skinCount", p.skinCount}, {"isBuiltIn", p.isBuiltIn},
+            });
+        }
+        return {{"activeSkinPack", activeSkinPack()}, {"packs", packsArr}};
     }
 
     if (error)
